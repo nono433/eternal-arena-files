@@ -8,24 +8,27 @@
 <link rel="icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Old+Mincho:wght@400;700&family=Yuji+Boku&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --nuit:#171335;      /* indigo de la nuit de Neo-Veyra */
-  --voile:#2a2158;     /* le voile violet de la Porte */
-  --lune:#f3f0ff;      /* blanc des gouttières de manga */
-  --brume:#b9b2dc;     /* texte secondaire */
-  --torii:#e8412e;     /* vermillon du torii : réservé au sceau et aux liens */
-  --serif:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
+  --nuit:#101a30;      /* aizome : bleu indigo des teintures japonaises */
+  --voile:#1d2d4d;     /* indigo plus clair : lignes et fonds */
+  --lune:#efe7d3;      /* washi : le papier japonais */
+  --brume:#b7ad94;     /* washi vieilli : texte secondaire */
+  --or:#c9a24b;        /* kinpaku : feuille d'or */
+  --torii:#d8392b;     /* shu : vermillon du torii et des sceaux */
+  --antique:"Zen Antique","Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
+  --pinceau:"Yuji Boku","Zen Antique","Hiragino Mincho ProN","Yu Mincho",serif;
   --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{background:var(--nuit);color:var(--lune);font:400 1.0625rem/1.7 var(--sans)}
+body{background:var(--nuit);color:var(--lune);font:400 1.08rem/1.85 var(--mincho)}
 a{color:var(--lune);text-underline-offset:.2em;text-decoration-color:var(--torii);text-decoration-thickness:2px}
 a:hover{color:#fff;text-decoration-color:#fff}
-:focus-visible{outline:3px solid var(--torii);outline-offset:3px}
-code{font-family:inherit;font-weight:700;background:var(--voile);padding:.05em .4em;border-radius:3px}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+code{font-family:var(--sans);font-weight:700;font-size:.92em;background:var(--voile);padding:.05em .45em;border:1px solid #c9a24b55}
 
 /* ---------- ouverture : la Porte ---------- */
 .cover{position:relative;min-height:min(86vh,720px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
@@ -33,52 +36,58 @@ code{font-family:inherit;font-weight:700;background:var(--voile);padding:.05em .
 .cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--nuit) 4%,rgba(23,19,53,.55) 45%,rgba(23,19,53,0) 75%)}
 @keyframes recul{from{transform:scale(1.12)}to{transform:scale(1)}}
 .cover .in{max-width:1080px;width:100%;margin:0 auto;padding:0 24px 44px}
-.vert{position:absolute;right:max(18px,calc(50% - 540px));top:28px;writing-mode:vertical-rl;font:800 1.35rem/1 var(--serif);letter-spacing:.5em;color:var(--lune);opacity:.9}
-h1{font:800 clamp(3rem,10vw,7.4rem)/.92 var(--serif);letter-spacing:-.01em;margin-bottom:18px}
-.lead{max-width:34rem;color:var(--lune);font-size:1.15rem}
+.vert{position:absolute;right:max(18px,calc(50% - 540px));top:0;writing-mode:vertical-rl;font:400 clamp(2rem,5vw,3.6rem)/1 var(--pinceau);letter-spacing:.25em;color:var(--lune);background:var(--torii);padding:22px 12px 26px;box-shadow:0 6px 0 #0006}
+h1{font:400 clamp(3rem,10vw,7.4rem)/.95 var(--antique);letter-spacing:.01em;margin-bottom:18px;text-shadow:0 3px 0 #0007}
+.lead{max-width:34rem;color:var(--lune);font-size:1.18rem;border-left:3px solid var(--or);padding-left:16px}
 
 /* ---------- téléchargement ---------- */
 .get{max-width:1080px;margin:0 auto;padding:30px 24px 10px;display:flex;flex-wrap:wrap;gap:22px 34px;align-items:center}
-.seal{display:inline-flex;align-items:center;gap:14px;background:var(--torii);color:#fff;text-decoration:none;font:800 1.35rem/1.15 var(--serif);padding:18px 30px;border-radius:4px;transform:rotate(-1.2deg);box-shadow:5px 5px 0 #0008;transition:transform .12s,box-shadow .12s}
+.seal{display:inline-flex;align-items:center;gap:14px;background:var(--torii);color:#fff;text-decoration:none;font:400 1.4rem/1.2 var(--antique);padding:18px 30px;border-radius:0;outline:2px solid var(--or);outline-offset:-7px;transform:rotate(-1.2deg);box-shadow:5px 5px 0 #0008;transition:transform .12s,box-shadow .12s}
 .seal:hover{color:#fff;transform:rotate(0) translate(-1px,-1px);box-shadow:7px 7px 0 #000a}
 .seal:active{transform:rotate(0) translate(3px,3px);box-shadow:2px 2px 0 #000a}
-.seal small{display:block;font:500 .8rem/1.3 var(--sans);opacity:.85}
+.seal small{display:block;font:500 .8rem/1.3 var(--sans);opacity:.9}
 .others{color:var(--brume);font-size:.98rem}
 .others a{margin-right:.3em}
 
 main{max-width:1080px;margin:0 auto;padding:0 24px}
-section{padding:74px 0 0}
-h2{font:800 clamp(1.8rem,4vw,2.6rem)/1.1 var(--serif);margin-bottom:22px}
+h2{font:400 clamp(1.8rem,4vw,2.6rem)/1.15 var(--antique);margin-bottom:22px}
+.kanji{display:inline-block;writing-mode:vertical-rl;font:400 2.4rem/1 var(--pinceau);color:var(--or);letter-spacing:.15em;vertical-align:top}
+.sh{display:flex;gap:22px;align-items:flex-start;margin-bottom:18px}
+.sh h2{margin:0;padding-top:.2em}
+/* seigaiha : motif de vagues, utilisé comme frise entre les parties */
+.vagues{height:34px;margin-top:74px;opacity:.55;background:radial-gradient(circle at 50% 100%,transparent 0 5px,#c9a24b 5px 6px,transparent 6px 11px,#c9a24b 11px 12px,transparent 12px 17px,#c9a24b 17px 18px,transparent 18px) 0 0/36px 18px}
+section{padding-top:0}
+section.s{padding-top:40px}
 
 /* ---------- histoire ---------- */
-.histoire{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,38rem);gap:20px 56px;align-items:start}
-.annee{font:800 clamp(4.5rem,12vw,8rem)/.85 var(--serif);color:var(--voile);-webkit-text-stroke:2px var(--brume);letter-spacing:-.02em}
-.histoire p{font:500 1.28rem/1.85 var(--serif);margin-bottom:1em}
+.histoire{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,38rem);gap:20px 56px;align-items:start}
+.annee{justify-self:start;writing-mode:vertical-rl;font:400 clamp(3.2rem,8vw,5.4rem)/1 var(--pinceau);letter-spacing:.12em;color:var(--or);border-right:3px solid var(--or);padding-right:18px;min-height:14rem}
+.histoire p{font:400 1.22rem/1.95 var(--mincho);margin-bottom:1em}
 .histoire p+p{color:var(--brume)}
 
 /* ---------- classes : un tableau, pas des cartes ---------- */
 .classes{width:100%;border-collapse:collapse}
-.classes th,.classes td{text-align:left;padding:18px 18px 18px 0;border-top:2px solid var(--voile);vertical-align:top}
-.classes tr:last-child th,.classes tr:last-child td{border-bottom:2px solid var(--voile)}
-.classes th{font:800 1.5rem/1.1 var(--serif);white-space:nowrap;width:9rem}
-.classes td:nth-child(2){color:var(--brume);white-space:nowrap;padding-right:34px}
-.classes i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.55em}
+.classes th,.classes td{text-align:left;padding:18px 18px 18px 0;border-top:1px solid #c9a24b66;vertical-align:top}
+.classes tr:last-child th,.classes tr:last-child td{border-bottom:1px solid #c9a24b66}
+.classes th{font:400 1.45rem/1.15 var(--antique);white-space:nowrap;width:11rem}
+.classes th small{display:block;font:400 .95rem/1.4 var(--pinceau);color:var(--or);letter-spacing:.2em;margin-top:2px}
+.classes td:nth-child(2){color:var(--or);white-space:nowrap;padding-right:34px;font-family:var(--antique)}
+.classes i{display:inline-block;width:.7em;height:.7em;transform:rotate(45deg);margin-right:.6em}
 
-/* ---------- planches de manga ---------- */
-.planche{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto;gap:6px;background:var(--lune);border:6px solid var(--lune)}
-.planche figure{overflow:hidden;background:var(--nuit);position:relative}
+/* ---------- images montées comme des peintures sur rouleau ---------- */
+.planche{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto;gap:22px}
+.planche figure{position:relative;background:var(--lune);padding:12px;box-shadow:0 10px 0 #0005}
+.planche figure::before{content:"";position:absolute;inset:5px;border:1px solid #9a7b32;pointer-events:none}
 .planche img{display:block;width:100%;height:100%;object-fit:cover}
-.planche .a{grid-row:1/3;clip-path:polygon(0 0,100% 0,95% 100%,0 100%)}
-.planche .b{clip-path:polygon(5% 0,100% 0,100% 100%,0 100%)}
-.planche .c{clip-path:polygon(0 0,100% 0,100% 100%,5% 100%);margin-top:-6px}
-.planche figcaption{position:absolute;left:12px;bottom:10px;background:var(--lune);color:var(--nuit);font:700 .85rem/1 var(--sans);padding:6px 9px}
+.planche .a{grid-row:1/3}
+.planche figcaption{position:absolute;right:12px;bottom:12px;background:var(--torii);color:#fff;font:400 .85rem/1 var(--antique);padding:7px 10px}
 
 /* ---------- installer ---------- */
-details{border-top:2px solid var(--voile)}
-details:last-of-type{border-bottom:2px solid var(--voile)}
-summary{cursor:pointer;list-style:none;padding:20px 0;font:800 1.5rem/1.1 var(--serif);display:flex;justify-content:space-between;align-items:center}
+details{border-top:1px solid #c9a24b66}
+details:last-of-type{border-bottom:1px solid #c9a24b66}
+summary{cursor:pointer;list-style:none;padding:20px 0;font:400 1.45rem/1.1 var(--antique);display:flex;justify-content:space-between;align-items:center}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font:500 1.8rem/1 var(--sans);color:var(--torii);transition:transform .2s}
+summary::after{content:"+";font:500 1.8rem/1 var(--sans);color:var(--or);transition:transform .2s}
 details[open] summary::after{transform:rotate(45deg)}
 details ol{padding:0 0 24px 1.4em;max-width:40rem;color:var(--lune)}
 details li{margin-bottom:.6em;padding-left:.3em}
@@ -88,22 +97,22 @@ details li::marker{color:var(--torii);font-weight:700}
 /* ---------- commandes ---------- */
 .touches{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:14px 40px}
 .touches div{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--voile);padding-bottom:10px}
-.touches b{min-width:7.5rem;font:800 1.05rem/1.2 var(--serif)}
+.touches b{min-width:7.5rem;font:400 1.1rem/1.2 var(--antique);color:var(--or)}
 .touches span{color:var(--brume)}
 
-footer{max-width:1080px;margin:90px auto 0;padding:26px 24px 56px;border-top:2px solid var(--voile);color:var(--brume);font-size:.95rem}
+footer{max-width:1080px;margin:90px auto 0;padding:26px 24px 56px;border-top:1px solid #c9a24b66;color:var(--brume);font-size:.95rem}
 
 @media(max-width:780px){
   .histoire{grid-template-columns:1fr}
   .planche{grid-template-columns:1fr}
-  .planche .a,.planche .b,.planche .c{grid-row:auto;clip-path:none;margin:0}
+  .planche .a{grid-row:auto}
   .classes th{width:auto}
   .classes td:nth-child(2){white-space:normal}
   .classes,.classes tbody,.classes tr,.classes th,.classes td{display:block}
   .classes th{padding-bottom:0;border-bottom:0!important}
   .classes td{border-top:0!important;padding:4px 0 0}
-  .classes tr{padding:14px 0;border-top:2px solid var(--voile)}
-  .classes tr:last-child{border-bottom:2px solid var(--voile)}
+  .classes tr{padding:14px 0;border-top:1px solid #c9a24b66}
+  .classes tr:last-child{border-bottom:1px solid #c9a24b66}
   .classes th,.classes td{border-top:0}
   .vert{display:none}
 }
@@ -129,8 +138,8 @@ footer{max-width:1080px;margin:90px auto 0;padding:26px 24px 56px;border-top:2px
 </div>
 
 <main>
-  <section class="histoire" aria-labelledby="h-histoire">
-    <div class="annee" aria-hidden="true">2047</div>
+  <section class="histoire s" aria-labelledby="h-histoire" style="padding-top:60px">
+    <div class="annee" aria-hidden="true">二〇四七</div>
     <div>
       <h2 id="h-histoire">Neo-Veyra, trois nuits après l'ouverture</h2>
       <p>Une Porte d'Ombre s'est ouverte au nord de la ville. Des Soldats de l'Ombre en sont sortis et envahissent les rues.</p>
@@ -138,20 +147,22 @@ footer{max-width:1080px;margin:90px auto 0;padding:26px 24px 56px;border-top:2px
     </div>
   </section>
 
-  <section aria-labelledby="h-classes">
-    <h2 id="h-classes">Choisis ton arme</h2>
+  <div class="vagues"></div>
+  <section class="s" aria-labelledby="h-classes">
+    <div class="sh"><span class="kanji" aria-hidden="true">武器</span><h2 id="h-classes">Choisis ton arme</h2></div>
     <table class="classes">
       <tbody>
-        <tr><th><i style="background:#b04cff"></i>Assassin</th><td>Deux dagues</td><td>Enchaînements très rapides et bonds éclair. Peu de vie, beaucoup de coups critiques.</td></tr>
-        <tr><th><i style="background:#4fa8ff"></i>Mage</th><td>Bâton du Vide</td><td>Sorts à distance et zones de dégâts.</td></tr>
-        <tr><th><i style="background:#e0503a"></i>Tank</th><td>Hache du Néant</td><td>Coups lourds, grande résistance.</td></tr>
-        <tr><th><i style="background:#3fd1a0"></i>Archer</th><td>Arc du Néant</td><td>Flèches rapides, tir puissant, salve en éventail.</td></tr>
+        <tr><th><i style="background:#b04cff"></i>Assassin<small>暗殺者</small></th><td>Deux dagues</td><td>Enchaînements très rapides et bonds éclair. Peu de vie, beaucoup de coups critiques.</td></tr>
+        <tr><th><i style="background:#4fa8ff"></i>Mage<small>魔導士</small></th><td>Bâton du Vide</td><td>Sorts à distance et zones de dégâts.</td></tr>
+        <tr><th><i style="background:#e0503a"></i>Tank<small>重戦士</small></th><td>Hache du Néant</td><td>Coups lourds, grande résistance.</td></tr>
+        <tr><th><i style="background:#3fd1a0"></i>Archer<small>弓使い</small></th><td>Arc du Néant</td><td>Flèches rapides, tir puissant, salve en éventail.</td></tr>
       </tbody>
     </table>
   </section>
 
-  <section aria-labelledby="h-ville">
-    <h2 id="h-ville">Une ville, trois missions, un boss</h2>
+  <div class="vagues"></div>
+  <section class="s" aria-labelledby="h-ville">
+    <div class="sh"><span class="kanji" aria-hidden="true">街</span><h2 id="h-ville">Une ville, trois missions, un boss</h2></div>
     <div class="planche">
       <figure class="a"><img src="img/p_porte.jpg" alt="La Porte de l'Ombre vue de près" loading="lazy"><figcaption>La Porte de l'Ombre</figcaption></figure>
       <figure class="b"><img src="img/p_ville.jpg" alt="Lina, opératrice de la Guilde, dans une rue du village" loading="lazy"><figcaption>Lina, Guilde des Chasseurs</figcaption></figure>
@@ -160,8 +171,9 @@ footer{max-width:1080px;margin:90px auto 0;padding:26px 24px 56px;border-top:2px
     <p class="note">Explore le village, accepte des quêtes annexes auprès des habitants, regarde les cinématiques et affronte Vargas. Ta partie se sauvegarde toute seule, même si tu fermes le jeu.</p>
   </section>
 
-  <section aria-labelledby="h-install">
-    <h2 id="h-install">Installer le jeu</h2>
+  <div class="vagues"></div>
+  <section class="s" aria-labelledby="h-install">
+    <div class="sh"><span class="kanji" aria-hidden="true">導入</span><h2 id="h-install">Installer le jeu</h2></div>
     <details id="d-win">
       <summary>Windows</summary>
       <ol>
@@ -189,8 +201,9 @@ footer{max-width:1080px;margin:90px auto 0;padding:26px 24px 56px;border-top:2px
     <p class="note">Le premier lancement télécharge le moteur et les fichiers du jeu : prévois quelques minutes et une connexion internet. Ensuite, tu joues hors ligne, et les mises à jour arrivent toutes seules.</p>
   </section>
 
-  <section aria-labelledby="h-touches">
-    <h2 id="h-touches">Commandes</h2>
+  <div class="vagues"></div>
+  <section class="s" aria-labelledby="h-touches">
+    <div class="sh"><span class="kanji" aria-hidden="true">操作</span><h2 id="h-touches">Commandes</h2></div>
     <div class="touches">
       <div><b>ZQSD</b><span>se déplacer</span></div>
       <div><b>Clic gauche</b><span>attaquer, enchaîne les coups</span></div>
