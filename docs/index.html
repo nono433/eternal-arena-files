@@ -4,116 +4,217 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eternal Story – Télécharger le mode histoire</title>
-<meta name="description" content="Eternal Story : RPG d'action solo dans la ville de Neo-Veyra. Hors ligne, gratuit, pour Windows.">
+<meta name="description" content="Eternal Story : RPG d'action solo dans la ville de Neo-Veyra. Gratuit, hors ligne, pour Windows, Mac et Linux.">
 <link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0a1a;--panel:#1a1230;--line:#3b2a6b;--ink:#efe9ff;--dim:#a99ccf;--accent:#b04cff;--pink:#ff8fc0;--gold:#ffd166}
+:root{
+  --nuit:#171335;      /* indigo de la nuit de Neo-Veyra */
+  --voile:#2a2158;     /* le voile violet de la Porte */
+  --lune:#f3f0ff;      /* blanc des gouttières de manga */
+  --brume:#b9b2dc;     /* texte secondaire */
+  --torii:#e8412e;     /* vermillon du torii : réservé au sceau et aux liens */
+  --serif:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
 *{box-sizing:border-box;margin:0}
-body{background:radial-gradient(1200px 600px at 70% -10%,#2b1659 0,transparent 60%),var(--bg);color:var(--ink);font:17px/1.6 system-ui,Segoe UI,Roboto,sans-serif}
-a{color:var(--pink)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
-header{padding:16px 0;display:flex;align-items:center;gap:12px}
-header img{width:40px;height:40px;border-radius:10px}
-header b{font-size:1.1rem;letter-spacing:.04em}
-.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:center;padding:34px 0 50px}
-.hero h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.1;margin-bottom:14px;background:linear-gradient(90deg,#fff,var(--pink),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--dim);margin-bottom:22px}
-.btn{display:inline-block;background:linear-gradient(135deg,var(--accent),#ff5fa2);color:#fff;text-decoration:none;font-weight:700;padding:15px 28px;border-radius:14px;box-shadow:0 8px 30px #b04cff55;transition:transform .15s}
-.btn:hover{transform:translateY(-2px)}
-.small{font-size:.88rem;color:var(--dim);margin-top:12px}
-.shot{border-radius:16px;border:1px solid var(--line);overflow:hidden;box-shadow:0 20px 60px #0008}
-.shot img{display:block;width:100%}
-section{padding:34px 0}
-h2{font-size:1.7rem;margin-bottom:6px}
-.sub{color:var(--dim);margin-bottom:22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
-.card h3{font-size:1.05rem;margin-bottom:6px}
-.card p{color:var(--dim);font-size:.95rem}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
-.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:12px}
-.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 58px;position:relative}
-.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:700}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-code{background:#0006;padding:2px 6px;border-radius:6px}
-footer{padding:36px 0 50px;color:var(--dim);font-size:.9rem;text-align:center;border-top:1px solid var(--line);margin-top:30px}
-@media(max-width:800px){.hero{grid-template-columns:1fr}}
+html{scroll-behavior:smooth}
+body{background:var(--nuit);color:var(--lune);font:400 1.0625rem/1.7 var(--sans)}
+a{color:var(--lune);text-underline-offset:.2em;text-decoration-color:var(--torii);text-decoration-thickness:2px}
+a:hover{color:#fff;text-decoration-color:#fff}
+:focus-visible{outline:3px solid var(--torii);outline-offset:3px}
+code{font-family:inherit;font-weight:700;background:var(--voile);padding:.05em .4em;border-radius:3px}
+
+/* ---------- ouverture : la Porte ---------- */
+.cover{position:relative;min-height:min(86vh,720px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:recul 2.4s cubic-bezier(.2,.7,.2,1) both}
+.cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--nuit) 4%,rgba(23,19,53,.55) 45%,rgba(23,19,53,0) 75%)}
+@keyframes recul{from{transform:scale(1.12)}to{transform:scale(1)}}
+.cover .in{max-width:1080px;width:100%;margin:0 auto;padding:0 24px 44px}
+.vert{position:absolute;right:max(18px,calc(50% - 540px));top:28px;writing-mode:vertical-rl;font:800 1.35rem/1 var(--serif);letter-spacing:.5em;color:var(--lune);opacity:.9}
+h1{font:800 clamp(3rem,10vw,7.4rem)/.92 var(--serif);letter-spacing:-.01em;margin-bottom:18px}
+.lead{max-width:34rem;color:var(--lune);font-size:1.15rem}
+
+/* ---------- téléchargement ---------- */
+.get{max-width:1080px;margin:0 auto;padding:30px 24px 10px;display:flex;flex-wrap:wrap;gap:22px 34px;align-items:center}
+.seal{display:inline-flex;align-items:center;gap:14px;background:var(--torii);color:#fff;text-decoration:none;font:800 1.35rem/1.15 var(--serif);padding:18px 30px;border-radius:4px;transform:rotate(-1.2deg);box-shadow:5px 5px 0 #0008;transition:transform .12s,box-shadow .12s}
+.seal:hover{color:#fff;transform:rotate(0) translate(-1px,-1px);box-shadow:7px 7px 0 #000a}
+.seal:active{transform:rotate(0) translate(3px,3px);box-shadow:2px 2px 0 #000a}
+.seal small{display:block;font:500 .8rem/1.3 var(--sans);opacity:.85}
+.others{color:var(--brume);font-size:.98rem}
+.others a{margin-right:.3em}
+
+main{max-width:1080px;margin:0 auto;padding:0 24px}
+section{padding:74px 0 0}
+h2{font:800 clamp(1.8rem,4vw,2.6rem)/1.1 var(--serif);margin-bottom:22px}
+
+/* ---------- histoire ---------- */
+.histoire{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,38rem);gap:20px 56px;align-items:start}
+.annee{font:800 clamp(4.5rem,12vw,8rem)/.85 var(--serif);color:var(--voile);-webkit-text-stroke:2px var(--brume);letter-spacing:-.02em}
+.histoire p{font:500 1.28rem/1.85 var(--serif);margin-bottom:1em}
+.histoire p+p{color:var(--brume)}
+
+/* ---------- classes : un tableau, pas des cartes ---------- */
+.classes{width:100%;border-collapse:collapse}
+.classes th,.classes td{text-align:left;padding:18px 18px 18px 0;border-top:2px solid var(--voile);vertical-align:top}
+.classes tr:last-child th,.classes tr:last-child td{border-bottom:2px solid var(--voile)}
+.classes th{font:800 1.5rem/1.1 var(--serif);white-space:nowrap;width:9rem}
+.classes td:nth-child(2){color:var(--brume);white-space:nowrap;padding-right:34px}
+.classes i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.55em}
+
+/* ---------- planches de manga ---------- */
+.planche{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto;gap:6px;background:var(--lune);border:6px solid var(--lune)}
+.planche figure{overflow:hidden;background:var(--nuit);position:relative}
+.planche img{display:block;width:100%;height:100%;object-fit:cover}
+.planche .a{grid-row:1/3;clip-path:polygon(0 0,100% 0,95% 100%,0 100%)}
+.planche .b{clip-path:polygon(5% 0,100% 0,100% 100%,0 100%)}
+.planche .c{clip-path:polygon(0 0,100% 0,100% 100%,5% 100%);margin-top:-6px}
+.planche figcaption{position:absolute;left:12px;bottom:10px;background:var(--lune);color:var(--nuit);font:700 .85rem/1 var(--sans);padding:6px 9px}
+
+/* ---------- installer ---------- */
+details{border-top:2px solid var(--voile)}
+details:last-of-type{border-bottom:2px solid var(--voile)}
+summary{cursor:pointer;list-style:none;padding:20px 0;font:800 1.5rem/1.1 var(--serif);display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 1.8rem/1 var(--sans);color:var(--torii);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details ol{padding:0 0 24px 1.4em;max-width:40rem;color:var(--lune)}
+details li{margin-bottom:.6em;padding-left:.3em}
+details li::marker{color:var(--torii);font-weight:700}
+.note{color:var(--brume);max-width:40rem;margin-top:22px}
+
+/* ---------- commandes ---------- */
+.touches{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:14px 40px}
+.touches div{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--voile);padding-bottom:10px}
+.touches b{min-width:7.5rem;font:800 1.05rem/1.2 var(--serif)}
+.touches span{color:var(--brume)}
+
+footer{max-width:1080px;margin:90px auto 0;padding:26px 24px 56px;border-top:2px solid var(--voile);color:var(--brume);font-size:.95rem}
+
+@media(max-width:780px){
+  .histoire{grid-template-columns:1fr}
+  .planche{grid-template-columns:1fr}
+  .planche .a,.planche .b,.planche .c{grid-row:auto;clip-path:none;margin:0}
+  .classes th{width:auto}
+  .classes td:nth-child(2){white-space:normal}
+  .classes,.classes tbody,.classes tr,.classes th,.classes td{display:block}
+  .classes th{padding-bottom:0;border-bottom:0!important}
+  .classes td{border-top:0!important;padding:4px 0 0}
+  .classes tr{padding:14px 0;border-top:2px solid var(--voile)}
+  .classes tr:last-child{border-bottom:2px solid var(--voile)}
+  .classes th,.classes td{border-top:0}
+  .vert{display:none}
+}
+@media(prefers-reduced-motion:reduce){.cover img{animation:none}html{scroll-behavior:auto}.seal,.seal:hover,.seal:active{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header><img src="img/icon.png" alt=""><b>ETERNAL STORY</b></header>
 
-<div class="hero">
-  <div>
-    <h1>Une Porte d'Ombre s'est ouverte sur Neo-Veyra.</h1>
-    <p>Éveille-toi, choisis ta classe et traverse la ville pour affronter Vargas, le Gardien de la Porte. Un RPG d'action solo, <b>gratuit</b> et <b>hors ligne</b> : pas de compte, pas d'internet pour jouer.</p>
-    <a class="btn" id="dl" href="EternalStory.exe" download>⬇ Télécharger pour Windows</a>
-    <p class="small"><a href="EternalStory-macOS.zip">Version Mac</a> · <a href="EternalStory-Linux.tar.gz">Version Linux</a> · petit téléchargement, le jeu complet (environ 250 Mo) s'installe au premier lancement.</p>
-    <script>
-    (function(){var u=navigator.userAgent,b=document.getElementById('dl');
-    if(/Mac/.test(u)&&!/iPhone|iPad/.test(u)){b.href='EternalStory-macOS.zip';b.textContent='⬇ Télécharger pour Mac';}
-    else if(/Linux/.test(u)&&!/Android/.test(u)){b.href='EternalStory-Linux.tar.gz';b.textContent='⬇ Télécharger pour Linux';}})();
-    </script>
+<header class="cover">
+  <img src="img/hero.jpg" alt="La Porte de l'Ombre, un grand torii vermillon fermé par un voile violet, au bout de l'avenue de Neo-Veyra" width="1280" height="370">
+  <div class="vert" aria-hidden="true">永遠の物語</div>
+  <div class="in">
+    <h1>Eternal<br>Story</h1>
+    <p class="lead">Une Porte d'Ombre s'est ouverte au nord de Neo-Veyra. Tu es le dernier chasseur éveillé. Gratuit, solo, sans connexion.</p>
   </div>
-  <div class="shot"><img src="img/porte.jpg" alt="La Porte de l'Ombre au bout de l'avenue de Neo-Veyra"></div>
+</header>
+
+<div class="get">
+  <a class="seal" id="dl" href="EternalStory.exe" download>
+    <span id="dl-t">Télécharger pour Windows<small id="dl-s">Eternal Story.exe</small></span>
+  </a>
+  <p class="others">Aussi disponible pour <a href="EternalStory-macOS.zip">Mac</a> et <a href="EternalStory-Linux.tar.gz">Linux</a>. Le jeu s'installe au premier lancement (environ 250 Mo).</p>
 </div>
 
-<section>
-  <h2>L'histoire</h2>
-  <p class="sub">Neo-Veyra, année 2047. Il y a trois nuits, une Porte d'Ombre s'est ouverte au nord de la ville. Des Soldats de l'Ombre en sont sortis. Seuls les Éveillés, des chasseurs dotés d'une arme née de l'ombre, peuvent les combattre. Tu viens de t'éveiller. La Guilde des Chasseurs n'a plus que toi.</p>
-</section>
+<main>
+  <section class="histoire" aria-labelledby="h-histoire">
+    <div class="annee" aria-hidden="true">2047</div>
+    <div>
+      <h2 id="h-histoire">Neo-Veyra, trois nuits après l'ouverture</h2>
+      <p>Une Porte d'Ombre s'est ouverte au nord de la ville. Des Soldats de l'Ombre en sont sortis et envahissent les rues.</p>
+      <p>Seuls les Éveillés, des chasseurs dotés d'une arme née de l'ombre, peuvent les combattre. Tu viens de t'éveiller dans une ruelle, sans souvenir. Lina, de la Guilde des Chasseurs, t'attend. Au bout de l'avenue, Vargas garde la Porte.</p>
+    </div>
+  </section>
 
-<section>
-  <h2>Quatre classes</h2>
-  <p class="sub">Chacune a son arme, son style de combat et ses animations.</p>
-  <div class="grid">
-    <div class="card"><h3><span class="dot" style="background:#b04cff"></span>Assassin</h3><p>Deux dagues, enchaînements très rapides, bonds éclair. Peu de vie, beaucoup de critiques.</p></div>
-    <div class="card"><h3><span class="dot" style="background:#4fa8ff"></span>Mage</h3><p>Bâton du Vide : sorts à distance et zones de dégâts.</p></div>
-    <div class="card"><h3><span class="dot" style="background:#e0503a"></span>Tank</h3><p>Hache du Néant : coups lourds, très résistant.</p></div>
-    <div class="card"><h3><span class="dot" style="background:#3fd1a0"></span>Archer</h3><p>Arc du Néant : flèches rapides, tir puissant, finisseur en éventail.</p></div>
-  </div>
-</section>
+  <section aria-labelledby="h-classes">
+    <h2 id="h-classes">Choisis ton arme</h2>
+    <table class="classes">
+      <tbody>
+        <tr><th><i style="background:#b04cff"></i>Assassin</th><td>Deux dagues</td><td>Enchaînements très rapides et bonds éclair. Peu de vie, beaucoup de coups critiques.</td></tr>
+        <tr><th><i style="background:#4fa8ff"></i>Mage</th><td>Bâton du Vide</td><td>Sorts à distance et zones de dégâts.</td></tr>
+        <tr><th><i style="background:#e0503a"></i>Tank</th><td>Hache du Néant</td><td>Coups lourds, grande résistance.</td></tr>
+        <tr><th><i style="background:#3fd1a0"></i>Archer</th><td>Arc du Néant</td><td>Flèches rapides, tir puissant, salve en éventail.</td></tr>
+      </tbody>
+    </table>
+  </section>
 
-<section>
-  <h2>Ce que tu y trouveras</h2>
-  <div class="grid">
-    <div class="card"><h3>Une ville à explorer</h3><p>Un village de style manga : marché néon, ruelles sous la pluie, avenue menant à la Porte.</p></div>
-    <div class="card"><h3>Missions et quêtes annexes</h3><p>Trois missions d'histoire, plus des quêtes annexes données par les habitants.</p></div>
-    <div class="card"><h3>Cinématiques et boss</h3><p>Une intro, l'apparition de Vargas et un final, avec un combat de boss à phases.</p></div>
-    <div class="card"><h3>Sauvegarde automatique</h3><p>Ta position, ton niveau et ta mission sont sauvegardés tout seuls, même si tu fermes le jeu.</p></div>
-    <div class="card"><h3>Mises à jour automatiques</h3><p>Le lanceur télécharge les nouveautés au démarrage. Tu n'as rien à refaire.</p></div>
-    <div class="card"><h3>100 % hors ligne</h3><p>Le jeu tourne entièrement sur ton ordinateur.</p></div>
-  </div>
-</section>
+  <section aria-labelledby="h-ville">
+    <h2 id="h-ville">Une ville, trois missions, un boss</h2>
+    <div class="planche">
+      <figure class="a"><img src="img/p_porte.jpg" alt="La Porte de l'Ombre vue de près" loading="lazy"><figcaption>La Porte de l'Ombre</figcaption></figure>
+      <figure class="b"><img src="img/p_ville.jpg" alt="Lina, opératrice de la Guilde, dans une rue du village" loading="lazy"><figcaption>Lina, Guilde des Chasseurs</figcaption></figure>
+      <figure class="c"><img src="img/p_jardin.jpg" alt="Un jardin fleuri devant une maison japonaise" loading="lazy"><figcaption>Les rues de Neo-Veyra</figcaption></figure>
+    </div>
+    <p class="note">Explore le village, accepte des quêtes annexes auprès des habitants, regarde les cinématiques et affronte Vargas. Ta partie se sauvegarde toute seule, même si tu fermes le jeu.</p>
+  </section>
 
-<section>
-  <h2>Captures</h2>
-  <div class="shots">
-    <div class="shot"><img src="img/ville.jpg" alt="Le village de Neo-Veyra"></div>
-    <div class="shot"><img src="img/porte2.jpg" alt="La Porte de l'Ombre vue de près"></div>
-  </div>
-</section>
+  <section aria-labelledby="h-install">
+    <h2 id="h-install">Installer le jeu</h2>
+    <details id="d-win">
+      <summary>Windows</summary>
+      <ol>
+        <li>Télécharge <code>EternalStory.exe</code> et double-clique dessus.</li>
+        <li>Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis sur « Exécuter quand même ». Le fichier n'est pas signé.</li>
+        <li>Attends la fin du téléchargement du jeu. Un raccourci apparaît sur le bureau.</li>
+      </ol>
+    </details>
+    <details id="d-mac">
+      <summary>Mac</summary>
+      <ol>
+        <li>Télécharge <code>EternalStory-macOS.zip</code> et ouvre-le. Glisse « Eternal Story » dans Applications.</li>
+        <li>Au premier lancement, fais un clic droit sur l'appli puis choisis « Ouvrir ». Elle n'est pas signée par Apple.</li>
+        <li>Attends la fin du téléchargement du jeu.</li>
+      </ol>
+    </details>
+    <details id="d-lin">
+      <summary>Linux</summary>
+      <ol>
+        <li>Télécharge <code>EternalStory-Linux.tar.gz</code> et extrais-le.</li>
+        <li>Lance <code>./EternalStory</code> depuis le dossier extrait.</li>
+        <li>Attends la fin du téléchargement du jeu. Il est ajouté au menu des applications.</li>
+      </ol>
+    </details>
+    <p class="note">Le premier lancement télécharge le moteur et les fichiers du jeu : prévois quelques minutes et une connexion internet. Ensuite, tu joues hors ligne, et les mises à jour arrivent toutes seules.</p>
+  </section>
 
-<section>
-  <h2>Installer</h2>
-  <div class="grid">
-    <div class="card"><h3>Windows</h3><p>1. Télécharge <code>EternalStory.exe</code>.<br>2. Double-clique dessus : le jeu s'installe tout seul et crée un raccourci.<br>Si Windows affiche « Windows a protégé votre ordinateur » (fichier non signé) : <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</p></div>
-    <div class="card"><h3>Mac</h3><p>1. Télécharge <code>EternalStory-macOS.zip</code> et ouvre-le : l'appli <b>Eternal Story</b> apparaît. Glisse-la dans <i>Applications</i>.<br>2. Au premier lancement, fais un <b>clic droit</b> sur l'appli, puis <b>Ouvrir</b> (elle n'est pas signée par Apple).</p></div>
-    <div class="card"><h3>Linux</h3><p>1. Télécharge <code>EternalStory-Linux.tar.gz</code> et extrais-le.<br>2. Lance <code>./EternalStory</code> (ou double-clique dessus). Le jeu est ajouté au menu des applications.</p></div>
-  </div>
-  <p class="small">Au premier lancement, le jeu télécharge le moteur et ses fichiers : prévois quelques minutes et une connexion internet. Ensuite, on joue hors ligne. Une fois dans le jeu, choisis ta classe et parle à Lina avec la touche <code>X</code>.</p>
-</section>
+  <section aria-labelledby="h-touches">
+    <h2 id="h-touches">Commandes</h2>
+    <div class="touches">
+      <div><b>ZQSD</b><span>se déplacer</span></div>
+      <div><b>Clic gauche</b><span>attaquer, enchaîne les coups</span></div>
+      <div><b>Clic droit</b><span>coup puissant</span></div>
+      <div><b>Espace</b><span>esquiver</span></div>
+      <div><b>X</b><span>parler aux habitants</span></div>
+      <div><b>C</b><span>arbre de progression</span></div>
+    </div>
+  </section>
+</main>
 
-<section>
-  <h2>Commandes</h2>
-  <div class="grid">
-    <div class="card"><p><code>ZQSD</code> / flèches : se déplacer<br><code>Clic gauche</code> : attaquer<br><code>Clic droit</code> : coup puissant</p></div>
-    <div class="card"><p><code>Espace</code> : esquiver<br><code>X</code> : parler<br><code>C</code> : arbre de progression</p></div>
-  </div>
-</section>
+<footer>Eternal Story est un projet indépendant. Si le jeu plante, note le numéro de version affiché en bas à droite de l'écran.</footer>
 
-<footer>Eternal Story · projet indépendant · Pour tout problème, indique ta version affichée en bas à droite du jeu.</footer>
-</div>
+<script>
+(function(){
+  var u=navigator.userAgent, os='win';
+  if(/Mac/.test(u)&&!/iPhone|iPad/.test(u)) os='mac';
+  else if(/Linux/.test(u)&&!/Android/.test(u)) os='lin';
+  var cfg={win:['EternalStory.exe','Windows','Eternal Story.exe'],mac:['EternalStory-macOS.zip','Mac','EternalStory-macOS.zip'],lin:['EternalStory-Linux.tar.gz','Linux','EternalStory-Linux.tar.gz']}[os];
+  document.getElementById('dl').href=cfg[0];
+  document.getElementById('dl-t').firstChild.nodeValue='Télécharger pour '+cfg[1];
+  document.getElementById('dl-s').textContent=cfg[2];
+  document.getElementById('d-'+os).open=true;
+})();
+</script>
 </body>
 </html>
