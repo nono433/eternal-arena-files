@@ -48,8 +48,13 @@ footer{padding:36px 0 50px;color:var(--dim);font-size:.9rem;text-align:center;bo
   <div>
     <h1>Une Porte d'Ombre s'est ouverte sur Neo-Veyra.</h1>
     <p>Éveille-toi, choisis ta classe et traverse la ville pour affronter Vargas, le Gardien de la Porte. Un RPG d'action solo, <b>gratuit</b> et <b>hors ligne</b> : pas de compte, pas d'internet pour jouer.</p>
-    <a class="btn" href="EternalStory.exe" download>⬇ Télécharger pour Windows</a>
-    <p class="small">Windows 10 / 11 · environ 8 Mo à télécharger, le jeu complet (environ 250 Mo) s'installe au premier lancement.</p>
+    <a class="btn" id="dl" href="EternalStory.exe" download>⬇ Télécharger pour Windows</a>
+    <p class="small"><a href="EternalStory-macOS.zip">Version Mac</a> · <a href="EternalStory-Linux.tar.gz">Version Linux</a> · petit téléchargement, le jeu complet (environ 250 Mo) s'installe au premier lancement.</p>
+    <script>
+    (function(){var u=navigator.userAgent,b=document.getElementById('dl');
+    if(/Mac/.test(u)&&!/iPhone|iPad/.test(u)){b.href='EternalStory-macOS.zip';b.textContent='⬇ Télécharger pour Mac';}
+    else if(/Linux/.test(u)&&!/Android/.test(u)){b.href='EternalStory-Linux.tar.gz';b.textContent='⬇ Télécharger pour Linux';}})();
+    </script>
   </div>
   <div class="shot"><img src="img/porte.jpg" alt="La Porte de l'Ombre au bout de l'avenue de Neo-Veyra"></div>
 </div>
@@ -91,13 +96,13 @@ footer{padding:36px 0 50px;color:var(--dim);font-size:.9rem;text-align:center;bo
 </section>
 
 <section>
-  <h2>Installer en 3 étapes</h2>
-  <ol class="steps">
-    <li>Clique sur le bouton <b>Télécharger</b> : le fichier <code>EternalStory.exe</code> arrive dans tes téléchargements.</li>
-    <li>Double-clique dessus. Au premier lancement, le jeu se télécharge et s'installe tout seul (une fenêtre montre l'avancement), puis un raccourci est créé.</li>
-    <li>Lance <b>Eternal Story</b>, choisis ta classe et parle à Lina, l'opératrice de la Guilde (touche <code>X</code>).</li>
-  </ol>
-  <p class="small">Windows peut afficher « Windows a protégé votre ordinateur » car le fichier n'est pas signé. Clique sur <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</p>
+  <h2>Installer</h2>
+  <div class="grid">
+    <div class="card"><h3>Windows</h3><p>1. Télécharge <code>EternalStory.exe</code>.<br>2. Double-clique dessus : le jeu s'installe tout seul et crée un raccourci.<br>Si Windows affiche « Windows a protégé votre ordinateur » (fichier non signé) : <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</p></div>
+    <div class="card"><h3>Mac</h3><p>1. Télécharge <code>EternalStory-macOS.zip</code> et ouvre-le : l'appli <b>Eternal Story</b> apparaît. Glisse-la dans <i>Applications</i>.<br>2. Au premier lancement, fais un <b>clic droit</b> sur l'appli, puis <b>Ouvrir</b> (elle n'est pas signée par Apple).</p></div>
+    <div class="card"><h3>Linux</h3><p>1. Télécharge <code>EternalStory-Linux.tar.gz</code> et extrais-le.<br>2. Lance <code>./EternalStory</code> (ou double-clique dessus). Le jeu est ajouté au menu des applications.</p></div>
+  </div>
+  <p class="small">Au premier lancement, le jeu télécharge le moteur et ses fichiers : prévois quelques minutes et une connexion internet. Ensuite, on joue hors ligne. Une fois dans le jeu, choisis ta classe et parle à Lina avec la touche <code>X</code>.</p>
 </section>
 
 <section>
