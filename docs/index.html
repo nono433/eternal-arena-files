@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eternal Story – Télécharger le mode histoire</title>
+<meta name="description" content="Eternal Story : RPG d'action solo dans le village de Yoruzato. Gratuit, hors ligne, pour Windows, Mac et Linux.">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Old+Mincho:wght@400;700&family=Yuji+Boku&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nuit:#101a30;      /* aizome : bleu indigo des teintures japonaises */
+  --voile:#1d2d4d;     /* indigo plus clair : lignes et fonds */
+  --lune:#efe7d3;      /* washi : le papier japonais */
+  --brume:#b7ad94;     /* washi vieilli : texte secondaire */
+  --or:#c9a24b;        /* kinpaku : feuille d'or */
+  --torii:#d8392b;     /* shu : vermillon du torii et des sceaux */
+  --antique:"Zen Antique","Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
+  --pinceau:"Yuji Boku","Zen Antique","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--nuit);color:var(--lune);font:400 1.08rem/1.85 var(--mincho)}
+a{color:var(--lune);text-underline-offset:.2em;text-decoration-color:var(--torii);text-decoration-thickness:2px}
+a:hover{color:#fff;text-decoration-color:#fff}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+code{font-family:var(--sans);font-weight:700;font-size:.92em;background:var(--voile);padding:.05em .45em;border:1px solid #c9a24b55}
+
+/* ---------- ouverture : la Porte ---------- */
+.cover{position:relative;min-height:min(86vh,720px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:recul 2.4s cubic-bezier(.2,.7,.2,1) both}
+.cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--nuit) 4%,rgba(23,19,53,.55) 45%,rgba(23,19,53,0) 75%)}
+@keyframes recul{from{transform:scale(1.12)}to{transform:scale(1)}}
+.cover .in{max-width:1080px;width:100%;margin:0 auto;padding:0 24px 44px}
+.vert{position:absolute;right:max(18px,calc(50% - 540px));top:0;writing-mode:vertical-rl;font:400 clamp(2rem,5vw,3.6rem)/1 var(--pinceau);letter-spacing:.25em;color:var(--lune);background:var(--torii);padding:22px 12px 26px;box-shadow:0 6px 0 #0006}
+h1{font:400 clamp(3rem,10vw,7.4rem)/.95 var(--antique);letter-spacing:.01em;margin-bottom:18px;text-shadow:0 3px 0 #0007}
+.lead{max-width:34rem;color:var(--lune);font-size:1.18rem;border-left:3px solid var(--or);padding-left:16px}
+
+/* ---------- téléchargement ---------- */
+.get{max-width:1080px;margin:0 auto;padding:30px 24px 10px;display:flex;flex-wrap:wrap;gap:22px 34px;align-items:center}
+.seal{display:inline-flex;align-items:center;gap:14px;background:var(--torii);color:#fff;text-decoration:none;font:400 1.4rem/1.2 var(--antique);padding:18px 30px;border-radius:0;outline:2px solid var(--or);outline-offset:-7px;transform:rotate(-1.2deg);box-shadow:5px 5px 0 #0008;transition:transform .12s,box-shadow .12s}
+.seal:hover{color:#fff;transform:rotate(0) translate(-1px,-1px);box-shadow:7px 7px 0 #000a}
+.seal:active{transform:rotate(0) translate(3px,3px);box-shadow:2px 2px 0 #000a}
+.seal small{display:block;font:500 .8rem/1.3 var(--sans);opacity:.9}
+.others{color:var(--brume);font-size:.98rem}
+.others a{margin-right:.3em}
+
+main{max-width:1080px;margin:0 auto;padding:0 24px}
+h2{font:400 clamp(1.8rem,4vw,2.6rem)/1.15 var(--antique);margin-bottom:22px}
+.kanji{display:inline-block;writing-mode:vertical-rl;font:400 2.4rem/1 var(--pinceau);color:var(--or);letter-spacing:.15em;vertical-align:top}
+.sh{display:flex;gap:22px;align-items:flex-start;margin-bottom:18px}
+.sh h2{margin:0;padding-top:.2em}
+/* seigaiha : motif de vagues, utilisé comme frise entre les parties */
+.vagues{height:34px;margin-top:74px;opacity:.55;background:radial-gradient(circle at 50% 100%,transparent 0 5px,#c9a24b 5px 6px,transparent 6px 11px,#c9a24b 11px 12px,transparent 12px 17px,#c9a24b 17px 18px,transparent 18px) 0 0/36px 18px}
+section{padding-top:0}
+section.s{padding-top:40px}
+
+/* ---------- histoire ---------- */
+.histoire{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,38rem);gap:20px 56px;align-items:start}
+.annee{justify-self:start;writing-mode:vertical-rl;font:400 clamp(3.2rem,8vw,5.4rem)/1 var(--pinceau);letter-spacing:.12em;color:var(--or);border-right:3px solid var(--or);padding-right:18px;min-height:14rem}
+.histoire p{font:400 1.22rem/1.95 var(--mincho);margin-bottom:1em}
+.histoire p+p{color:var(--brume)}
+
+/* ---------- classes : un tableau, pas des cartes ---------- */
+.classes{width:100%;border-collapse:collapse}
+.classes th,.classes td{text-align:left;padding:18px 18px 18px 0;border-top:1px solid #c9a24b66;vertical-align:top}
+.classes tr:last-child th,.classes tr:last-child td{border-bottom:1px solid #c9a24b66}
+.classes th{font:400 1.45rem/1.15 var(--antique);white-space:nowrap;width:11rem}
+.classes th small{display:block;font:400 .95rem/1.4 var(--pinceau);color:var(--or);letter-spacing:.2em;margin-top:2px}
+.classes td:nth-child(2){color:var(--or);white-space:nowrap;padding-right:34px;font-family:var(--antique)}
+.classes i{display:inline-block;width:.7em;height:.7em;transform:rotate(45deg);margin-right:.6em}
+
+/* ---------- images montées comme des peintures sur rouleau ---------- */
+.planche{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto;gap:22px}
+.planche figure{position:relative;background:var(--lune);padding:12px;box-shadow:0 10px 0 #0005}
+.planche figure::before{content:"";position:absolute;inset:5px;border:1px solid #9a7b32;pointer-events:none}
+.planche img{display:block;width:100%;height:100%;object-fit:cover}
+.planche .a{grid-row:1/3}
+.planche figcaption{position:absolute;right:12px;bottom:12px;background:var(--torii);color:#fff;font:400 .85rem/1 var(--antique);padding:7px 10px}
+
+/* ---------- installer ---------- */
+details{border-top:1px solid #c9a24b66}
+details:last-of-type{border-bottom:1px solid #c9a24b66}
+summary{cursor:pointer;list-style:none;padding:20px 0;font:400 1.45rem/1.1 var(--antique);display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 1.8rem/1 var(--sans);color:var(--or);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details ol{padding:0 0 24px 1.4em;max-width:40rem;color:var(--lune)}
+details li{margin-bottom:.6em;padding-left:.3em}
+details li::marker{color:var(--torii);font-weight:700}
+.note{color:var(--brume);max-width:40rem;margin-top:22px}
+
+/* ---------- commandes ---------- */
+.touches{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:14px 40px}
+.touches div{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--voile);padding-bottom:10px}
+.touches b{min-width:7.5rem;font:400 1.1rem/1.2 var(--antique);color:var(--or)}
+.touches span{color:var(--brume)}
+
+footer{max-width:1080px;margin:90px auto 0;padding:26px 24px 56px;border-top:1px solid #c9a24b66;color:var(--brume);font-size:.95rem}
+
+@media(max-width:780px){
+  .histoire{grid-template-columns:1fr}
+  .planche{grid-template-columns:1fr}
+  .planche .a{grid-row:auto}
+  .classes th{width:auto}
+  .classes td:nth-child(2){white-space:normal}
+  .classes,.classes tbody,.classes tr,.classes th,.classes td{display:block}
+  .classes th{padding-bottom:0;border-bottom:0!important}
+  .classes td{border-top:0!important;padding:4px 0 0}
+  .classes tr{padding:14px 0;border-top:1px solid #c9a24b66}
+  .classes tr:last-child{border-bottom:1px solid #c9a24b66}
+  .classes th,.classes td{border-top:0}
+  .vert{display:none}
+}
+@media(prefers-reduced-motion:reduce){.cover img{animation:none}html{scroll-behavior:auto}.seal,.seal:hover,.seal:active{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <img src="img/hero.jpg" alt="La Porte de l'Ombre, un grand torii vermillon fermé par un voile violet, au bout de l'avenue de Yoruzato" width="1100" height="328">
+  <div class="vert" aria-hidden="true">永遠の物語</div>
+  <div class="in">
+    <h1>Eternal<br>Story</h1>
+    <p class="lead">Une Porte d'Ombre s'est ouverte au nord de Yoruzato. Tu es le dernier chasseur éveillé. Gratuit, solo, sans connexion.</p>
+  </div>
+</header>
+
+<div class="get">
+  <a class="seal" id="dl" href="EternalStory.exe" download>
+    <span id="dl-t">Télécharger pour Windows<small id="dl-s">Eternal Story.exe</small></span>
+  </a>
+  <p class="others">Aussi disponible pour <a href="EternalStory-macOS.zip">Mac</a> et <a href="EternalStory-Linux.tar.gz">Linux</a>. Le jeu s'installe au premier lancement (environ 250 Mo).</p>
+  <p class="others">Sur téléphone (Android / iPhone) : <a href="play/">ouvrir la version navigateur</a> (environ 100 Mo au premier chargement, ensuite le jeu marche sans internet). Version en test.</p>
+</div>
+
+<main>
+  <section class="histoire s" aria-labelledby="h-histoire" style="padding-top:60px">
+    <div class="annee" aria-hidden="true">影の門</div>
+    <div>
+      <h2 id="h-histoire">Yoruzato, trois nuits après l'ouverture de la Porte</h2>
+      <p>La Porte d'Ombre, le grand torii du nord, s'est ouverte. Des Soldats de l'Ombre en sont sortis et descendent dans les rues du village.</p>
+      <p>Seuls les Éveillés, des chasseurs dotés d'une arme née de l'ombre, peuvent les combattre. Tu viens de t'éveiller dans une ruelle, sans souvenir. Haruka, gardienne du sanctuaire, t'attend. Au bout de l'avenue, Kurogane garde la Porte.</p>
+    </div>
+  </section>
+
+  <div class="vagues"></div>
+  <section class="s" aria-labelledby="h-classes">
+    <div class="sh"><span class="kanji" aria-hidden="true">武器</span><h2 id="h-classes">Choisis ton arme</h2></div>
+    <table class="classes">
+      <tbody>
+        <tr><th><i style="background:#b04cff"></i>Assassin<small>暗殺者</small></th><td>Deux dagues</td><td>Enchaînements très rapides et bonds éclair. Peu de vie, beaucoup de coups critiques.</td></tr>
+        <tr><th><i style="background:#4fa8ff"></i>Mage<small>魔導士</small></th><td>Bâton du Vide</td><td>Sorts à distance et zones de dégâts.</td></tr>
+        <tr><th><i style="background:#e0503a"></i>Tank<small>重戦士</small></th><td>Hache du Néant</td><td>Coups lourds, grande résistance.</td></tr>
+        <tr><th><i style="background:#3fd1a0"></i>Archer<small>弓使い</small></th><td>Arc du Néant</td><td>Flèches rapides, tir puissant, salve en éventail.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="vagues"></div>
+  <section class="s" aria-labelledby="h-ville">
+    <div class="sh"><span class="kanji" aria-hidden="true">街</span><h2 id="h-ville">Une ville, trois missions, un boss</h2></div>
+    <div class="planche">
+      <figure class="a"><img src="img/p_porte.jpg" alt="La Porte de l'Ombre vue de près" loading="lazy"><figcaption>La Porte de l'Ombre</figcaption></figure>
+      <figure class="b"><img src="img/p_ville.jpg" alt="Haruka, gardienne du sanctuaire, dans une rue du village" loading="lazy"><figcaption>Haruka, gardienne du sanctuaire</figcaption></figure>
+      <figure class="c"><img src="img/p_jardin.jpg" alt="Un jardin fleuri devant une maison japonaise" loading="lazy"><figcaption>Les rues de Yoruzato</figcaption></figure>
+    </div>
+    <p class="note">Explore le village, accepte des quêtes annexes auprès des habitants, regarde les cinématiques et affronte Kurogane. Ta partie se sauvegarde toute seule, même si tu fermes le jeu.</p>
+  </section>
+
+  <div class="vagues"></div>
+  <section class="s" aria-labelledby="h-install">
+    <div class="sh"><span class="kanji" aria-hidden="true">導入</span><h2 id="h-install">Installer le jeu</h2></div>
+    <details id="d-win">
+      <summary>Windows</summary>
+      <ol>
+        <li>Télécharge <code>EternalStory.exe</code> et double-clique dessus.</li>
+        <li>Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis sur « Exécuter quand même ». Le fichier n'est pas signé.</li>
+        <li>Attends la fin du téléchargement du jeu. Un raccourci apparaît sur le bureau.</li>
+      </ol>
+    </details>
+    <details id="d-mac">
+      <summary>Mac</summary>
+      <ol>
+        <li>Télécharge <code>EternalStory-macOS.zip</code> et ouvre-le. Glisse « Eternal Story » dans Applications.</li>
+        <li>Au premier lancement, fais un clic droit sur l'appli puis choisis « Ouvrir ». Elle n'est pas signée par Apple.</li>
+        <li>Attends la fin du téléchargement du jeu.</li>
+      </ol>
+    </details>
+    <details id="d-lin">
+      <summary>Linux</summary>
+      <ol>
+        <li>Télécharge <code>EternalStory-Linux.tar.gz</code> et extrais-le.</li>
+        <li>Lance <code>./EternalStory</code> depuis le dossier extrait.</li>
+        <li>Attends la fin du téléchargement du jeu. Il est ajouté au menu des applications.</li>
+      </ol>
+    </details>
+    <p class="note">Le premier lancement télécharge le moteur et les fichiers du jeu : prévois quelques minutes et une connexion internet. Ensuite, tu joues hors ligne, et les mises à jour arrivent toutes seules.</p>
+  </section>
+
+  <div class="vagues"></div>
+  <section class="s" aria-labelledby="h-touches">
+    <div class="sh"><span class="kanji" aria-hidden="true">操作</span><h2 id="h-touches">Commandes</h2></div>
+    <div class="touches">
+      <div><b>ZQSD</b><span>se déplacer</span></div>
+      <div><b>Clic gauche</b><span>attaquer, enchaîne les coups</span></div>
+      <div><b>Clic droit</b><span>coup puissant</span></div>
+      <div><b>Espace</b><span>esquiver</span></div>
+      <div><b>X</b><span>parler aux habitants</span></div>
+      <div><b>C</b><span>arbre de progression</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>Eternal Story est un projet indépendant. Si le jeu plante, note le numéro de version affiché en bas à droite de l'écran.</footer>
+
+<script>
+(function(){
+  var u=navigator.userAgent, os='win';
+  if(/Mac/.test(u)&&!/iPhone|iPad/.test(u)) os='mac';
+  else if(/Linux/.test(u)&&!/Android/.test(u)) os='lin';
+  var cfg={win:['EternalStory.exe','Windows','Eternal Story.exe'],mac:['EternalStory-macOS.zip','Mac','EternalStory-macOS.zip'],lin:['EternalStory-Linux.tar.gz','Linux','EternalStory-Linux.tar.gz']}[os];
+  document.getElementById('dl').href=cfg[0];
+  document.getElementById('dl-t').firstChild.nodeValue='Télécharger pour '+cfg[1];
+  document.getElementById('dl-s').textContent=cfg[2];
+  document.getElementById('d-'+os).open=true;
+})();
+</script>
+</body>
+</html>
