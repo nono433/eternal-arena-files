@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796828300|35085959-e';
+const CACHE_VERSION = '1796828300|35085959-f';
 /** @type {string} */
 const CACHE_PREFIX = 'Eternal Story-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -17,7 +17,7 @@ const ENSURE_CROSSORIGIN_ISOLATION_HEADERS = false;
 const CACHED_FILES = ["index.html","index.js","index.offline.html","index.icon.png","index.apple-touch-icon.png","index.audio.worklet.js","index.audio.position.worklet.js","ea-web.js","server-worker.js","server.bundle.js","sql-wasm-browser.js","sql-wasm-browser.wasm"];
 // Files that we might not want the user to preload, and will only be cached on first load.
 /** @type {string[]} */
-const CACHEABLE_FILES = ["index.wasm","index.pck.part0","index.pck.part1","index.pck.part2"];
+const CACHEABLE_FILES = ["index.wasm","index.pck.part0","index.pck.part1"];
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
 
 self.addEventListener('install', (event) => {

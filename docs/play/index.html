@@ -115,16 +115,16 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":181634864,"index.wasm":43682606},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":148644384,"index.wasm":43682606},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
-const PCK_PARTS = ['index.pck.part0', 'index.pck.part1', 'index.pck.part2'];
+const PCK_PARTS = ['index.pck.part0', 'index.pck.part1'];
 // Le paquet du jeu est coupé en morceaux (GitHub refuse les fichiers de plus de 100 Mo) : on les recolle avant de démarrer.
 const _origPreload = engine.preloadFile.bind(engine);
 engine.preloadFile = function (file, path) {
 	if (path !== 'index.pck') { return _origPreload(file, path); }
 	const total = GODOT_CONFIG.fileSizes['index.pck'];
-	const SIZES = [90000000, 90000000, total - 180000000];
+	const SIZES = PCK_PARTS.map((_, i) => Math.min(90000000, total - i * 90000000));
 	const buf = new Uint8Array(total);
 	const sp = document.getElementById('status-progress');
 	// Lit un morceau en entier et vérifie sa taille : un morceau abîmé ou ancien (cache du téléphone) est rejeté.
