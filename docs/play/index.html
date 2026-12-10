@@ -124,23 +124,35 @@ const _origPreload = engine.preloadFile.bind(engine);
 engine.preloadFile = function (file, path) {
 	if (path !== 'index.pck') { return _origPreload(file, path); }
 	const total = GODOT_CONFIG.fileSizes['index.pck'];
+	const SIZES = [90000000, 90000000, total - 180000000];
 	const buf = new Uint8Array(total);
-	let off = 0;
-	const next = (i) => {
-		if (i >= PCK_PARTS.length) { return Promise.resolve(); }
-		return fetch(PCK_PARTS[i]).then((r) => {
-			if (!r.ok) { throw new Error('Téléchargement impossible : ' + PCK_PARTS[i]); }
-			const reader = r.body.getReader();
-			const pump = () => reader.read().then((x) => {
-				if (x.done) { return; }
-				buf.set(x.value, off); off += x.value.length;
-				const sp = document.getElementById('status-progress'); if (sp) { sp.value = off; sp.max = total; }
-				return pump();
-			});
+	const sp = document.getElementById('status-progress');
+	// Lit un morceau en entier et vérifie sa taille : un morceau abîmé ou ancien (cache du téléphone) est rejeté.
+	const readPart = (i, url, opts) => fetch(url, opts).then((r) => {
+		if (!r.ok) { throw new Error('HTTP ' + r.status); }
+		const reader = r.body.getReader();
+		const start = i * 90000000;
+		let got = 0;
+		const pump = () => reader.read().then((x) => {
+			if (x.done) { return; }
+			if (got + x.value.length > SIZES[i]) { throw new Error('trop long'); }
+			buf.set(x.value, start + got); got += x.value.length;
+			if (sp) { sp.value = start + got; sp.max = total; }
 			return pump();
-		}).then(() => next(i + 1));
-	};
-	return next(0).then(() => _origPreload(buf.buffer, 'index.pck'));
+		});
+		return pump().then(() => { if (got !== SIZES[i]) { throw new Error('incomplet ' + got + '/' + SIZES[i]); } });
+	});
+	const dropCached = (name) => (window.caches ? caches.keys().then((ks) => Promise.all(ks.map((k) => caches.open(k).then((c) => c.delete(name))))) : Promise.resolve()).catch(() => {});
+	const loadPart = (i) => readPart(i, PCK_PARTS[i]).catch((e) => {
+		console.warn('Morceau ' + PCK_PARTS[i] + ' rejeté (' + e.message + '), nouveau téléchargement');
+		return dropCached(PCK_PARTS[i]).then(() => readPart(i, PCK_PARTS[i] + '?r=' + Date.now(), { cache: 'no-store' }));
+	});
+	const next = (i) => (i >= PCK_PARTS.length ? Promise.resolve() : loadPart(i).then(() => next(i + 1)));
+	return next(0).then(() => {
+		const magic = String.fromCharCode(buf[0], buf[1], buf[2], buf[3]);
+		if (magic !== 'GDPC') { throw new Error('Paquet du jeu abîmé (' + magic + '). Recharge la page.'); }
+		return _origPreload(buf.buffer, 'index.pck');
+	});
 };
 
 (function () {
