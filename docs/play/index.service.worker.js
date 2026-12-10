@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796828300|35085959-f';
+const CACHE_VERSION = '1796828300|35085959-g';
 /** @type {string} */
 const CACHE_PREFIX = 'Eternal Story-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -94,6 +94,30 @@ async function fetchAndCache(event, cache, isCacheable) {
 	return response;
 }
 
+// Petits fichiers du jeu (page, scripts, serveur caché) : on les prend sur internet quand il y a du réseau,
+// pour que chaque nouvelle version arrive tout de suite ; la copie en mémoire ne sert que hors ligne.
+// Gros fichiers (paquet du jeu, moteur) : copie en mémoire d'abord (la page vérifie leur taille).
+async function networkFirst(event, cache, key) {
+	try {
+		const ctl = new AbortController();
+		const timer = setTimeout(() => ctl.abort(), 6000);
+		const response = await fetch(event.request.url, { cache: 'no-cache', signal: ctl.signal, credentials: 'same-origin' });
+		clearTimeout(timer);
+		if (response && response.ok) {
+			cache.put(key, response.clone());
+			return response;
+		}
+	} catch (e) { /* pas de réseau : copie en mémoire */ }
+	const cached = await cache.match(key);
+	if (cached) {
+		return cached;
+	}
+	if (event.request.mode === 'navigate') {
+		return (await caches.match(OFFLINE_URL)) || Response.error();
+	}
+	return Response.error();
+}
+
 self.addEventListener(
 	'fetch',
 	/**
@@ -106,43 +130,24 @@ self.addEventListener(
 		const referrer = event.request.referrer || '';
 		const base = referrer.slice(0, referrer.lastIndexOf('/') + 1);
 		const local = url.startsWith(base) ? url.replace(base, '') : '';
-		const isCacheable = FULL_CACHE.some((v) => v === local) || (base === referrer && base.endsWith(CACHED_FILES[0]));
-		if (isNavigate || isCacheable) {
+		const isSmall = CACHED_FILES.some((v) => v === local);
+		const isBig = CACHEABLE_FILES.some((v) => v === local);
+		if (isNavigate || isSmall) {
 			event.respondWith((async () => {
-				// Try to use cache first
 				const cache = await caches.open(CACHE_NAME);
-				if (isNavigate) {
-					// Check if we have full cache during HTML page request.
-					/** @type {Response[]} */
-					const fullCache = await Promise.all(FULL_CACHE.map((name) => cache.match(name)));
-					const missing = fullCache.some((v) => v === undefined);
-					if (missing) {
-						try {
-							// Try network if some cached file is missing (so we can display offline page in case).
-							const response = await fetchAndCache(event, cache, isCacheable);
-							return response;
-						} catch (e) {
-							// And return the hopefully always cached offline page in case of network failure.
-							console.error('Network error: ', e); // eslint-disable-line no-console
-							return caches.match(OFFLINE_URL);
-						}
-					}
-				}
-				let cached = await cache.match(event.request);
+				return networkFirst(event, cache, isNavigate ? 'index.html' : event.request);
+			})());
+		} else if (isBig) {
+			event.respondWith((async () => {
+				const cache = await caches.open(CACHE_NAME);
+				const cached = await cache.match(event.request);
 				if (cached != null) {
-					if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
-						cached = ensureCrossOriginIsolationHeaders(cached);
-					}
 					return cached;
 				}
-				// Try network if don't have it in cache.
-				const response = await fetchAndCache(event, cache, isCacheable);
-				return response;
-			})());
-		} else if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
-			event.respondWith((async () => {
-				let response = await fetch(event.request);
-				response = ensureCrossOriginIsolationHeaders(response);
+				const response = await fetch(event.request);
+				if (response && response.ok) {
+					cache.put(event.request, response.clone());
+				}
 				return response;
 			})());
 		}
