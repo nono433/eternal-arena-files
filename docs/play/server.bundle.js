@@ -66,9 +66,2486 @@ CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
       power=?, playtime=?, parries=?, best_combo=?, shop=?, class=?, class_changes=?, quests=?, keybinds=?, alloc=?, wpn=?, element=?, elranks=?, skin=?, skincolor=?, adren=?, plates=?, rations=?, drinks=?, story=?, updated_at=? WHERE account_id=?`),addMail:k.prepare("INSERT INTO mailbox (player_id, text, created_at) VALUES (?, ?, ?)"),getMail:k.prepare("SELECT id, text FROM mailbox WHERE player_id = ? ORDER BY id"),delMail:k.prepare("DELETE FROM mailbox WHERE player_id = ?"),getMeta:k.prepare("SELECT value FROM meta WHERE key = ?"),setMeta:k.prepare("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"),countPlayers:k.prepare("SELECT COUNT(*) AS n FROM players")};function ao(r){k.exec("BEGIN IMMEDIATE");try{let e=r();return k.exec("COMMIT"),e}catch(e){try{k.exec("ROLLBACK")}catch{}throw e}}function B0(r,e,t,s="adventurer"){return ao(()=>{let n=dt(),i=z.insAccount.run(r,e,t,n,n),a=Number(i.lastInsertRowid);return z.insPlayer.run(a,r,s,n),a})}var U0=r=>z.accByName.get(r),q0=r=>z.setLogin.run(dt(),r);function j0(r){let e=io.randomBytes(32).toString("hex");return z.insSession.run(jr(e),r,dt()+ut.SESSION_DAYS*864e5),e}function F0(r){if(typeof r!="string"||r.length!==64)return null;let e=z.getSession.get(jr(r));return e?e.expires<dt()?(z.delSession.run(jr(r)),null):e.account_id:null}var $0=r=>z.delSession.run(jr(r)),H0=()=>z.purgeSessions.run(dt());function K0(r){let e=z.getPlayer.get(r);if(!e)return null;let t=[];for(let d of z.getItems.all(r))try{t.push({id:d.id,equipped:d.equipped,data:JSON.parse(d.data)})}catch{console.error(`ATTENTION : objet n\xB0${d.id} du compte n\xB0${r} illisible, ignor\xE9 (il reste dans la base).`)}let s={};for(let d of z.getKills.all(r))s[d.mtype]=d.count;let n={};try{n=JSON.parse(e.shop||"{}")||{}}catch{n={}}let i={};try{i=JSON.parse(e.story||"{}")||{}}catch{i={}}e.story=i;let a={};try{a=JSON.parse(e.quests||"{}")||{}}catch{a={}}let o={};try{o=P0.sanitize(JSON.parse(e.keybinds||"{}"))}catch{o={}}let l={};try{l=JSON.parse(e.alloc||"{}")||{}}catch{l={}}let c={};try{c=JSON.parse(e.skills||"{}")||{}}catch{console.error(`ATTENTION : comp\xE9tences du compte n\xB0${r} illisibles, remises \xE0 z\xE9ro.`),c={}}let u={};try{u=JSON.parse(e.wpn||"{}")||{}}catch{u={}}return{row:{...e,skills:c,shop:n,quests:a,keybinds:o,alloc:l,wpn:u},items:t,kills:s}}function z0(r){z.savePlayer.run(r.level,Math.floor(r.xp),Math.floor(r.gold),r.crystals,r.materials,r.stones,r.relics,r.potions,r.skillPoints,JSON.stringify(r.skills),r.pveKills,r.bossKills,r.pvpKills,r.pvpDeaths,r.deaths,r.dmgTotal,r.rating,r.power,Math.floor(r.playtime),r.parries,r.bestCombo,JSON.stringify(r.shopData||{}),r.cls,r.classChanges|0,JSON.stringify(r.questData||{}),JSON.stringify(r.keybinds||{}),JSON.stringify(r.alloc||{}),JSON.stringify(r.wpn||{}),r.element||"",JSON.stringify(r.elRanks||{}),r.skin|0,r.skinColor|0,r.adren|0,r.plates|0,r.rations|0,r.drinks|0,JSON.stringify(r.storyBlob?r.storyBlob():r.story||{}),dt(),r.id);let e=Object.entries(r.killsPending);if(e.length){for(let[t,s]of e)z.addKill.run(r.id,t,s);r.killsPending={}}}function Y0(r,e,t=null){let s=z.insItem.run(r,t,JSON.stringify(e));return Number(s.lastInsertRowid)}var G0=(r,e,t)=>z.updItem.run(JSON.stringify(t),e,r),W0=(r,e,t)=>z.setEquipped.run(t,e,r),V0=(r,e)=>z.delItem.run(e,r),X0=(r,e)=>z.addMail.run(r,e,dt());function J0(r){let e=z.getMail.all(r);return e.length&&z.delMail.run(r),e.map(t=>t.text)}function oo(r,e=null){let t=z.getMeta.get(r);return t?t.value:e}var lo=(r,e)=>z.setMeta.run(r,String(e)),Js={level:{order:"level DESC, xp DESC",value:"level",label:"Niveau"},power:{order:"power DESC",value:"power",label:"Puissance"},pvp:{order:"rating DESC, pvp_kills DESC",value:"rating",label:"Combattants"},monsters:{order:"(pve_kills + boss_kills) DESC",value:"(pve_kills + boss_kills)",label:"Monstres vaincus"}};function co(r,e=20){let t=Js[r];return t?k.prepare(`SELECT account_id AS id, name, level, power, rating, pvp_kills AS pvpKills,
             (pve_kills + boss_kills) AS monsters, boss_kills AS bosses
      FROM players ORDER BY ${t.order} LIMIT ?`).all(e).map(s=>({...s})):[]}function Q0(r,e){return co(r,e).map(t=>t.id)}function Z0(r,e){let t=Js[r],s=z.getPlayer.get(e);if(!t||!s)return null;let n;switch(r){case"level":n="(level > ?1 OR (level = ?1 AND xp > ?2))";break;case"power":n="power > ?1";break;case"pvp":n="(rating > ?1 OR (rating = ?1 AND pvp_kills > ?2))";break;default:n="(pve_kills + boss_kills) > ?1"}let i=r==="level"?[s.level,s.xp]:r==="power"?[s.power]:r==="pvp"?[s.rating,s.pvp_kills]:[s.pve_kills+s.boss_kills];return k.prepare(`SELECT COUNT(*) AS n FROM players WHERE ${n}`).get(...i).n+1}function ed(r=20){return k.prepare(`SELECT p.account_id AS id, p.name, p.level, (p.pve_kills + p.boss_kills) AS monsters, p.boss_kills AS bosses
-     FROM players p ORDER BY monsters DESC LIMIT ?`).all(r).map(e=>({...e}))}var td=()=>z.countPlayers.get().n;function uo(r=ut.BACKUP_DIR,e=ut.BACKUP_KEEP){er.mkdirSync(r,{recursive:!0});let t=new Date,s=o=>String(o).padStart(2,"0"),n=`${t.getFullYear()}${s(t.getMonth()+1)}${s(t.getDate())}-${s(t.getHours())}${s(t.getMinutes())}${s(t.getSeconds())}`,i=Xs.join(r,`eternal-arena-${n}.db`);if(er.existsSync(i))return null;k.exec(`VACUUM INTO '${i.replace(/'/g,"''")}'`),lo("last_backup",Date.now());let a=er.readdirSync(r).filter(o=>/^eternal-arena-\d{8}-\d{6}\.db$/.test(o)).sort();for(let o of a.slice(0,Math.max(0,a.length-Math.max(1,e))))try{er.unlinkSync(Xs.join(r,o))}catch{}return i}function rd(){if(!(ut.BACKUP_HOURS>0))return null;let r=Number(oo("last_backup",0))||0;return Date.now()-r<ut.BACKUP_HOURS*3600*1e3?null:uo()}function sd(r,e,t){k.prepare("UPDATE accounts SET banned = ?, ban_reason = ? WHERE id = ?").run(e?1:0,e?String(t||"").slice(0,80):"",r),e&&k.prepare("DELETE FROM sessions WHERE account_id = ?").run(r)}var nd=r=>k.prepare("SELECT banned, ban_reason FROM accounts WHERE id = ?").get(r),id=()=>k.prepare("SELECT id, username, ban_reason FROM accounts WHERE banned = 1 ORDER BY username").all();function ad(){try{k.close()}catch{}}ho.exports={setBan:sd,banInfo:nd,listBans:id,db:k,tx:ao,createAccount:B0,getAccountByName:U0,touchLogin:q0,createSession:j0,accountFromToken:F0,deleteSession:$0,purgeSessions:H0,loadPlayerRow:K0,savePlayerRow:z0,insertItem:Y0,updateItem:G0,setEquipped:W0,deleteItem:V0,addMail:X0,takeMail:J0,getMeta:oo,setMeta:lo,leaderboard:co,topIds:Q0,rankOf:Z0,monsterBoard:ed,playerCount:td,backup:uo,backupIfDue:rd,close:ad,BOARDS:Js}});var en=$((U1,po)=>{"use strict";x();y();var fo=[{id:"survie",name:"SURVIE",color:"#38d84a",desc:"Vie, d\xE9fense, r\xE9g\xE9n\xE9ration"},{id:"agilite",name:"AGILIT\xC9",color:"#f2c81e",desc:"Vitesse, \xE9nergie, recharges"},{id:"assaut",name:"ASSAUT",color:"#ee5a2a",desc:"D\xE9g\xE2ts, critiques, vol de vie"}],U=(r,e,t,s,n,i,a,o,l,c,u=1)=>({id:r,branch:e,name:t,desc:s,max:n,cost:u,x:i,y:a,parents:o,fx:l,i:c}),rr=[U("s1","survie","Constitution","+25 PV par rang",5,.38,.82,[],{hp:25},"heart"),U("s2","survie","Peau \xE9paisse","+2 d\xE9fense par rang",5,.32,.7,["s1"],{def:2},"shield"),U("s3","survie","Cuirasse","+3 % de PV maximum par rang",5,.25,.6,["s2"],{hpPct:.03},"plate"),U("s4","survie","Gilet lourd","-1 % de d\xE9g\xE2ts subis par rang",5,.16,.54,["s3"],{dmgRed:.01},"vest"),U("s5","survie","Bastion","-3 % de d\xE9g\xE2ts subis par rang",3,.09,.43,["s4"],{dmgRed:.03},"tower",2),U("s6","survie","Trousse de secours","R\xE9g\xE9n\xE8re 0,2 % de ta vie par seconde, par rang",5,.22,.46,["s3"],{regen:.002},"cross"),U("s7","survie","Second souffle","+30 PV par rang",5,.17,.34,["s6"],{hp:30},"lung"),U("s8","survie","Forteresse","+5 % de PV maximum par rang",3,.22,.22,["s7"],{hpPct:.05},"castle",2),U("s9","survie","R\xE9silience","+25 PV par rang",5,.38,.58,["s2"],{hp:25},"drop"),U("s10","survie","Plaques r\xE9actives","Renvoie 3 % des d\xE9g\xE2ts re\xE7us, par rang",5,.37,.46,["s9"],{thorns:3},"spike"),U("s11","survie","Mur de fer","-2 % de d\xE9g\xE2ts subis par rang",5,.34,.34,["s10"],{dmgRed:.02},"wall"),U("a1","agilite","Foul\xE9e","+1 % de vitesse par rang",5,.5,.8,[],{spd:1},"boot"),U("a2","agilite","Souffle","+4 % de recharge d'\xE9nergie par rang",5,.5,.68,["a1"],{energyRegen:.04},"wind"),U("a3","agilite","R\xE9flexes","-1,5 % de recharge des pouvoirs par rang",5,.5,.56,["a2"],{haste:1.5},"eye"),U("a4","agilite","Endurance","+5 % de recharge d'\xE9nergie par rang",5,.44,.45,["a3"],{energyRegen:.05},"bolt"),U("a5","agilite","Vif","+1 % de vitesse par rang",5,.41,.34,["a4"],{spd:1},"feather"),U("a6","agilite","Ma\xEEtre des pouvoirs","-3 % de recharge des pouvoirs par rang",3,.44,.22,["a5"],{haste:3},"hourglass",2),U("a7","agilite","Chasseur","+4 % d'exp\xE9rience par rang",5,.56,.45,["a3"],{xp:.04},"star"),U("a8","agilite","Instinct","+1 % de coup critique par rang",5,.59,.34,["a7"],{crit:1},"target"),U("a9","agilite","\xC9conome","-3 % de co\xFBt en \xE9nergie par rang",5,.56,.22,["a8"],{skillCost:.03},"coin"),U("a10","agilite","Sens aiguis\xE9s","-1 % de recharge des pouvoirs par rang",5,.5,.42,["a3"],{haste:1},"ear"),U("a11","agilite","Fant\xF4me","+2 % de vitesse par rang",3,.5,.3,["a10"],{spd:2},"ghost",2),U("a12","agilite","L\xE9gende","-4 % de recharge des pouvoirs par rang",3,.5,.15,["a11"],{haste:4},"crown",2),U("r1","assaut","Puissance","+3 attaque par rang",5,.62,.82,[],{atk:3},"fist"),U("r2","assaut","Lames aff\xFBt\xE9es","+1 % de coup critique par rang",5,.68,.7,["r1"],{crit:1},"blade"),U("r3","assaut","Brutalit\xE9","+2 % de d\xE9g\xE2ts par rang",5,.75,.6,["r2"],{dmgPct:.02},"axe"),U("r4","assaut","Sang froid","+4 % de d\xE9g\xE2ts critiques par rang",5,.84,.54,["r3"],{cdmg:4},"snow"),U("r5","assaut","Ex\xE9cuteur","+5 % de d\xE9g\xE2ts sur les cibles sous 30 % de vie, par rang",3,.91,.43,["r4"],{execute:5},"skull",2),U("r6","assaut","Frappe lourde","+3 attaque par rang",5,.78,.46,["r3"],{atk:3},"hammer"),U("r7","assaut","Ma\xEEtre d'armes","+2 % de d\xE9g\xE2ts par rang",5,.83,.34,["r6"],{dmgPct:.02},"swords"),U("r8","assaut","Rage","+5 attaque par rang",3,.78,.22,["r7"],{atk:5},"flame",2),U("r9","assaut","Vampirisme","1 % des d\xE9g\xE2ts rendus en vie, par rang",5,.62,.58,["r2"],{lifesteal:1},"fang"),U("r10","assaut","Soif de sang","1 % des d\xE9g\xE2ts rendus en vie, par rang",5,.63,.46,["r9"],{lifesteal:1},"drop2"),U("r11","assaut","Pr\xE9dateur","+4 % de d\xE9g\xE2ts sur les cibles sous 30 % de vie, par rang",5,.66,.34,["r10"],{execute:4},"claw"),U("r12","assaut","Avatar de guerre","+4 attaque et +3 % de d\xE9g\xE2ts par rang",3,.66,.2,["r11"],{atk:4,dmgPct:.03},"demon",2)],tr=Object.fromEntries(rr.map(r=>[r.id,r])),od=rr.reduce((r,e)=>r+e.max*e.cost,0),Qs=(r,e=0)=>Math.max(0,(r|0)*2+(e|0)),Zs=r=>{let e=0;for(let t in r)tr[t]&&(e+=(r[t]|0)*tr[t].cost);return e},mo=(r,e,t=0)=>Math.max(0,Qs(e,t)-Zs(r));function ld(r,e,t=0){let s={};if(!r||typeof r!="object")return s;for(let i of rr){let a=Math.floor(Number(r[i.id]));a>0&&(s[i.id]=Math.min(a,i.max))}let n=0;for(;Zs(s)>Qs(e,t)&&n++<500;){let i=Object.keys(s),a=i[i.length-1];if(!a)break;--s[a]<=0&&delete s[a]}return s}function cd(r,e,t,s=0){let n=tr[e];return n?(r[e]|0)>=n.max?"Rang maximum atteint.":n.parents.length&&!n.parents.some(i=>(r[i]|0)>0)?"D\xE9bloque d'abord un n\u0153ud reli\xE9 \xE0 celui-ci.":mo(r,t,s)<n.cost?"Pas assez de points.":"":"N\u0153ud inconnu."}function ud(r){let e={hp:0,def:0,atk:0,hpPct:0,dmgPct:0,dmgRed:0,regen:0,thorns:0,lifesteal:0,execute:0,haste:0,spd:0,energyRegen:0,skillCost:0,xp:0,crit:0,cdmg:0};for(let t in r){let s=tr[t];if(!s)continue;let n=r[t]|0;for(let i in s.fx)e[i]=(e[i]||0)+s.fx[i]*n}return e}var dd=()=>({branches:fo,nodes:rr.map(r=>({id:r.id,b:r.branch,n:r.name,d:r.desc,m:r.max,c:r.cost,x:r.x,y:r.y,p:r.parents,i:r.i})),ppl:2});po.exports={BRANCHES:fo,NODES:rr,BY_ID:tr,POINTS_PER_LEVEL:2,TOTAL_MAX:od,pointsTotal:Qs,spent:Zs,free:mo,sanitize:ld,block:cd,bonuses:ud,clientInfo:dd}});var sn=$((F1,xo)=>{"use strict";x();y();var Pt=(Xt(),de(Vt)),tn=kt(),hd=we(),yo=tn.join(tn.dirname(hd.DB_PATH),"story-saves"),rn=(r,e=0)=>tn.join(yo,e?`story-${r|0}-s${e|0}.json`:`story-${r|0}.json`);function fd(r,e,t=0){try{Pt.mkdirSync(yo,{recursive:!0});let s=rn(r,t),n=s+".tmp";if(Pt.writeFileSync(n,JSON.stringify(e)),Pt.existsSync(s))try{Pt.copyFileSync(s,s+".bak")}catch{}Pt.renameSync(n,s)}catch(s){console.error("Copie de s\xE9curit\xE9 de l'histoire impossible :",s.message)}}function md(r,e=0){for(let t of[rn(r,e),rn(r,e)+".bak"])try{let s=JSON.parse(Pt.readFileSync(t,"utf8"));if(s&&typeof s=="object"&&s.cls)return s}catch{}return null}function go(r){return r=r||{},[r.stage|0,r.mi|0,r.lvl|0,Number(r.xp)||0]}function pd(r,e){let t=go(r),s=go(e);for(let n=0;n<4;n++)if(t[n]!==s[n])return t[n]>s[n];return!1}xo.exports={write:fd,read:md,newer:pd}});var Qe=$((K1,vo)=>{"use strict";x();y();var Z=Me(),ht=Math.random,nn=(r,e)=>r+ht()*(e-r),sr=r=>r[Math.floor(ht()*r.length)];function gd(r){return function(){r|=0,r=r+1831565813|0;let t=Math.imul(r^r>>>15,1|r);return t=t+Math.imul(t^t>>>7,61|t)^t,((t^t>>>14)>>>0)/4294967296}}function yd(r,e){let t=ht;ht=gd(r>>>0);try{return e()}finally{ht=t}}var an=new Set(["crit","cdmg","spd"]),Fr=r=>Math.round(r*10)/10;function xd({min:r=0,max:e=4,bias:t=1}={}){let s=[],n=0;for(let a=0;a<Z.RARITIES.length;a++){let o=a<r||a>e?0:Z.RARITIES[a].base*Math.pow(t,a);s.push(o),n+=o}if(n<=0)return r;let i=ht()*n;for(let a=0;a<s.length;a++)if(i-=s[a],i<=0&&s[a]>0)return a;return e}var nr={};for(let r of Z.ITEM_TYPE_IDS.filter(e=>e!=="sword"&&Z.ITEM_TYPES[e].slot!=="weapon"))(nr[Z.ITEM_TYPES[r].slot]=nr[Z.ITEM_TYPES[r].slot]||[]).push(r);var bd=Object.keys(nr);function bo(r=9999){let e=sr(bd),t=nr[e].filter(s=>(Z.WEAPON_UNLOCK[s]||1)<=r);return sr(t.length?t:nr[e].filter(s=>(Z.WEAPON_UNLOCK[s]||1)<=1))}function wd(r,e,t){let s=Z.ITEM_TYPES[r],n={};switch(s.slot){case"weapon":n.atk=(5+2.4*e)*t*s.atkMul;break;case"armor":n.def=(3+1.4*e)*t,n.hp=(30+14*e)*t;break;case"helmet":n.def=(2+.8*e)*t,n.hp=(15+7*e)*t;break;case"boots":n.def=(1.5+.6*e)*t,n.spd=1.5+.6*t;break;case"ring":n.atk=(2+.9*e)*t,n.crit=1+.5*t;break;case"amulet":n.hp=(20+10*e)*t,n.cdmg=5+3*t;break}for(let i of Object.keys(n))n[i]*=nn(.92,1.08),n[i]=an.has(i)?Fr(n[i]):Math.max(1,Math.floor(n[i]));return n}function Md(r,e,t){let s=.6+.4*t,n;switch(r){case"atk":n=(1.2+.55*e)*s;break;case"def":n=(.8+.4*e)*s;break;case"hp":n=(8+3.5*e)*s;break;case"crit":n=(.5+Math.min(e,250)*.004)*s;break;case"cdmg":n=(3+Math.min(e,250)*.02)*s;break;case"spd":n=.5*s;break;default:n=0}return n*=nn(.7,1.3),an.has(r)?Fr(n):Math.max(1,Math.floor(n))}function wo(r,e,t){let s=["atk","def","hp","crit","cdmg","spd"],n=[];for(let i=0;i<r&&s.length;i++){let a=Math.floor(ht()*s.length),o=s.splice(a,1)[0];n.push({s:o,v:Md(o,e,t)})}return n}function Ed({type:r,ilvl:e,rarity:t}){let s=Math.max(1,Math.floor(e));r=r||bo(s);let n=Z.RARITIES[t],i=Math.max(1,Math.floor(e)),a={ty:r,r:t,il:i,up:0,p:wd(r,i,n.mult),a:wo(n.affixes,i,n.mult),sp:null,nm:""};return t===7?(a.sp=sr(Z.SPECIAL_IDS),a.nm=Z.UNIQUE_NAMES[r]):a.nm=`${Z.ITEM_TYPES[r].name} ${sr(Z.NAME_PARTS[t])}`,a}function on(r){let e={};for(let s of Object.keys(r.p))e[s]=(e[s]||0)+r.p[s];for(let s of r.a)e[s.s]=(e[s.s]||0)+s.v;let t={};for(let s of Object.keys(e))an.has(s)?t[s]=Fr(e[s]*(1+.04*r.up)):t[s]=Math.floor(e[s]*(1+.12*r.up));return t}function Mo(r){if(!r.sp)return 0;let e=Z.SPECIALS[r.sp];return Fr(e.base+e.perUp*r.up)}function Td(r){return Z.ITEM_TYPES[r.ty].slot}function Eo(r){return Math.max(1,Math.ceil(r.il*.75),Z.WEAPON_UNLOCK[r.ty]||1)}function To(r){let e=Z.RARITIES[r.r].mult;return Math.floor((8+3.5*r.il)*Math.pow(e,1.3)*(1+r.up*.35))}function kd(r){let e=r.r;return{materials:Math.ceil(1+e*e*1.5+r.il/20)+r.up,crystals:e>=3?e-2:0}}function ko(r){return r<5?1:Math.max(.25,.95-.05*(r-4))}function vd(r){let e=r.up;return{gold:Math.floor((40+12*r.il)*Math.pow(1.28,e)*(1+r.r*.15)),stones:1+Math.floor(e/2),chance:ko(e)}}function Sd(r){return{crystals:1+r.r*2,gold:Math.floor(100+25*r.il*(r.r+1))}}function Ad(r){let e=Z.RARITIES[r.r];return r.a=wo(e.affixes,r.il,e.mult),r}function _d(r){let e=on(r);return(e.atk||0)*3+(e.def||0)*2.5+(e.hp||0)*.25+(e.crit||0)*8+(e.cdmg||0)*1.5+(e.spd||0)*8}function Rd(r,e,t){return{id:r,ty:e.ty,nm:e.nm,r:e.r,il:e.il,up:e.up,st:on(e),sp:e.sp,spv:Mo(e),rq:Eo(e),eq:t||null,v:To(e)}}vo.exports={rollRarity:xd,generateItem:Ed,effectiveStats:on,specialValue:Mo,slotOf:Td,requiredLevel:Eo,sellValue:To,salvageYield:kd,upgradeChance:ko,upgradeCost:vd,reforgeCost:Sd,reroll:Ad,toClient:Rd,rnd:nn,pick:sr,pickType:bo,withSeed:yd,score:_d}});var Bt=$((G1,So)=>{"use strict";x();y();var Ld=we(),Od=(r,e)=>r.send({t:"note",m:e});function Nd(r){r.send({t:"inv",items:r.clientItems(),cap:Ld.INVENTORY_SIZE}),r.meDirty=!0,r.dirty=!0;try{r.save()}catch(e){console.error("Erreur de sauvegarde",e)}}So.exports={note:Od,sync:Nd}});var ar=$((X1,No)=>{"use strict";x();y();var Ao=Me(),{note:ln,sync:Id}=Bt(),_o=864e5,Ro=()=>Math.floor(Date.now()/_o),Ut={kill:{icon:"sword",text:r=>`Vaincre ${r} monstre${r>1?"s":""}`,target:r=>20+Math.min(40,Math.floor(r/2))},finisher:{icon:"combo",text:r=>`Placer ${r} coups finaux (3e coup du combo)`,target:()=>12},skill:{icon:"spark",text:r=>`Lancer ${r} comp\xE9tences`,target:()=>25},parry:{icon:"shield",text:r=>`R\xE9ussir ${r} parades contre des monstres`,target:()=>8},charged:{icon:"charge",text:r=>`Toucher avec ${r} attaques charg\xE9es`,target:()=>6},combo:{icon:"flame",text:r=>`Atteindre une s\xE9rie de ${r} coups`,target:()=>12,max:!0},upgrade:{icon:"anvil",text:r=>`Tenter ${r} am\xE9liorations \xE0 la forge`,target:()=>3},elite:{icon:"skull",text:r=>`Vaincre ${r} monstres d'\xE9lite ou champions`,target:()=>3},boss:{icon:"crown",text:()=>"Vaincre 1 boss",target:()=>1}},qt=[{mult:1,pool:["kill","finisher","skill"]},{mult:1.5,pool:["parry","charged","combo","upgrade"]},{mult:2.2,pool:["elite","boss"]}];function Cd(r){return function(){r|=0,r=r+1831565813|0;let e=Math.imul(r^r>>>15,1|r);return e=e+Math.imul(e^e>>>7,61|e)^e,((e^e>>>14)>>>0)/4294967296}}function Lo(r,e){let t=Cd(r*2654435761>>>0);return qt.map(s=>{let n=s.pool[Math.floor(t()*s.pool.length)];return{id:n,t:Ut[n].target(e),p:0,c:0}})}var Dd=r=>r&&typeof r=="object"&&Object.hasOwn(Ut,r.id)&&Number.isInteger(r.t)&&r.t>0&&r.t<1e4&&Number.isInteger(r.p)&&r.p>=0&&(r.c===0||r.c===1);function ir(r){let e=Ro(),t=r.questData;return(!t||typeof t!="object"||t.day!==e||!Array.isArray(t.q)||t.q.length!==qt.length||!t.q.every(Dd))&&(t={day:e,q:Lo(e,r.level),bonus:0,total:t&&Number.isInteger(t.total)&&t.total>0?t.total:0},r.questData=t,r.dirty=!0,r.questDirty=!0),t.bonus!==1&&(t.bonus=0),t}function cn(r,e){let t=qt[e].mult;return{gold:Math.round(t*(40+15*r.level)),xp:Math.floor(Ao.xpToNext(r.level)*.06*t),stones:e===0?0:e===1?1:2,crystals:0}}function un(r){return{gold:Math.round(150+50*r.level),xp:Math.floor(Ao.xpToNext(r.level)*.1),stones:2,crystals:2+Math.floor(r.level/25)}}function Pd(r,e,t=1){if(!r||!r.isPlayer)return;let s=ir(r),n=!1;s.q.forEach(i=>{let a=Ut[i.id];if(a===void 0||i.c===1||i.id!==e||i.p>=i.t)return;let o=i.p;i.p=Math.min(i.t,a.max?Math.max(i.p,t):i.p+t),i.p!==o&&(n=!0,i.p>=i.t&&(r.send({t:"note",m:`Qu\xEAte accomplie : ${a.text(i.t)} \u2014 r\xE9cup\xE9rez la r\xE9compense (touche M).`}),r.send({t:"qdone"})))}),n&&(r.dirty=!0,r.questDirty=!0)}function Oo(r){let e=ir(r),t=0;for(let s of e.q)s.c===0&&s.p>=s.t&&t++;return e.bonus===0&&e.q.every(s=>s.c===1)&&t++,t}function dn(r){let e=ir(r),t=e.q.every(s=>s.c===1);return{t:"quests",q:e.q.map((s,n)=>({id:s.id,ic:Ut[s.id].icon,tx:Ut[s.id].text(s.t),p:s.p,g:s.t,c:s.c,rw:cn(r,n)})),bonus:{c:e.bonus,ready:t&&e.bonus===0?1:0,rw:un(r)},total:e.total,reset:Math.max(0,Math.ceil(((e.day+1)*_o-Date.now())/1e3)),n:Oo(r)}}function Bd(r,e,t){r.gold+=e.gold,r.stones+=e.stones,r.crystals+=e.crystals,r.gainXp(e.xp)&&t&&t.emit({e:"lvl",x:r.x,y:r.y,id:r.id})}function Ud(r,e,t){let s=ir(r),n=Math.floor(Number(e.i));if(!Number.isInteger(n)||n<0||n>qt.length)return;let i;if(n===qt.length){if(s.bonus===1||!s.q.every(a=>a.c===1))return ln(r,"R\xE9cup\xE9rez d'abord les 3 qu\xEAtes du jour.");s.bonus=1,i=un(r)}else{let a=s.q[n];if(a.c===1)return ln(r,"R\xE9compense d\xE9j\xE0 r\xE9cup\xE9r\xE9e.");if(a.p<a.t)return ln(r,"Cette qu\xEAte n'est pas termin\xE9e.");a.c=1,s.total++,i=cn(r,n)}Bd(r,i,t),r.send({t:"qclaim",i:n,rw:i}),r.send(dn(r)),Id(r)}var qd=new Set(["quests","claimq"]);function jd(r,e,t){switch(e.t){case"quests":return r.send(dn(r));case"claimq":return Ud(r,e,t);default:return}}No.exports={DEFS:Ut,GROUPS:qt,ACTIONS:qd,handle:jd,progress:Pd,view:dn,claimable:Oo,ensure:ir,draw:Lo,reward:cn,bonusReward:un,dayNow:Ro}});var Co=$((Z1,Io)=>{"use strict";x();y();var T=Me(),hn=en(),fn=sn(),$r=Qe(),mn=Je(),Fd=we(),$d=ar(),pn=class{constructor(e,t){let s=e.row;this.isPlayer=!0,this.send=t,this.id=s.account_id,this.name=s.name,this.level=s.level,this.xp=s.xp,this.gold=s.gold,this.crystals=s.crystals,this.materials=s.materials,this.stones=s.stones,this.relics=s.relics,this.potions=s.potions,this.adren=s.adren|0,this.plates=s.plates|0,this.rations=s.rations|0,this.drinks=s.drinks|0,this.consCd={},this.regenT=0,this.regenPct=0,this.cls=Object.hasOwn(T.CLASSES,s.class)?s.class:T.DEFAULT_CLASS,this.classChanges=s.class_changes|0,this.cl=T.CLASSES[this.cls],this.kit=this.cl.kit.map(o=>T.SKILL_DEFS[o]),this.skillPoints=s.skill_points,this.skills=s.skills||{};{let o=T.SKILL_REMAP[this.cls]||{};for(let[l,c]of Object.entries(o))this.skills[l]&&(this.skills[c]=Math.max(this.skills[c]|0,this.skills[l]|0),delete this.skills[l],this.dirty=!0);for(let l of Object.keys(this.skills))this.cl.kit.includes(l)||(this.skillPoints=(this.skillPoints|0)+(this.skills[l]|0),delete this.skills[l],this.dirty=!0)}this.pveKills=s.pve_kills,this.bossKills=s.boss_kills,this.pvpKills=s.pvp_kills,this.pvpDeaths=s.pvp_deaths,this.deaths=s.deaths,this.dmgTotal=s.dmg_total,this.rating=s.rating,this.power=s.power,this.playtime=s.playtime,this.parries=s.parries|0,this.bestCombo=s.best_combo|0,this.kills=e.kills||{},this.killsPending={},this.shopData=s.shop&&typeof s.shop=="object"?s.shop:{};let n=s.story&&typeof s.story=="object"?s.story:{};Array.isArray(n.slots)?(this.slots=[0,1,2].map(o=>n.slots[o]&&typeof n.slots[o]=="object"&&Object.keys(n.slots[o]).length?n.slots[o]:null),this.slotCur=Math.max(0,Math.min(2,n.cur|0))):(this.slots=[Object.keys(n).length?n:null,null,null],this.slotCur=0);let i=this.slots[this.slotCur]||{},a=fn.read(s.account_id,this.slotCur);a&&(!i.cls||fn.newer(a,i))&&(i=a,console.log(`Progression de l'histoire du compte n\xB0${s.account_id} (emplacement ${this.slotCur+1}) restaur\xE9e depuis la copie de s\xE9curit\xE9.`)),this.loadStory(i),this.inStory=!1,this.buyback=[],this.bbSeq=0,this.questData=s.quests&&typeof s.quests=="object"?s.quests:{},this.questDirty=!1,this.keybinds=s.keybinds&&typeof s.keybinds=="object"?s.keybinds:{},this.skin=Number.isInteger(s.skin)&&s.skin>=0&&s.skin<=T.SKIN_COUNT?s.skin:0,this.skinColor=Number.isInteger(s.skincolor)&&s.skincolor>=0&&s.skincolor<=T.SKIN_COLOR_COUNT?s.skincolor:0,this.element=typeof s.element=="string"&&Object.hasOwn(T.ELEMENTS,s.element)?s.element:"",this.elRanks={};try{let o=typeof s.elranks=="string"?JSON.parse(s.elranks):s.elranks||{};for(let l of T.ELEMENT_IDS){let c=Math.floor(Number(o[l]));c>0&&(this.elRanks[l]=Math.min(c,T.ELEMENT_MAX_RANK))}}catch{}if(this.element&&!this.elRanks[this.element]&&(this.elRanks[this.element]=1),this.alloc={},s.alloc&&typeof s.alloc=="object")for(let o of T.STAT_IDS){let l=Math.floor(Number(s.alloc[o]));l>0&&(this.alloc[o]=Math.min(l,1e5))}if(this.wpn={ty:"",mods:{}},s.wpn&&typeof s.wpn=="object"){typeof s.wpn.ty=="string"&&Object.hasOwn(T.WEAPONS,s.wpn.ty)&&s.wpn.ty!=="none"&&(this.wpn.ty=s.wpn.ty);let o=s.wpn.mods&&typeof s.wpn.mods=="object"?s.wpn.mods:{};for(let l of T.WEAPON_MOD_IDS){let c=Math.floor(Number(o[l]));c>0&&(this.wpn.mods[l]=Math.min(c,T.WEAPON_MOD_MAX))}}this.ammo=0,this.reloadT=0,this.bloom=0,this.stock=null,this.items=new Map,this.equipped={};for(let o of e.items)this.items.set(o.id,o.data),o.equipped&&T.EQUIP_SLOTS.includes(o.equipped)&&!this.equipped[o.equipped]&&(this.equipped[o.equipped]=o.id);this.r=T.PLAYER_RADIUS,this.x=0,this.y=0,this.aim=0,this.pitch=0,this.alive=!0,this.hp=1,this.energy=100,this.maxEnergy=100,this.input={mx:0,my:0,atk:!1},this.atkCd=0,this.cds=T.SLOT_UNLOCK.map(()=>0),this.potCd=0,this.dashCd=0,this.dashT=0,this.dashDx=0,this.dashDy=0,this.invuln=0,this.respawnT=0,this.rageT=0,this.slowT=0,this.slowAmt=0,this.parryT=0,this.parryCd=0,this.riposteT=0,this.combo=0,this.streak=0,this.comboT=0,this.charging=!1,this.chargeT=0,this.chargeHold=0,this.chargeCd=0,this.stunT=0,this.warT=0,this.warRed=0,this.warAtk=0,this.shield=0,this.shieldT=0,this.lastDmgT=-99,this.dirty=!1,this.meDirty=!0,this.lastSave=Date.now(),this.lastChat=0,this.connectedAt=Date.now(),this.recompute(),this.hp=this.maxHp}weaponType(){let e=t=>t&&t!=="none"&&(T.WEAPON_UNLOCK[t]||1)<=this.level;return e(this.wpn.ty)?this.wpn.ty:e(this.cl.starter)?this.cl.starter:"pistol4"}migrateWeapons(){let e=0,t=0,s=0;for(let[n,i]of[...this.items.entries()])if(T.ITEM_TYPES[i.ty]&&T.ITEM_TYPES[i.ty].slot==="weapon"){this.equipped.weapon===n&&!this.wpn.ty&&T.WEAPONS[i.ty]&&i.ty!=="sword"&&(this.wpn.ty=i.ty);let a=$r.salvageYield(i);e+=a.materials,t+=a.crystals,s++,this.equipped.weapon===n&&delete this.equipped.weapon,this.removeItem(n)}s&&(this.materials+=e,this.crystals+=t,this.dirty=!0,this.urgent=!0,this.recompute(),this.legacyNote=`Nouvel \xE9tabli : tes ${s} anciennes armes ont \xE9t\xE9 recycl\xE9es (+${e} mat\xE9riaux${t?`, +${t} cristaux`:""}). Am\xE9liore ton arme \xE0 l'\xE9tabli !`)}statPointsSpent(){let e=0;for(let t of T.STAT_IDS)e+=(this.alloc[t]|0)*T.TREE[t].cost;return e}statPointsFree(){return Math.max(0,T.statPointsTotal(this.level)-this.statPointsSpent())}isEquipped(e){return Object.values(this.equipped).includes(e)}slotOfItem(e){for(let[t,s]of Object.entries(this.equipped))if(s===e)return t;return null}inventoryCount(){let e=0;for(let t of this.items.keys())this.isEquipped(t)||e++;return e}loadStory(e){this.story={lvl:Math.max(1,e.lvl|0||1),xp:Math.max(0,Number(e.xp)||0),stage:Math.max(1,e.stage|0||1),cls:T.STORY_CLASSES[e.cls]?e.cls:"",wpn:T.STORY_CLASSES[e.cls]?typeof e.wpn=="string"&&T.STORY_WEAPONS[e.wpn]&&(Array.isArray(e.own)&&e.own.includes(e.wpn)||e.wpn===T.STORY_CLASSES[e.cls].weapon)?e.wpn:T.STORY_CLASSES[e.cls].weapon:"dagger",clears:e.clears|0,best:e.best|0,mi:Math.max(0,Math.min(3,e.mi|0)),pos:e.pos&&Number.isFinite(Number(e.pos.x))&&Number.isFinite(Number(e.pos.y))?{x:Number(e.pos.x),y:Number(e.pos.y)}:null,qs:e.qs&&e.qs.state==="active"?{mi:e.qs.mi|0,state:"active",gi:Math.max(0,e.qs.gi|0),...typeof e.qs.sq=="string"?{sq:e.qs.sq.slice(0,20)}:{}}:null,gold:Math.max(0,Math.min(9999999,e.gold|0)),wt:Math.max(0,Math.min(3,e.wt|0)),mount:e.mount?1:0,mo:Array.isArray(e.mo)?e.mo.filter(t=>t==="wolf"||t==="golem"):[],mk:["kitsune","wolf","golem"].includes(e.mk)?e.mk:"",chests:Array.isArray(e.chests)?e.chests.filter(t=>typeof t=="string").slice(0,40).map(t=>t.slice(0,8)):[],fts:Array.isArray(e.fts)?e.fts.filter(t=>typeof t=="string").slice(0,20).map(t=>t.slice(0,8)):[],diff:Math.max(0,Math.min(2,e.diff==null?1:e.diff|0)),bonusTp:Math.max(0,Math.min(60,e.bonusTp|0)),sqd:Array.isArray(e.sqd)?e.sqd.filter(t=>typeof t=="string").slice(0,30).map(t=>t.slice(0,20)):[]},this.story.tree=hn.sanitize(e.tree,this.story.lvl,this.story.bonusTp)}storyBlob(){return this.slots[this.slotCur]=this.story,{v:2,cur:this.slotCur,slots:this.slots}}recompute(){if(this.inStory)return this.recomputeStory();let e=T.baseStats(this.level),t=this.cl.mods,s=e.hp*t.hp,n=e.atk*t.atk,i=e.def*t.def,a=e.crit+t.crit,o=e.cdmg+t.cdmg,l=t.spd,c={dmgPct:0,hpPct:0,farDmg:0,dmgRed:0,regen:0,energyRegen:0,skillCost:0,xp:0,gold:0,execute:0,thorns:0,lifesteal:0,haste:0,cdmg:0,rof:0};for(let g of T.STAT_IDS){let b=this.alloc[g]|0;if(b)for(let[E,R]of Object.entries(T.TREE[g].fx)){let I=b*R;E==="hp"?s+=I:E==="atk"?n+=I:E==="def"?i+=I:E==="crit"?a+=I:E==="spd"?l+=I:E==="cdmg"?o+=I:c[E]+=I}}s*=1+c.hpPct;let u={lifesteal:c.lifesteal,thorns:c.thorns,execute:c.execute,haste:c.haste},d=this.weaponType(),f=T.weaponStats(d,this.wpn.mods);n+=(5+2.4*this.level)*1.5*f.dmgMul,a+=f.crit;let h={w:0,wr:0,a:-1,h:-1,b:-1,m:-1};for(let g of T.EQUIP_SLOTS){let b=this.equipped[g],E=b&&this.items.get(b);if(!E)continue;let R=$r.effectiveStats(E);s+=R.hp||0,n+=R.atk||0,i+=R.def||0,a+=R.crit||0,o+=R.cdmg||0,l+=R.spd||0,E.sp&&(u[E.sp]+=$r.specialValue(E)),g!=="weapon"&&(g==="armor"?h.a=E.r:g==="helmet"?h.h=E.r:g==="boots"?h.b=E.r:g==="amulet"&&(h.m=E.r))}h.w=T.WEAPON_IDS.indexOf(d),h.wr=T.weaponVisTier(this.wpn.mods);for(let g of T.SPECIAL_IDS)u[g]=Math.min(u[g],T.SPECIALS[g].cap);a=Math.min(a,80),l=Math.min(l,50),this.st={maxHp:Math.floor(s),atk:Math.floor(n),def:Math.floor(i),crit:Math.round(a*10)/10,cdmg:Math.round(o*10)/10,spd:Math.round(l*10)/10,sp:u,weapon:d,rof:Math.round(c.rof*10)/10},this.wst=f,(this.ammo>f.mag||this.ammo===0&&this.reloadT<=0)&&(this.ammo=f.mag),this.maxHp=this.st.maxHp;let m=this.cl.passive;this.pas={...m,dmgTaken:(m.dmgTaken||1)*(1-Math.min(c.dmgRed,.5)),xp:(m.xp||1)+c.xp,gold:(m.gold||1)+c.gold,energyRegen:(m.energyRegen||1)*(1+c.energyRegen),skillCost:(m.skillCost||1)*(1-Math.min(c.skillCost,.5)),farDmg:(m.farDmg||1)+c.farDmg,farDist:m.farDist||320,dmgPct:c.dmgPct,regen:c.regen},this.def=this.st.def,this.vis=[h.w,h.wr,h.a,h.h,h.b,h.m],this.power=Math.floor(this.st.atk*3+this.st.def*2.5+this.st.maxHp*.25+this.st.crit/100*this.st.atk*3+(this.st.cdmg-150)/100*this.st.atk+this.st.spd*8),this.hp>this.maxHp&&(this.hp=this.maxHp),this.meDirty=!0,this.dirty=!0}recomputeStory(){let e=this.story.lvl,t=T.baseStats(e),s=T.STORY_CLASSES[this.story.cls],n=s?s.mods:this.cl.mods,i=hn.bonuses(this.story.tree||{}),a=t.atk*n.atk+(5+2.4*e)*1.5+i.atk;this.st={maxHp:Math.floor((t.hp*n.hp*1.5+i.hp)*(1+i.hpPct)),atk:Math.floor(a),def:Math.floor(t.def*n.def+i.def),crit:Math.min(80,t.crit+n.crit+5+i.crit),cdmg:t.cdmg+n.cdmg+i.cdmg,spd:Math.min(50,n.spd+i.spd),sp:{lifesteal:i.lifesteal,thorns:i.thorns,execute:i.execute,haste:Math.min(60,i.haste)},weapon:"none",rof:0},this.wst=T.weaponStats("none",{}),this.ammo=this.wst.mag,this.maxHp=this.st.maxHp;let o=this.cl.passive;this.pas={...o,dmgTaken:(o.dmgTaken||1)*(1-Math.min(i.dmgRed,.5)),xp:1+i.xp,gold:1,energyRegen:(o.energyRegen||1)*1.4*(1+i.energyRegen),skillCost:(o.skillCost||1)*(1-Math.min(i.skillCost,.5)),farDmg:o.farDmg||1,farDist:o.farDist||320,dmgPct:i.dmgPct,regen:i.regen},this.def=this.st.def,this.vis=[T.WEAPON_IDS.indexOf("none"),0,-1,-1,-1,-1],this.hp>this.maxHp&&(this.hp=this.maxHp),this.meDirty=!0,this.dirty=!0}gainStoryXp(e){let t=this.story;t.xp+=e;let s=0,n={hp:this.maxHp,atk:this.st?this.st.atk:0,def:this.st?this.st.def:0};for(;t.xp>=T.storyXpToNext(t.lvl)&&s<200;)t.xp-=T.storyXpToNext(t.lvl),t.lvl++,s++;return s&&(this.recompute(),this.hp=this.maxHp,this.urgent=!0,this.send({t:"lvlup",lvl:t.lvl,n:s,hp:this.maxHp-n.hp,atk:this.st.atk-n.atk,def:this.st.def-n.def,tp:hn.free(t.tree||{},t.lvl,t.bonusTp)})),this.dirty=!0,this.meDirty=!0,s}addItem(e){let t=mn.insertItem(this.id,e,null);return this.items.set(t,e),t}removeItem(e){mn.deleteItem(this.id,e),this.items.delete(e)}clientItem(e){return $r.toClient(e,this.items.get(e),this.slotOfItem(e))}clientItems(){return[...this.items.keys()].map(e=>this.clientItem(e))}me(){return{sy:{lvl:this.story.lvl,stage:this.story.stage,wpn:this.story.wpn,cls:this.story.cls},id:this.id,name:this.name,level:this.level,xp:Math.floor(this.xp),xpn:T.xpToNext(this.level),gold:this.gold,crystals:this.crystals,materials:this.materials,stones:this.stones,relics:this.relics,potions:this.potions,adren:this.adren,plates:this.plates,rations:this.rations,drinks:this.drinks,sp:this.skillPoints,skills:this.skills,ap:this.statPointsFree(),alloc:this.alloc,sk:this.skin,sc:this.skinColor,sm:this.smHash||"",el:this.element,elr:this.elRanks,elu:Object.fromEntries(T.ELEMENT_IDS.map(e=>[e,(this.elRanks[e]||0)>=T.ELEMENT_MAX_RANK?null:T.elementUpCost(this.elRanks[e]||0)])),elp:this.element?T.elementPrice(this.level):0,respec:T.respecPrice(this.level),st:this.st,power:this.power,wp:{ty:this.weaponType(),melee:T.WEAPONS[this.weaponType()].kind==="melee",mods:this.wpn.mods,am:this.ammo,mag:this.wst.mag,rl:this.reloadT>0?Math.round(this.reloadT*10)/10:0,rlt:Math.round(this.wst.reload*10)/10,cap:T.weaponModCap(this.level),cost:Object.fromEntries(T.WEAPON_MOD_IDS.map(e=>[e,(this.wpn.mods[e]|0)>=T.WEAPON_MOD_MAX?null:T.weaponModCost(this.wpn.mods[e]|0,this.level)])),st:{interval:Math.round(this.wst.interval*100)/100,mag:this.wst.mag,reload:Math.round(this.wst.reload*10)/10,bloom:Math.round(this.wst.bloomPerShot*1e3)/1e3,range:Math.round(T.WEAPONS[this.weaponType()].range*this.wst.rangeMul),dmg:Math.round(this.wst.dmgMul*100),crit:this.wst.crit},base:{interval:T.WEAPONS[this.weaponType()].interval,mag:this.wst.magBase,reload:Math.round(this.wst.reloadBase*10)/10,bloom:Math.round((.01+.02*Math.min(1,T.WEAPONS[this.weaponType()].mult))*1e3)/1e3,range:T.WEAPONS[this.weaponType()].range,dmg:100,crit:0}},stats:{pve:this.pveKills,boss:this.bossKills,pvp:this.pvpKills,pvpd:this.pvpDeaths,deaths:this.deaths,dmg:Math.floor(this.dmgTotal),parry:this.parries,combo:this.bestCombo,rating:this.rating,time:Math.floor(this.playtime),kills:this.mergedKills()},shop:{potion:T.potionPrice(this.level),stone:T.stonePrice(this.level),mat10:T.materialsPrice10(this.level)},cls:this.cls,clsFree:this.classChanges===0,clsCost:T.classChangeCost(this.level),qa:$d.claimable(this),invCap:Fd.INVENTORY_SIZE}}mergedKills(){let e={...this.kills};for(let[t,s]of Object.entries(this.killsPending))e[t]=(e[t]||0)+s;return e}addKill(e){this.killsPending[e]=(this.killsPending[e]||0)+1}gainXp(e){this.xp+=e;let t=this.level,s=0;for(;this.xp>=T.xpToNext(this.level)&&s<500;)this.xp-=T.xpToNext(this.level),this.level++,this.skillPoints++,s++;if(s){this.recompute(),this.hp=this.maxHp,this.urgent=!0;try{let n=T.unlocksBetween(this.kit,t,this.level);n.length&&this.send({t:"unlock",l:n.slice(0,14),more:Math.max(0,n.length-14)})}catch(n){console.error(n)}}return this.meDirty=!0,this.dirty=!0,s}save(){mn.savePlayerRow(this),this.story&&this.story.cls&&fn.write(this.id,this.story,this.slotCur),this.inStory&&this.send({t:"saved"}),this.dirty=!1,this.urgent=!1,this.lastSave=Date.now()}};Io.exports={Player:pn}});var bn=$((rp,qo)=>{"use strict";x();y();var lr=Je(),Do=Me();lr.db.exec(`CREATE TABLE IF NOT EXISTS friends (
+     FROM players p ORDER BY monsters DESC LIMIT ?`).all(r).map(e=>({...e}))}var td=()=>z.countPlayers.get().n;function uo(r=ut.BACKUP_DIR,e=ut.BACKUP_KEEP){er.mkdirSync(r,{recursive:!0});let t=new Date,s=o=>String(o).padStart(2,"0"),n=`${t.getFullYear()}${s(t.getMonth()+1)}${s(t.getDate())}-${s(t.getHours())}${s(t.getMinutes())}${s(t.getSeconds())}`,i=Xs.join(r,`eternal-arena-${n}.db`);if(er.existsSync(i))return null;k.exec(`VACUUM INTO '${i.replace(/'/g,"''")}'`),lo("last_backup",Date.now());let a=er.readdirSync(r).filter(o=>/^eternal-arena-\d{8}-\d{6}\.db$/.test(o)).sort();for(let o of a.slice(0,Math.max(0,a.length-Math.max(1,e))))try{er.unlinkSync(Xs.join(r,o))}catch{}return i}function rd(){if(!(ut.BACKUP_HOURS>0))return null;let r=Number(oo("last_backup",0))||0;return Date.now()-r<ut.BACKUP_HOURS*3600*1e3?null:uo()}function sd(r,e,t){k.prepare("UPDATE accounts SET banned = ?, ban_reason = ? WHERE id = ?").run(e?1:0,e?String(t||"").slice(0,80):"",r),e&&k.prepare("DELETE FROM sessions WHERE account_id = ?").run(r)}var nd=r=>k.prepare("SELECT banned, ban_reason FROM accounts WHERE id = ?").get(r),id=()=>k.prepare("SELECT id, username, ban_reason FROM accounts WHERE banned = 1 ORDER BY username").all();function ad(){try{k.close()}catch{}}ho.exports={setBan:sd,banInfo:nd,listBans:id,db:k,tx:ao,createAccount:B0,getAccountByName:U0,touchLogin:q0,createSession:j0,accountFromToken:F0,deleteSession:$0,purgeSessions:H0,loadPlayerRow:K0,savePlayerRow:z0,insertItem:Y0,updateItem:G0,setEquipped:W0,deleteItem:V0,addMail:X0,takeMail:J0,getMeta:oo,setMeta:lo,leaderboard:co,topIds:Q0,rankOf:Z0,monsterBoard:ed,playerCount:td,backup:uo,backupIfDue:rd,close:ad,BOARDS:Js}});var en=$((U1,po)=>{"use strict";x();y();var fo=[{id:"survie",name:"SURVIE",color:"#38d84a",desc:"Vie, d\xE9fense, r\xE9g\xE9n\xE9ration"},{id:"agilite",name:"AGILIT\xC9",color:"#f2c81e",desc:"Vitesse, \xE9nergie, recharges"},{id:"assaut",name:"ASSAUT",color:"#ee5a2a",desc:"D\xE9g\xE2ts, critiques, vol de vie"}],U=(r,e,t,s,n,i,a,o,l,c,u=1)=>({id:r,branch:e,name:t,desc:s,max:n,cost:u,x:i,y:a,parents:o,fx:l,i:c}),rr=[U("s1","survie","Constitution","+25 PV par rang",5,.38,.82,[],{hp:25},"heart"),U("s2","survie","Peau \xE9paisse","+2 d\xE9fense par rang",5,.32,.7,["s1"],{def:2},"shield"),U("s3","survie","Cuirasse","+3 % de PV maximum par rang",5,.25,.6,["s2"],{hpPct:.03},"plate"),U("s4","survie","Gilet lourd","-1 % de d\xE9g\xE2ts subis par rang",5,.16,.54,["s3"],{dmgRed:.01},"vest"),U("s5","survie","Bastion","-3 % de d\xE9g\xE2ts subis par rang",3,.09,.43,["s4"],{dmgRed:.03},"tower",2),U("s6","survie","Trousse de secours","R\xE9g\xE9n\xE8re 0,2 % de ta vie par seconde, par rang",5,.22,.46,["s3"],{regen:.002},"cross"),U("s7","survie","Second souffle","+30 PV par rang",5,.17,.34,["s6"],{hp:30},"lung"),U("s8","survie","Forteresse","+5 % de PV maximum par rang",3,.22,.22,["s7"],{hpPct:.05},"castle",2),U("s9","survie","R\xE9silience","+25 PV par rang",5,.38,.58,["s2"],{hp:25},"drop"),U("s10","survie","Plaques r\xE9actives","Renvoie 3 % des d\xE9g\xE2ts re\xE7us, par rang",5,.37,.46,["s9"],{thorns:3},"spike"),U("s11","survie","Mur de fer","-2 % de d\xE9g\xE2ts subis par rang",5,.34,.34,["s10"],{dmgRed:.02},"wall"),U("a1","agilite","Foul\xE9e","+1 % de vitesse par rang",5,.5,.8,[],{spd:1},"boot"),U("a2","agilite","Souffle","+4 % de recharge d'\xE9nergie par rang",5,.5,.68,["a1"],{energyRegen:.04},"wind"),U("a3","agilite","R\xE9flexes","-1,5 % de recharge des pouvoirs par rang",5,.5,.56,["a2"],{haste:1.5},"eye"),U("a4","agilite","Endurance","+5 % de recharge d'\xE9nergie par rang",5,.44,.45,["a3"],{energyRegen:.05},"bolt"),U("a5","agilite","Vif","+1 % de vitesse par rang",5,.41,.34,["a4"],{spd:1},"feather"),U("a6","agilite","Ma\xEEtre des pouvoirs","-3 % de recharge des pouvoirs par rang",3,.44,.22,["a5"],{haste:3},"hourglass",2),U("a7","agilite","Chasseur","+4 % d'exp\xE9rience par rang",5,.56,.45,["a3"],{xp:.04},"star"),U("a8","agilite","Instinct","+1 % de coup critique par rang",5,.59,.34,["a7"],{crit:1},"target"),U("a9","agilite","\xC9conome","-3 % de co\xFBt en \xE9nergie par rang",5,.56,.22,["a8"],{skillCost:.03},"coin"),U("a10","agilite","Sens aiguis\xE9s","-1 % de recharge des pouvoirs par rang",5,.5,.42,["a3"],{haste:1},"ear"),U("a11","agilite","Fant\xF4me","+2 % de vitesse par rang",3,.5,.3,["a10"],{spd:2},"ghost",2),U("a12","agilite","L\xE9gende","-4 % de recharge des pouvoirs par rang",3,.5,.15,["a11"],{haste:4},"crown",2),U("r1","assaut","Puissance","+3 attaque par rang",5,.62,.82,[],{atk:3},"fist"),U("r2","assaut","Lames aff\xFBt\xE9es","+1 % de coup critique par rang",5,.68,.7,["r1"],{crit:1},"blade"),U("r3","assaut","Brutalit\xE9","+2 % de d\xE9g\xE2ts par rang",5,.75,.6,["r2"],{dmgPct:.02},"axe"),U("r4","assaut","Sang froid","+4 % de d\xE9g\xE2ts critiques par rang",5,.84,.54,["r3"],{cdmg:4},"snow"),U("r5","assaut","Ex\xE9cuteur","+5 % de d\xE9g\xE2ts sur les cibles sous 30 % de vie, par rang",3,.91,.43,["r4"],{execute:5},"skull",2),U("r6","assaut","Frappe lourde","+3 attaque par rang",5,.78,.46,["r3"],{atk:3},"hammer"),U("r7","assaut","Ma\xEEtre d'armes","+2 % de d\xE9g\xE2ts par rang",5,.83,.34,["r6"],{dmgPct:.02},"swords"),U("r8","assaut","Rage","+5 attaque par rang",3,.78,.22,["r7"],{atk:5},"flame",2),U("r9","assaut","Vampirisme","1 % des d\xE9g\xE2ts rendus en vie, par rang",5,.62,.58,["r2"],{lifesteal:1},"fang"),U("r10","assaut","Soif de sang","1 % des d\xE9g\xE2ts rendus en vie, par rang",5,.63,.46,["r9"],{lifesteal:1},"drop2"),U("r11","assaut","Pr\xE9dateur","+4 % de d\xE9g\xE2ts sur les cibles sous 30 % de vie, par rang",5,.66,.34,["r10"],{execute:4},"claw"),U("r12","assaut","Avatar de guerre","+4 attaque et +3 % de d\xE9g\xE2ts par rang",3,.66,.2,["r11"],{atk:4,dmgPct:.03},"demon",2)],tr=Object.fromEntries(rr.map(r=>[r.id,r])),od=rr.reduce((r,e)=>r+e.max*e.cost,0),Qs=(r,e=0)=>Math.max(0,(r|0)*2+(e|0)),Zs=r=>{let e=0;for(let t in r)tr[t]&&(e+=(r[t]|0)*tr[t].cost);return e},mo=(r,e,t=0)=>Math.max(0,Qs(e,t)-Zs(r));function ld(r,e,t=0){let s={};if(!r||typeof r!="object")return s;for(let i of rr){let a=Math.floor(Number(r[i.id]));a>0&&(s[i.id]=Math.min(a,i.max))}let n=0;for(;Zs(s)>Qs(e,t)&&n++<500;){let i=Object.keys(s),a=i[i.length-1];if(!a)break;--s[a]<=0&&delete s[a]}return s}function cd(r,e,t,s=0){let n=tr[e];return n?(r[e]|0)>=n.max?"Rang maximum atteint.":n.parents.length&&!n.parents.some(i=>(r[i]|0)>0)?"D\xE9bloque d'abord un n\u0153ud reli\xE9 \xE0 celui-ci.":mo(r,t,s)<n.cost?"Pas assez de points.":"":"N\u0153ud inconnu."}function ud(r){let e={hp:0,def:0,atk:0,hpPct:0,dmgPct:0,dmgRed:0,regen:0,thorns:0,lifesteal:0,execute:0,haste:0,spd:0,energyRegen:0,skillCost:0,xp:0,crit:0,cdmg:0};for(let t in r){let s=tr[t];if(!s)continue;let n=r[t]|0;for(let i in s.fx)e[i]=(e[i]||0)+s.fx[i]*n}return e}var dd=()=>({branches:fo,nodes:rr.map(r=>({id:r.id,b:r.branch,n:r.name,d:r.desc,m:r.max,c:r.cost,x:r.x,y:r.y,p:r.parents,i:r.i})),ppl:2});po.exports={BRANCHES:fo,NODES:rr,BY_ID:tr,POINTS_PER_LEVEL:2,TOTAL_MAX:od,pointsTotal:Qs,spent:Zs,free:mo,sanitize:ld,block:cd,bonuses:ud,clientInfo:dd}});var sn=$((F1,xo)=>{"use strict";x();y();var Pt=(Xt(),de(Vt)),tn=kt(),hd=we(),yo=tn.join(tn.dirname(hd.DB_PATH),"story-saves"),rn=(r,e=0)=>tn.join(yo,e?`story-${r|0}-s${e|0}.json`:`story-${r|0}.json`);function fd(r,e,t=0){try{Pt.mkdirSync(yo,{recursive:!0});let s=rn(r,t),n=s+".tmp";if(Pt.writeFileSync(n,JSON.stringify(e)),Pt.existsSync(s))try{Pt.copyFileSync(s,s+".bak")}catch{}Pt.renameSync(n,s)}catch(s){console.error("Copie de s\xE9curit\xE9 de l'histoire impossible :",s.message)}}function md(r,e=0){for(let t of[rn(r,e),rn(r,e)+".bak"])try{let s=JSON.parse(Pt.readFileSync(t,"utf8"));if(s&&typeof s=="object"&&s.cls)return s}catch{}return null}function go(r){return r=r||{},[r.stage|0,r.mi|0,r.lvl|0,Number(r.xp)||0]}function pd(r,e){let t=go(r),s=go(e);for(let n=0;n<4;n++)if(t[n]!==s[n])return t[n]>s[n];return!1}xo.exports={write:fd,read:md,newer:pd}});var Qe=$((K1,vo)=>{"use strict";x();y();var Z=Me(),ht=Math.random,nn=(r,e)=>r+ht()*(e-r),sr=r=>r[Math.floor(ht()*r.length)];function gd(r){return function(){r|=0,r=r+1831565813|0;let t=Math.imul(r^r>>>15,1|r);return t=t+Math.imul(t^t>>>7,61|t)^t,((t^t>>>14)>>>0)/4294967296}}function yd(r,e){let t=ht;ht=gd(r>>>0);try{return e()}finally{ht=t}}var an=new Set(["crit","cdmg","spd"]),Fr=r=>Math.round(r*10)/10;function xd({min:r=0,max:e=4,bias:t=1}={}){let s=[],n=0;for(let a=0;a<Z.RARITIES.length;a++){let o=a<r||a>e?0:Z.RARITIES[a].base*Math.pow(t,a);s.push(o),n+=o}if(n<=0)return r;let i=ht()*n;for(let a=0;a<s.length;a++)if(i-=s[a],i<=0&&s[a]>0)return a;return e}var nr={};for(let r of Z.ITEM_TYPE_IDS.filter(e=>e!=="sword"&&Z.ITEM_TYPES[e].slot!=="weapon"))(nr[Z.ITEM_TYPES[r].slot]=nr[Z.ITEM_TYPES[r].slot]||[]).push(r);var bd=Object.keys(nr);function bo(r=9999){let e=sr(bd),t=nr[e].filter(s=>(Z.WEAPON_UNLOCK[s]||1)<=r);return sr(t.length?t:nr[e].filter(s=>(Z.WEAPON_UNLOCK[s]||1)<=1))}function wd(r,e,t){let s=Z.ITEM_TYPES[r],n={};switch(s.slot){case"weapon":n.atk=(5+2.4*e)*t*s.atkMul;break;case"armor":n.def=(3+1.4*e)*t,n.hp=(30+14*e)*t;break;case"helmet":n.def=(2+.8*e)*t,n.hp=(15+7*e)*t;break;case"boots":n.def=(1.5+.6*e)*t,n.spd=1.5+.6*t;break;case"ring":n.atk=(2+.9*e)*t,n.crit=1+.5*t;break;case"amulet":n.hp=(20+10*e)*t,n.cdmg=5+3*t;break}for(let i of Object.keys(n))n[i]*=nn(.92,1.08),n[i]=an.has(i)?Fr(n[i]):Math.max(1,Math.floor(n[i]));return n}function Md(r,e,t){let s=.6+.4*t,n;switch(r){case"atk":n=(1.2+.55*e)*s;break;case"def":n=(.8+.4*e)*s;break;case"hp":n=(8+3.5*e)*s;break;case"crit":n=(.5+Math.min(e,250)*.004)*s;break;case"cdmg":n=(3+Math.min(e,250)*.02)*s;break;case"spd":n=.5*s;break;default:n=0}return n*=nn(.7,1.3),an.has(r)?Fr(n):Math.max(1,Math.floor(n))}function wo(r,e,t){let s=["atk","def","hp","crit","cdmg","spd"],n=[];for(let i=0;i<r&&s.length;i++){let a=Math.floor(ht()*s.length),o=s.splice(a,1)[0];n.push({s:o,v:Md(o,e,t)})}return n}function Ed({type:r,ilvl:e,rarity:t}){let s=Math.max(1,Math.floor(e));r=r||bo(s);let n=Z.RARITIES[t],i=Math.max(1,Math.floor(e)),a={ty:r,r:t,il:i,up:0,p:wd(r,i,n.mult),a:wo(n.affixes,i,n.mult),sp:null,nm:""};return t===7?(a.sp=sr(Z.SPECIAL_IDS),a.nm=Z.UNIQUE_NAMES[r]):a.nm=`${Z.ITEM_TYPES[r].name} ${sr(Z.NAME_PARTS[t])}`,a}function on(r){let e={};for(let s of Object.keys(r.p))e[s]=(e[s]||0)+r.p[s];for(let s of r.a)e[s.s]=(e[s.s]||0)+s.v;let t={};for(let s of Object.keys(e))an.has(s)?t[s]=Fr(e[s]*(1+.04*r.up)):t[s]=Math.floor(e[s]*(1+.12*r.up));return t}function Mo(r){if(!r.sp)return 0;let e=Z.SPECIALS[r.sp];return Fr(e.base+e.perUp*r.up)}function Td(r){return Z.ITEM_TYPES[r.ty].slot}function Eo(r){return Math.max(1,Math.ceil(r.il*.75),Z.WEAPON_UNLOCK[r.ty]||1)}function To(r){let e=Z.RARITIES[r.r].mult;return Math.floor((8+3.5*r.il)*Math.pow(e,1.3)*(1+r.up*.35))}function kd(r){let e=r.r;return{materials:Math.ceil(1+e*e*1.5+r.il/20)+r.up,crystals:e>=3?e-2:0}}function ko(r){return r<5?1:Math.max(.25,.95-.05*(r-4))}function vd(r){let e=r.up;return{gold:Math.floor((40+12*r.il)*Math.pow(1.28,e)*(1+r.r*.15)),stones:1+Math.floor(e/2),chance:ko(e)}}function Sd(r){return{crystals:1+r.r*2,gold:Math.floor(100+25*r.il*(r.r+1))}}function Ad(r){let e=Z.RARITIES[r.r];return r.a=wo(e.affixes,r.il,e.mult),r}function _d(r){let e=on(r);return(e.atk||0)*3+(e.def||0)*2.5+(e.hp||0)*.25+(e.crit||0)*8+(e.cdmg||0)*1.5+(e.spd||0)*8}function Rd(r,e,t){return{id:r,ty:e.ty,nm:e.nm,r:e.r,il:e.il,up:e.up,st:on(e),sp:e.sp,spv:Mo(e),rq:Eo(e),eq:t||null,v:To(e)}}vo.exports={rollRarity:xd,generateItem:Ed,effectiveStats:on,specialValue:Mo,slotOf:Td,requiredLevel:Eo,sellValue:To,salvageYield:kd,upgradeChance:ko,upgradeCost:vd,reforgeCost:Sd,reroll:Ad,toClient:Rd,rnd:nn,pick:sr,pickType:bo,withSeed:yd,score:_d}});var Bt=$((G1,So)=>{"use strict";x();y();var Ld=we(),Od=(r,e)=>r.send({t:"note",m:e});function Nd(r){r.send({t:"inv",items:r.clientItems(),cap:Ld.INVENTORY_SIZE}),r.meDirty=!0,r.dirty=!0;try{r.save()}catch(e){console.error("Erreur de sauvegarde",e)}}So.exports={note:Od,sync:Nd}});var ar=$((X1,No)=>{"use strict";x();y();var Ao=Me(),{note:ln,sync:Id}=Bt(),_o=864e5,Ro=()=>Math.floor(Date.now()/_o),Ut={kill:{icon:"sword",text:r=>`Vaincre ${r} monstre${r>1?"s":""}`,target:r=>20+Math.min(40,Math.floor(r/2))},finisher:{icon:"combo",text:r=>`Placer ${r} coups finaux (3e coup du combo)`,target:()=>12},skill:{icon:"spark",text:r=>`Lancer ${r} comp\xE9tences`,target:()=>25},parry:{icon:"shield",text:r=>`R\xE9ussir ${r} parades contre des monstres`,target:()=>8},charged:{icon:"charge",text:r=>`Toucher avec ${r} attaques charg\xE9es`,target:()=>6},combo:{icon:"flame",text:r=>`Atteindre une s\xE9rie de ${r} coups`,target:()=>12,max:!0},upgrade:{icon:"anvil",text:r=>`Tenter ${r} am\xE9liorations \xE0 la forge`,target:()=>3},elite:{icon:"skull",text:r=>`Vaincre ${r} monstres d'\xE9lite ou champions`,target:()=>3},boss:{icon:"crown",text:()=>"Vaincre 1 boss",target:()=>1}},qt=[{mult:1,pool:["kill","finisher","skill"]},{mult:1.5,pool:["parry","charged","combo","upgrade"]},{mult:2.2,pool:["elite","boss"]}];function Cd(r){return function(){r|=0,r=r+1831565813|0;let e=Math.imul(r^r>>>15,1|r);return e=e+Math.imul(e^e>>>7,61|e)^e,((e^e>>>14)>>>0)/4294967296}}function Lo(r,e){let t=Cd(r*2654435761>>>0);return qt.map(s=>{let n=s.pool[Math.floor(t()*s.pool.length)];return{id:n,t:Ut[n].target(e),p:0,c:0}})}var Dd=r=>r&&typeof r=="object"&&Object.hasOwn(Ut,r.id)&&Number.isInteger(r.t)&&r.t>0&&r.t<1e4&&Number.isInteger(r.p)&&r.p>=0&&(r.c===0||r.c===1);function ir(r){let e=Ro(),t=r.questData;return(!t||typeof t!="object"||t.day!==e||!Array.isArray(t.q)||t.q.length!==qt.length||!t.q.every(Dd))&&(t={day:e,q:Lo(e,r.level),bonus:0,total:t&&Number.isInteger(t.total)&&t.total>0?t.total:0},r.questData=t,r.dirty=!0,r.questDirty=!0),t.bonus!==1&&(t.bonus=0),t}function cn(r,e){let t=qt[e].mult;return{gold:Math.round(t*(40+15*r.level)),xp:Math.floor(Ao.xpToNext(r.level)*.06*t),stones:e===0?0:e===1?1:2,crystals:0}}function un(r){return{gold:Math.round(150+50*r.level),xp:Math.floor(Ao.xpToNext(r.level)*.1),stones:2,crystals:2+Math.floor(r.level/25)}}function Pd(r,e,t=1){if(!r||!r.isPlayer)return;let s=ir(r),n=!1;s.q.forEach(i=>{let a=Ut[i.id];if(a===void 0||i.c===1||i.id!==e||i.p>=i.t)return;let o=i.p;i.p=Math.min(i.t,a.max?Math.max(i.p,t):i.p+t),i.p!==o&&(n=!0,i.p>=i.t&&(r.send({t:"note",m:`Qu\xEAte accomplie : ${a.text(i.t)} \u2014 r\xE9cup\xE9rez la r\xE9compense (touche M).`}),r.send({t:"qdone"})))}),n&&(r.dirty=!0,r.questDirty=!0)}function Oo(r){let e=ir(r),t=0;for(let s of e.q)s.c===0&&s.p>=s.t&&t++;return e.bonus===0&&e.q.every(s=>s.c===1)&&t++,t}function dn(r){let e=ir(r),t=e.q.every(s=>s.c===1);return{t:"quests",q:e.q.map((s,n)=>({id:s.id,ic:Ut[s.id].icon,tx:Ut[s.id].text(s.t),p:s.p,g:s.t,c:s.c,rw:cn(r,n)})),bonus:{c:e.bonus,ready:t&&e.bonus===0?1:0,rw:un(r)},total:e.total,reset:Math.max(0,Math.ceil(((e.day+1)*_o-Date.now())/1e3)),n:Oo(r)}}function Bd(r,e,t){r.gold+=e.gold,r.stones+=e.stones,r.crystals+=e.crystals,r.gainXp(e.xp)&&t&&t.emit({e:"lvl",x:r.x,y:r.y,id:r.id})}function Ud(r,e,t){let s=ir(r),n=Math.floor(Number(e.i));if(!Number.isInteger(n)||n<0||n>qt.length)return;let i;if(n===qt.length){if(s.bonus===1||!s.q.every(a=>a.c===1))return ln(r,"R\xE9cup\xE9rez d'abord les 3 qu\xEAtes du jour.");s.bonus=1,i=un(r)}else{let a=s.q[n];if(a.c===1)return ln(r,"R\xE9compense d\xE9j\xE0 r\xE9cup\xE9r\xE9e.");if(a.p<a.t)return ln(r,"Cette qu\xEAte n'est pas termin\xE9e.");a.c=1,s.total++,i=cn(r,n)}Bd(r,i,t),r.send({t:"qclaim",i:n,rw:i}),r.send(dn(r)),Id(r)}var qd=new Set(["quests","claimq"]);function jd(r,e,t){switch(e.t){case"quests":return r.send(dn(r));case"claimq":return Ud(r,e,t);default:return}}No.exports={DEFS:Ut,GROUPS:qt,ACTIONS:qd,handle:jd,progress:Pd,view:dn,claimable:Oo,ensure:ir,draw:Lo,reward:cn,bonusReward:un,dayNow:Ro}});var Co=$((Z1,Io)=>{"use strict";x();y();var __penv=w.env;(()=>{'use strict';
+// ============================================================
+//  Un joueur connect\u00e9 : progression sauvegard\u00e9e + \u00e9tat de combat.
+//  Les statistiques sont TOUJOURS recalcul\u00e9es par le serveur
+//  \u00e0 partir du niveau et de l'\u00e9quipement : le client ne peut pas les modifier.
+// ============================================================
+const R = Me();
+const ST = en();
+const SaveFile = sn();
+const Items = Qe();
+const DB = Je();
+const C = we();
+const Quests = ar();
+
+class Player {
+  constructor(loaded, send) {
+    const r = loaded.row;
+    this.isPlayer = true;
+    this.send = send;
+    // --- progression (sauvegard\u00e9e) ---
+    this.id = r.account_id;
+    this.name = r.name;
+    this.level = r.level;
+    this.xp = r.xp;
+    this.gold = r.gold;
+    this.crystals = r.crystals;
+    this.materials = r.materials;
+    this.stones = r.stones;
+    this.relics = r.relics;
+    this.potions = r.potions;
+    this.adren = r.adren | 0; this.plates = r.plates | 0; this.rations = r.rations | 0; this.drinks = r.drinks | 0;
+    this.consCd = {}; this.regenT = 0; this.regenPct = 0;
+    this.cls = Object.hasOwn(R.CLASSES, r.class) ? r.class : R.DEFAULT_CLASS;
+    this.classChanges = r.class_changes | 0;
+    this.cl = R.CLASSES[this.cls];
+    this.kit = this.cl.kit.map((id) => R.SKILL_DEFS[id]);
+    this.skillPoints = r.skill_points;
+    this.skills = r.skills || {};
+    { // version 3D : conversion des anciennes comp\u00e9tences de corps \u00e0 corps, puis remboursement de ce qui n'existe plus
+      const map = R.SKILL_REMAP[this.cls] || {};
+      for (const [from, to] of Object.entries(map)) {
+        if (this.skills[from]) { this.skills[to] = Math.max(this.skills[to] | 0, this.skills[from] | 0); delete this.skills[from]; this.dirty = true; }
+      }
+      for (const sid of Object.keys(this.skills)) {
+        if (!this.cl.kit.includes(sid)) { this.skillPoints = (this.skillPoints | 0) + (this.skills[sid] | 0); delete this.skills[sid]; this.dirty = true; }
+      }
+    }
+    this.pveKills = r.pve_kills;
+    this.bossKills = r.boss_kills;
+    this.pvpKills = r.pvp_kills;
+    this.pvpDeaths = r.pvp_deaths;
+    this.deaths = r.deaths;
+    this.dmgTotal = r.dmg_total;
+    this.rating = r.rating;
+    this.power = r.power;
+    this.playtime = r.playtime;
+    this.parries = r.parries | 0;
+    this.bestCombo = r.best_combo | 0;
+    this.kills = loaded.kills || {};
+    this.killsPending = {};
+    // --- boutique : achats du jour (sauvegard\u00e9s) ; marchand et rachat (li\u00e9s \u00e0 la connexion) ---
+    this.shopData = r.shop && typeof r.shop === 'object' ? r.shop : {};
+    // --- mode histoire : progression totalement s\u00e9par\u00e9e (niveau, XP, \u00e9tape, arme) ---
+    const raw = r.story && typeof r.story === 'object' ? r.story : {};
+    // emplacements de sauvegarde (3) : chacun a sa classe et sa progression
+    if (Array.isArray(raw.slots)) {
+      this.slots = [0, 1, 2].map((k) => (raw.slots[k] && typeof raw.slots[k] === 'object' && Object.keys(raw.slots[k]).length ? raw.slots[k] : null));
+      this.slotCur = Math.max(0, Math.min(2, raw.cur | 0));
+    } else {
+      this.slots = [Object.keys(raw).length ? raw : null, null, null];   // ancienne sauvegarde : elle devient l'emplacement 1
+      this.slotCur = 0;
+    }
+    let so = this.slots[this.slotCur] || {};
+    const bk = SaveFile.read(r.account_id, this.slotCur);   // copie de s\u00e9curit\u00e9 : utilis\u00e9e si elle est plus avanc\u00e9e que la base de donn\u00e9es
+    if (bk && (!so.cls || SaveFile.newer(bk, so))) { so = bk; console.log(`Progression de l'histoire du compte n\u00b0${r.account_id} (emplacement ${this.slotCur + 1}) restaur\u00e9e depuis la copie de s\u00e9curit\u00e9.`); }
+    this.loadStory(so);
+    this.inStory = false;
+    this.buyback = [];
+    this.bbSeq = 0;
+    // --- qu\u00eates quotidiennes (sauvegard\u00e9es) ---
+    this.questData = r.quests && typeof r.quests === 'object' ? r.quests : {};
+    this.questDirty = false;
+    // --- touches personnalis\u00e9es (sauvegard\u00e9es) ---
+    this.keybinds = r.keybinds && typeof r.keybinds === 'object' ? r.keybinds : {};
+    // --- points de caract\u00e9ristiques r\u00e9partis (sauvegard\u00e9s) ---
+    this.skin = Number.isInteger(r.skin) && r.skin >= 0 && r.skin <= R.SKIN_COUNT ? r.skin : 0;   // apparence (0 = tenue de la classe)
+    this.skinColor = Number.isInteger(r.skincolor) && r.skincolor >= 0 && r.skincolor <= R.SKIN_COLOR_COUNT ? r.skincolor : 0;
+    this.element = typeof r.element === 'string' && Object.hasOwn(R.ELEMENTS, r.element) ? r.element : '';
+    this.elRanks = {};
+    try {
+      const er = typeof r.elranks === 'string' ? JSON.parse(r.elranks) : (r.elranks || {});
+      for (const id of R.ELEMENT_IDS) { const n = Math.floor(Number(er[id])); if (n > 0) this.elRanks[id] = Math.min(n, R.ELEMENT_MAX_RANK); }
+    } catch { /* donn\u00e9es ab\u00eem\u00e9es : on repart de z\u00e9ro */ }
+    if (this.element && !this.elRanks[this.element]) this.elRanks[this.element] = 1;   // anciens comptes : l'\u00e9l\u00e9ment choisi passe au rang 1
+    this.alloc = {};
+    if (r.alloc && typeof r.alloc === 'object') {
+      for (const k of R.STAT_IDS) { const n = Math.floor(Number(r.alloc[k])); if (n > 0) this.alloc[k] = Math.min(n, 100000); }
+    }
+    // --- arme du joueur (v1.73) : une seule arme, dont on am\u00e9liore les composants \u00e0 l'\u00e9tabli ---
+    this.wpn = { ty: '', mods: {} };
+    if (r.wpn && typeof r.wpn === 'object') {
+      if (typeof r.wpn.ty === 'string' && Object.hasOwn(R.WEAPONS, r.wpn.ty) && r.wpn.ty !== 'none') this.wpn.ty = r.wpn.ty;
+      const mm = r.wpn.mods && typeof r.wpn.mods === 'object' ? r.wpn.mods : {};
+      for (const k of R.WEAPON_MOD_IDS) { const n = Math.floor(Number(mm[k])); if (n > 0) this.wpn.mods[k] = Math.min(n, R.WEAPON_MOD_MAX); }
+    }
+    this.ammo = 0; this.reloadT = 0; this.bloom = 0;
+    this.stock = null;
+    // --- objets : id -> donn\u00e9es ---
+    this.items = new Map();
+    this.equipped = {}; // slot -> id
+    for (const it of loaded.items) {
+      this.items.set(it.id, it.data);
+      if (it.equipped && R.EQUIP_SLOTS.includes(it.equipped) && !this.equipped[it.equipped]) this.equipped[it.equipped] = it.id;
+    }
+    // --- \u00e9tat de combat (non sauvegard\u00e9) ---
+    this.r = R.PLAYER_RADIUS;
+    this.x = 0; this.y = 0; this.aim = 0; this.pitch = 0; // pitch : vis\u00e9e haut/bas (radians)
+    this.alive = true;
+    this.hp = 1; this.energy = 100; this.maxEnergy = 100;
+    this.input = { mx: 0, my: 0, atk: false };
+    this.atkCd = 0; this.cds = R.SLOT_UNLOCK.map(() => 0); this.potCd = 0; this.dashCd = 0;
+    this.dashT = 0; this.dashDx = 0; this.dashDy = 0;
+    this.invuln = 0; this.respawnT = 0;
+    this.rageT = 0; this.slowT = 0; this.slowAmt = 0;
+    // --- adresse : parade, combo, charge, \u00e9tourdissement ---
+    this.parryT = 0; this.parryCd = 0; this.riposteT = 0;
+    this.combo = 0; this.streak = 0; this.comboT = 0;
+    this.charging = false; this.chargeT = 0; this.chargeHold = 0; this.chargeCd = 0;
+    this.stunT = 0;
+    this.warT = 0; this.warRed = 0; this.warAtk = 0; this.shield = 0; this.shieldT = 0;
+    this.lastDmgT = -99;
+    this.dirty = false; this.meDirty = true;
+    this.lastSave = Date.now();
+    this.lastChat = 0;
+    this.connectedAt = Date.now();
+    this.recompute();
+    this.hp = this.maxHp;
+  }
+
+  /** Arme utilis\u00e9e : celle choisie \u00e0 l'\u00e9tabli si elle est d\u00e9bloqu\u00e9e, sinon l'arme de d\u00e9part de la classe. */
+  weaponType() {
+    const ok = (t) => t && t !== 'none' && (R.WEAPON_UNLOCK[t] || 1) <= this.level;
+    if (ok(this.wpn.ty)) return this.wpn.ty;
+    return ok(this.cl.starter) ? this.cl.starter : 'pistol4';
+  }
+
+  /** Anciens comptes : les armes-objets disparaissent. Celle qui \u00e9tait \u00e9quip\u00e9e devient l'arme du joueur, le reste est recycl\u00e9. */
+  migrateWeapons() {
+    let mat = 0, cry = 0, n = 0;
+    for (const [id, it] of [...this.items.entries()]) {
+      if (R.ITEM_TYPES[it.ty] && R.ITEM_TYPES[it.ty].slot === 'weapon') {
+        if (this.equipped.weapon === id && !this.wpn.ty && R.WEAPONS[it.ty] && it.ty !== 'sword') this.wpn.ty = it.ty;
+        const y = Items.salvageYield(it);
+        mat += y.materials; cry += y.crystals; n++;
+        if (this.equipped.weapon === id) delete this.equipped.weapon;
+        this.removeItem(id);
+      }
+    }
+    if (n) { this.materials += mat; this.crystals += cry; this.dirty = true; this.urgent = true; this.recompute(); this.legacyNote = `Nouvel \u00e9tabli : tes ${n} anciennes armes ont \u00e9t\u00e9 recycl\u00e9es (+${mat} mat\u00e9riaux${cry ? `, +${cry} cristaux` : ''}). Am\u00e9liore ton arme \u00e0 l'\u00e9tabli !`; }
+  }
+
+  statPointsSpent() { let n = 0; for (const k of R.STAT_IDS) n += (this.alloc[k] | 0) * R.TREE[k].cost; return n; }
+  statPointsFree() { return Math.max(0, R.statPointsTotal(this.level) - this.statPointsSpent()); }
+
+  isEquipped(id) { return Object.values(this.equipped).includes(id); }
+  slotOfItem(id) { for (const [s, i] of Object.entries(this.equipped)) if (i === id) return s; return null; }
+  inventoryCount() { let n = 0; for (const id of this.items.keys()) if (!this.isEquipped(id)) n++; return n; }
+
+  /** Recalcule toutes les statistiques \u00e0 partir du niveau et de l'\u00e9quipement. */
+  /** Remplit this.story \u00e0 partir des donn\u00e9es d'un emplacement (valeurs v\u00e9rifi\u00e9es). */
+  loadStory(so) {
+    this.story = {
+      lvl: Math.max(1, so.lvl | 0 || 1), xp: Math.max(0, Number(so.xp) || 0), stage: Math.max(1, so.stage | 0 || 1),
+      cls: R.STORY_CLASSES[so.cls] ? so.cls : '', wpn: R.STORY_CLASSES[so.cls] ? ((typeof so.wpn === 'string' && R.STORY_WEAPONS[so.wpn] && ((Array.isArray(so.own) && so.own.includes(so.wpn)) || so.wpn === R.STORY_CLASSES[so.cls].weapon)) ? so.wpn : R.STORY_CLASSES[so.cls].weapon) : 'dagger', clears: so.clears | 0, best: so.best | 0,
+      mi: Math.max(0, Math.min(3, so.mi | 0)),   // prochaine mission de l'histoire (3 = chapitre termin\u00e9)
+      pos: so.pos && Number.isFinite(Number(so.pos.x)) && Number.isFinite(Number(so.pos.y)) ? { x: Number(so.pos.x), y: Number(so.pos.y) } : null,   // derni\u00e8re position dans la ville
+      qs: so.qs && so.qs.state === 'active' ? { mi: so.qs.mi | 0, state: 'active', gi: Math.max(0, so.qs.gi | 0), ...(typeof so.qs.sq === 'string' ? { sq: so.qs.sq.slice(0, 20) } : {}) } : null,
+      gold: Math.max(0, Math.min(9999999, so.gold | 0)), wt: Math.max(0, Math.min(3, so.wt | 0)), mount: so.mount ? 1 : 0, mo: Array.isArray(so.mo) ? so.mo.filter((x) => x === 'wolf' || x === 'golem') : [], mk: ['kitsune', 'wolf', 'golem'].includes(so.mk) ? so.mk : '', chests: Array.isArray(so.chests) ? so.chests.filter((x) => typeof x === 'string').slice(0, 40).map((x) => x.slice(0, 8)) : [], fts: Array.isArray(so.fts) ? so.fts.filter((x) => typeof x === 'string').slice(0, 20).map((x) => x.slice(0, 8)) : [], diff: Math.max(0, Math.min(2, so.diff == null ? 1 : so.diff | 0)),
+      bonusTp: Math.max(0, Math.min(60, so.bonusTp | 0)),   // points de progression gagn\u00e9s avec les qu\u00eates annexes
+      sqd: Array.isArray(so.sqd) ? so.sqd.filter((x) => typeof x === 'string').slice(0, 30).map((x) => x.slice(0, 20)) : [],   // qu\u00eates annexes termin\u00e9es
+      sqa: typeof so.sqa === 'string' ? so.sqa.slice(0, 20) : '',   // contrat pris \u00e0 la guilde (un seul \u00e0 la fois)   // mission en cours (groupe d'ennemis atteint)
+    };
+    this.story.tree = ST.sanitize(so.tree, this.story.lvl, this.story.bonusTp);   // arbre de progression de l'histoire (rangs par n\u0153ud)
+  }
+
+  /** Ce qui est enregistr\u00e9 dans la base : les 3 emplacements. */
+  storyBlob() {
+    this.slots[this.slotCur] = this.story;
+    return { v: 2, cur: this.slotCur, slots: this.slots };
+  }
+
+  recompute() {
+    if (this.inStory) return this.recomputeStory();
+    const b = R.baseStats(this.level);
+    const cm = this.cl.mods;
+    let hp = b.hp * cm.hp, atk = b.atk * cm.atk, def = b.def * cm.def, crit = b.crit + cm.crit, cdmg = b.cdmg + cm.cdmg, spd = cm.spd;
+    // arbre de comp\u00e9tences : somme des effets (par rang)
+    const tb = { dmgPct: 0, hpPct: 0, farDmg: 0, dmgRed: 0, regen: 0, energyRegen: 0, skillCost: 0, xp: 0, gold: 0, execute: 0, thorns: 0, lifesteal: 0, haste: 0, cdmg: 0, rof: 0 };
+    for (const k of R.STAT_IDS) {
+      const rk = this.alloc[k] | 0;
+      if (!rk) continue;
+      for (const [f, per] of Object.entries(R.TREE[k].fx)) {
+        const v = rk * per;
+        if (f === 'hp') hp += v; else if (f === 'atk') atk += v; else if (f === 'def') def += v; else if (f === 'crit') crit += v; else if (f === 'spd') spd += v; else if (f === 'cdmg') cdmg += v; else tb[f] += v;
+      }
+    }
+    hp *= 1 + tb.hpPct;
+    const sp = { lifesteal: tb.lifesteal, thorns: tb.thorns, execute: tb.execute, haste: tb.haste };
+    let weapon = this.weaponType();
+    const wsx = R.weaponStats(weapon, this.wpn.mods);
+    atk += (5 + 2.4 * this.level) * 1.5 * (wsx.dmgMul);
+    crit += wsx.crit;
+    const vis = { w: 0, wr: 0, a: -1, h: -1, b: -1, m: -1 };
+    for (const slot of R.EQUIP_SLOTS) {
+      const id = this.equipped[slot];
+      const it = id && this.items.get(id);
+      if (!it) continue;
+      const e = Items.effectiveStats(it);
+      hp += e.hp || 0; atk += e.atk || 0; def += e.def || 0;
+      crit += e.crit || 0; cdmg += e.cdmg || 0; spd += e.spd || 0;
+      if (it.sp) sp[it.sp] += Items.specialValue(it);
+      if (slot === 'weapon') continue;   // plus d'armes-objets
+      if (slot === 'armor') vis.a = it.r;
+      else if (slot === 'helmet') vis.h = it.r;
+      else if (slot === 'boots') vis.b = it.r;
+      else if (slot === 'amulet') vis.m = it.r;
+    }
+    vis.w = R.WEAPON_IDS.indexOf(weapon); vis.wr = R.weaponVisTier(this.wpn.mods);
+    for (const k of R.SPECIAL_IDS) sp[k] = Math.min(sp[k], R.SPECIALS[k].cap);
+    crit = Math.min(crit, 80);
+    spd = Math.min(spd, 50);
+    this.st = {
+      maxHp: Math.floor(hp), atk: Math.floor(atk), def: Math.floor(def),
+      crit: Math.round(crit * 10) / 10, cdmg: Math.round(cdmg * 10) / 10, spd: Math.round(spd * 10) / 10,
+      sp, weapon, rof: Math.round(tb.rof * 10) / 10,
+    };
+    this.wst = wsx;
+    if (this.ammo > wsx.mag || this.ammo === 0 && this.reloadT <= 0) this.ammo = wsx.mag;
+    this.maxHp = this.st.maxHp;
+    // passifs : ceux de la classe + ceux de l'arbre (lus par world.js)
+    const cp = this.cl.passive;
+    this.pas = {
+      ...cp,
+      dmgTaken: (cp.dmgTaken || 1) * (1 - Math.min(tb.dmgRed, 0.5)),
+      xp: (cp.xp || 1) + tb.xp, gold: (cp.gold || 1) + tb.gold,
+      energyRegen: (cp.energyRegen || 1) * (1 + tb.energyRegen),
+      skillCost: (cp.skillCost || 1) * (1 - Math.min(tb.skillCost, 0.5)),
+      farDmg: (cp.farDmg || 1) + tb.farDmg, farDist: cp.farDist || 320,
+      dmgPct: tb.dmgPct, regen: tb.regen,
+    };
+    this.def = this.st.def;
+    this.vis = [vis.w, vis.wr, vis.a, vis.h, vis.b, vis.m];
+    this.power = Math.floor(
+      this.st.atk * 3 + this.st.def * 2.5 + this.st.maxHp * 0.25 +
+      (this.st.crit / 100) * this.st.atk * 3 + ((this.st.cdmg - 150) / 100) * this.st.atk + this.st.spd * 8,
+    );
+    if (this.hp > this.maxHp) this.hp = this.maxHp;
+    this.meDirty = true;
+    this.dirty = true;
+  }
+
+  /** Mode histoire : statistiques tir\u00e9es du NIVEAU D'HISTOIRE seulement (ni \u00e9quipement, ni arbre, ni arme \u00e0 feu).
+   *  La classe, les comp\u00e9tences et l'\u00e9l\u00e9ment du joueur restent les siens. */
+  recomputeStory() {
+    const L = this.story.lvl;
+    const b = R.baseStats(L);
+    const sc = R.STORY_CLASSES[this.story.cls];
+    const cm = sc ? sc.mods : this.cl.mods;
+    const tb = ST.bonuses(this.story.tree || {});     // bonus de l'arbre de progression de l'histoire
+    const atk = (b.atk * cm.atk + (5 + 2.4 * L) * 1.5 + tb.atk);
+    this.st = {
+      maxHp: Math.floor((b.hp * cm.hp * 1.5 + tb.hp) * (1 + tb.hpPct)), atk: Math.floor(atk), def: Math.floor(b.def * cm.def + tb.def),
+      crit: Math.min(80, b.crit + cm.crit + 5 + tb.crit), cdmg: b.cdmg + cm.cdmg + tb.cdmg, spd: Math.min(50, cm.spd + tb.spd),
+      sp: { lifesteal: tb.lifesteal, thorns: tb.thorns, execute: tb.execute, haste: Math.min(60, tb.haste) }, weapon: 'none', rof: 0,
+    };
+    this.wst = R.weaponStats('none', {});
+    this.ammo = this.wst.mag;
+    this.maxHp = this.st.maxHp;
+    const cp = this.cl.passive;
+    this.pas = { ...cp, dmgTaken: (cp.dmgTaken || 1) * (1 - Math.min(tb.dmgRed, 0.5)), xp: 1 + tb.xp, gold: 1, energyRegen: (cp.energyRegen || 1) * 1.4 * (1 + tb.energyRegen), skillCost: (cp.skillCost || 1) * (1 - Math.min(tb.skillCost, 0.5)), farDmg: cp.farDmg || 1, farDist: cp.farDist || 320, dmgPct: tb.dmgPct, regen: tb.regen };
+    this.def = this.st.def;
+    this.vis = [R.WEAPON_IDS.indexOf('none'), 0, -1, -1, -1, -1];
+    if (this.hp > this.maxHp) this.hp = this.maxHp;
+    this.meDirty = true;
+    this.dirty = true;
+  }
+
+  /** XP du mode histoire (ne touche jamais au niveau normal). */
+  gainStoryXp(amount) {
+    const S = this.story;
+    S.xp += amount;
+    let gained = 0;
+    const before = { hp: this.maxHp, atk: this.st ? this.st.atk : 0, def: this.st ? this.st.def : 0 };
+    while (S.xp >= R.storyXpToNext(S.lvl) && gained < 200) { S.xp -= R.storyXpToNext(S.lvl); S.lvl++; gained++; }
+    if (gained) {
+      this.recompute(); this.hp = this.maxHp; this.urgent = true;
+      // fanfare de niveau : ce que le niveau t'apporte, et les points \u00e0 d\u00e9penser dans l'arbre
+      this.send({ t: 'lvlup', lvl: S.lvl, n: gained, hp: this.maxHp - before.hp, atk: this.st.atk - before.atk, def: this.st.def - before.def, tp: ST.free(S.tree || {}, S.lvl, S.bonusTp) });
+    }
+    this.dirty = true; this.meDirty = true;
+    return gained;
+  }
+
+  /** Ajoute un objet (\u00e9crit en base de donn\u00e9es imm\u00e9diatement). */
+  addItem(data) {
+    const id = DB.insertItem(this.id, data, null);
+    this.items.set(id, data);
+    return id;
+  }
+  removeItem(id) {
+    DB.deleteItem(this.id, id);
+    this.items.delete(id);
+  }
+  clientItem(id) { return Items.toClient(id, this.items.get(id), this.slotOfItem(id)); }
+  clientItems() { return [...this.items.keys()].map((id) => this.clientItem(id)); }
+
+  /** Profil envoy\u00e9 au client (jamais modifiable par le client). */
+  me() {
+    return {
+      sy: { lvl: this.story.lvl, stage: this.story.stage, wpn: this.story.wpn, cls: this.story.cls },
+      id: this.id, name: this.name, level: this.level, xp: Math.floor(this.xp), xpn: R.xpToNext(this.level),
+      gold: this.gold, crystals: this.crystals, materials: this.materials, stones: this.stones, relics: this.relics,
+      potions: this.potions, adren: this.adren, plates: this.plates, rations: this.rations, drinks: this.drinks, sp: this.skillPoints, skills: this.skills,
+      ap: this.statPointsFree(), alloc: this.alloc, sk: this.skin, sc: this.skinColor, sm: this.smHash || '', el: this.element, elr: this.elRanks, elu: Object.fromEntries(R.ELEMENT_IDS.map((id) => [id, (this.elRanks[id] || 0) >= R.ELEMENT_MAX_RANK ? null : R.elementUpCost(this.elRanks[id] || 0)])), elp: this.element ? R.elementPrice(this.level) : 0, respec: R.respecPrice(this.level),
+      st: this.st, power: this.power,
+      wp: { ty: this.weaponType(), melee: R.WEAPONS[this.weaponType()].kind === 'melee', mods: this.wpn.mods, am: this.ammo, mag: this.wst.mag, rl: this.reloadT > 0 ? Math.round(this.reloadT * 10) / 10 : 0, rlt: Math.round(this.wst.reload * 10) / 10, cap: R.weaponModCap(this.level), cost: Object.fromEntries(R.WEAPON_MOD_IDS.map((k) => [k, (this.wpn.mods[k] | 0) >= R.WEAPON_MOD_MAX ? null : R.weaponModCost(this.wpn.mods[k] | 0, this.level)])), st: { interval: Math.round(this.wst.interval * 100) / 100, mag: this.wst.mag, reload: Math.round(this.wst.reload * 10) / 10, bloom: Math.round(this.wst.bloomPerShot * 1000) / 1000, range: Math.round(R.WEAPONS[this.weaponType()].range * this.wst.rangeMul), dmg: Math.round(this.wst.dmgMul * 100), crit: this.wst.crit }, base: { interval: R.WEAPONS[this.weaponType()].interval, mag: this.wst.magBase, reload: Math.round(this.wst.reloadBase * 10) / 10, bloom: Math.round((0.010 + 0.02 * Math.min(1, R.WEAPONS[this.weaponType()].mult)) * 1000) / 1000, range: R.WEAPONS[this.weaponType()].range, dmg: 100, crit: 0 } },
+      stats: {
+        pve: this.pveKills, boss: this.bossKills, pvp: this.pvpKills, pvpd: this.pvpDeaths, deaths: this.deaths,
+        dmg: Math.floor(this.dmgTotal), parry: this.parries, combo: this.bestCombo, rating: this.rating, time: Math.floor(this.playtime), kills: this.mergedKills(),
+      },
+      shop: {
+        potion: R.potionPrice(this.level), stone: R.stonePrice(this.level), mat10: R.materialsPrice10(this.level),
+      },
+      cls: this.cls, clsFree: this.classChanges === 0, clsCost: R.classChangeCost(this.level),
+      qa: Quests.claimable(this),
+      invCap: C.INVENTORY_SIZE,
+    };
+  }
+  mergedKills() {
+    const out = { ...this.kills };
+    for (const [k, n] of Object.entries(this.killsPending)) out[k] = (out[k] || 0) + n;
+    return out;
+  }
+  addKill(mtype) {
+    this.killsPending[mtype] = (this.killsPending[mtype] || 0) + 1;
+  }
+
+  /** Gagne de l'exp\u00e9rience ; renvoie le nombre de niveaux gagn\u00e9s. */
+  gainXp(amount) {
+    this.xp += amount;
+    const oldLevel = this.level;
+    let gained = 0;
+    while (this.xp >= R.xpToNext(this.level) && gained < 500) {
+      this.xp -= R.xpToNext(this.level);
+      this.level++;
+      this.skillPoints++;
+      gained++;
+    }
+    if (gained) {
+      this.recompute();
+      this.hp = this.maxHp;
+      this.urgent = true; // un niveau gagn\u00e9 est enregistr\u00e9 tout de suite
+      try {
+        const list = R.unlocksBetween(this.kit, oldLevel, this.level);
+        if (list.length) this.send({ t: 'unlock', l: list.slice(0, 14), more: Math.max(0, list.length - 14) });
+      } catch (e) { console.error(e); }
+    }
+    this.meDirty = true;
+    this.dirty = true;
+    return gained;
+  }
+
+  save() {
+    DB.savePlayerRow(this);
+    if (this.story && this.story.cls) SaveFile.write(this.id, this.story, this.slotCur);
+    if (this.inStory) this.send({ t: 'saved' });
+    this.dirty = false;
+    this.urgent = false;
+    this.lastSave = Date.now();
+  }
+}
+
+Io.exports = { Player };
+
+})();});var bn=$((rp,qo)=>{"use strict";x();y();var lr=Je(),Do=Me();lr.db.exec(`CREATE TABLE IF NOT EXISTS friends (
   player_id INTEGER NOT NULL, friend_id INTEGER NOT NULL, PRIMARY KEY (player_id, friend_id)
-)`);var Hd=lr.db.prepare("INSERT OR IGNORE INTO friends (player_id, friend_id) VALUES (?, ?)"),Kd=lr.db.prepare("DELETE FROM friends WHERE player_id = ? AND friend_id = ?"),Bo=lr.db.prepare("SELECT f.friend_id AS id, p.name AS name, p.level AS level FROM friends f JOIN players p ON p.account_id = f.friend_id WHERE f.player_id = ?"),zd=lr.db.prepare("SELECT account_id AS id, name FROM players WHERE name = ? COLLATE NOCASE"),gn=4,Yd=1500,Kr=new Map,ft=new Map,Gd=1,Wd=new Set(["soc_list","soc_invite","soc_accept","soc_decline","soc_leave","soc_kick","soc_friend","soc_unfriend","soc_whisper","soc_pchat"]),Y=(r,e)=>r.send({t:"note",m:e}),zr=(r,e)=>r.send({t:"chat",n:"",m:e,sys:1}),Hr=(r,e)=>String(r||"").replace(/[\u0000-\u001f\u007f<>]/g,"").trim().slice(0,e);function Ze(r){return r.partyId&&Kr.get(r.partyId)||null}function or(r,e){let t=new Map(e().map(s=>[s.id,s]));return[...r.members].map(s=>t.get(s)).filter(Boolean)}function xn(r,e){let t=Ze(r);if(r.partyId=0,!!t){if(t.members.delete(r.id),!t.members.size){Kr.delete(t.id);return}if(t.leader===r.id&&(t.leader=[...t.members][0]),e){let s=or(t,e);for(let n of s)zr(n,`${r.name} a quitt\xE9 le groupe.`);s.length===1&&(s[0].partyId=0,Kr.delete(t.id),zr(s[0],"Le groupe est dissous."))}}}function Uo(r,e,t,s){let n=Ze(r);return n?or(n,s).filter(i=>i.id!==r.id&&i.alive&&i.world===r.world&&Math.hypot(i.x-e,i.y-t)<=Yd):[]}function Po(r,e){let t=Ze(r),s=ft.get(r.id),n=new Map(e().map(i=>[i.id,i]));return{t:"soc",who:[...n.values()].filter(i=>i.id!==r.id).map(i=>({id:i.id,name:i.name,level:i.level,mode:i.world?i.world.mode:""})),party:t?{leader:t.leader,members:or(t,e).map(i=>({id:i.id,name:i.name,level:i.level,hp:Math.round(i.hp),mhp:Math.round(i.maxHp)}))}:null,friends:Bo.all(r.id).map(i=>({id:i.id,name:i.name,level:i.level,online:n.has(i.id)?1:0})),invite:s&&Date.now()-s.t<6e4?{from:s.name}:null}}function yn(r,e){let t=Hr(r,24).toLowerCase();return t&&e().find(s=>s.name.toLowerCase()===t)||null}function Vd(r,e,t){switch(e.t){case"soc_list":return r.send(Po(r,t));case"soc_invite":{let s=yn(e.name,t);if(!s)return Y(r,"Joueur introuvable (il doit \xEAtre en ligne).");if(s.id===r.id)return Y(r,"Tu ne peux pas t'inviter toi-m\xEAme.");if(s.partyId&&s.partyId===r.partyId)return Y(r,`${s.name} est d\xE9j\xE0 dans ton groupe.`);if(s.partyId)return Y(r,`${s.name} est d\xE9j\xE0 dans un autre groupe.`);let n=Ze(r);return n&&n.leader!==r.id?Y(r,"Seul le chef du groupe peut inviter."):n&&n.members.size>=gn?Y(r,`Groupe complet (${gn} joueurs max).`):(ft.set(s.id,{from:r.id,name:r.name,t:Date.now()}),Y(r,`Invitation envoy\xE9e \xE0 ${s.name}.`),s.send({t:"soc_inv",from:r.name}),zr(s,`${r.name} t'invite dans son groupe : tape /oui pour accepter ou /non pour refuser.`))}case"soc_accept":{let s=ft.get(r.id);if(!s||Date.now()-s.t>6e4)return ft.delete(r.id),Y(r,"Aucune invitation en attente.");ft.delete(r.id);let n=t().find(a=>a.id===s.from);if(!n)return Y(r,"Le joueur qui t'a invit\xE9 est parti.");if(r.partyId)return Y(r,"Quitte d'abord ton groupe.");let i=Ze(n);if(i||(i={id:Gd++,leader:n.id,members:new Set([n.id])},Kr.set(i.id,i),n.partyId=i.id),i.members.size>=gn)return Y(r,"Ce groupe est complet.");i.members.add(r.id),r.partyId=i.id;for(let a of or(i,t))zr(a,`${r.name} a rejoint le groupe ! L'XP des monstres est partag\xE9e.`);return}case"soc_decline":{let s=ft.get(r.id);if(ft.delete(r.id),s){let n=t().find(i=>i.id===s.from);n&&Y(n,`${r.name} a refus\xE9 ton invitation.`)}return Y(r,"Invitation refus\xE9e.")}case"soc_leave":return Ze(r)?(xn(r,t),Y(r,"Tu as quitt\xE9 le groupe.")):Y(r,"Tu n'es dans aucun groupe.");case"soc_kick":{let s=Ze(r);if(!s||s.leader!==r.id)return Y(r,"Seul le chef peut exclure.");let n=t().find(i=>i.id===Number(e.id));return!n||n.partyId!==r.partyId||n.id===r.id?void 0:(xn(n,t),Y(n,"Tu as \xE9t\xE9 exclu du groupe."),Y(r,`${n.name} a \xE9t\xE9 exclu.`))}case"soc_friend":{let s=yn(e.name,t);if(!s){let n=zd.get(Hr(e.name,24));n&&(s=n)}return s?s.id===r.id?Y(r,"C'est toi !"):Bo.all(r.id).length>=50?Y(r,"Liste d'amis pleine (50)."):(Hd.run(r.id,s.id),Y(r,`${s.name} est maintenant dans tes amis.`)):Y(r,"Joueur introuvable.")}case"soc_unfriend":return Kd.run(r.id,Number(e.id)||0),r.send(Po(r,t));case"soc_whisper":{let s=Hr(e.m,120);if(!s)return;let n=Date.now();if(n-(r.lastChat||0)<700)return;r.lastChat=n;let i=yn(e.name,t);return i?(i.send({t:"chat",n:r.name,m:s,w:1}),r.send({t:"chat",n:"\xE0 "+i.name,m:s,w:1})):Y(r,"Joueur introuvable (il doit \xEAtre en ligne).")}case"soc_pchat":{let s=Ze(r),n=Hr(e.m,120);if(!s)return Y(r,"Tu n'es dans aucun groupe.");if(!n)return;let i=Date.now();if(i-(r.lastChat||0)<700)return;r.lastChat=i;for(let a of or(s,t))a.send({t:"chat",n:r.name,m:n,party:1});return}default:return}}function Xd(r,e,t,s){return 1+Math.min(3,Uo(r,e,t,s).length)*.1}function Jd(r,e,t,s){let n=new Set(r.map(i=>i.id));for(let i of r)for(let a of Uo(i,e.x,e.y,s)){if(n.has(a.id))continue;n.add(a.id);let o=Do.monsterRewards(e.level,e.d,e.champion),l=Math.max(1,Math.floor(o.xp*.5*Do.levelFactor(e.level-a.level)*(a.pas.xp||1))),c=a.gainXp(l);a.send({t:"note",m:`+${l} XP (groupe)`}),c&&t.emit({e:"lvl",x:a.x,y:a.y,id:a.id}),a.meDirty=!0,a.dirty=!0}}qo.exports={ACTIONS:Wd,handle:Vd,leave:xn,xpBonus:Xd,shareXp:Jd}});var Mn=$((ip,Ho)=>{"use strict";x();y();var Qd=we(),Zd=Je(),{sync:eh}=Bt(),th=new Set(["trade_req","trade_accept","trade_decline","trade_add","trade_remove","trade_gold","trade_ok","trade_cancel"]),jo=12,wn=new Map,jt=new Map,rh=1,ge=(r,e)=>r.send({t:"note",m:e});function Fo(r){return r.tradeId&&wn.get(r.tradeId)||null}var $o=(r,e)=>r.a===e.id?"a":"b";function sh(r,e,t){let s=$o(r,e),n=s==="a"?"b":"a",i=t.get(r[n]),a=t.get(r[s]),o=(l,c)=>({items:[...r.offer[l].items].filter(u=>c&&c.items.has(u)).map(u=>c.clientItem(u)),gold:r.offer[l].gold,ok:r.ok[l]?1:0});return{t:"trade",with:i?i.name:"?",mine:o(s,a),theirs:o(n,i)}}function Yr(r,e){for(let t of[r.a,r.b]){let s=e.get(t);s&&s.send(sh(r,s,e))}}function cr(r,e,t){wn.delete(r.id);for(let s of[r.a,r.b]){let n=e.get(s);n&&(n.tradeId=0,n.send({t:"trade",closed:1}),t&&ge(n,t))}}function nh(r,e){jt.delete(r.id);let t=Fo(r);t&&cr(t,new Map(e().map(s=>[s.id,s])),`\xC9change annul\xE9 (${r.name} est parti).`)}function ih(r,e){let t=String(r||"").replace(/[\u0000-\u001f\u007f<>]/g,"").trim().toLowerCase();return t&&e.find(s=>s.name.toLowerCase()===t)||null}function ah(r,e){let t=e.get(r.a),s=e.get(r.b);if(!t||!s)return cr(r,e,"\xC9change annul\xE9.");let n=r.offer.a,i=r.offer.b,a=(l,c,u,d)=>{for(let f of c.items)if(!l.items.has(f)||l.isEquipped(f))return"Un objet propos\xE9 n'est plus disponible (ou est \xE9quip\xE9).";return c.gold>l.gold?`${l.name} n'a pas assez de cr\xE9dits.`:l.inventoryCount()-c.items.size+d.items.size>Qd.INVENTORY_SIZE?`Le sac de ${l.name} serait plein.`:null},o=a(t,n,s,i)||a(s,i,t,n);if(o){r.ok.a=r.ok.b=!1,Yr(r,e);for(let l of[t,s])ge(l,o);return}Zd.tx(()=>{let l=[...n.items].map(u=>t.items.get(u)),c=[...i.items].map(u=>s.items.get(u));for(let u of n.items)t.removeItem(u);for(let u of i.items)s.removeItem(u);for(let u of l)s.addItem(u);for(let u of c)t.addItem(u);t.gold+=i.gold-n.gold,s.gold+=n.gold-i.gold}),console.log(`[ECHANGE] ${t.name} (${n.items.size} obj, ${n.gold} cr) <-> ${s.name} (${i.items.size} obj, ${i.gold} cr)`),t.meDirty=s.meDirty=!0,t.dirty=s.dirty=!0,cr(r,e,null);for(let l of[t,s]){try{eh(l)}catch(c){console.error(c)}ge(l,"\xC9change termin\xE9 !")}}function oh(r,e,t){let s=t(),n=new Map(s.map(l=>[l.id,l])),i=Fo(r);switch(e.t){case"trade_req":{if(i)return ge(r,"Tu es d\xE9j\xE0 en \xE9change.");if(!r.alive)return ge(r,"Impossible maintenant.");let l=ih(e.name,s);return!l||l.id===r.id?ge(r,"Joueur introuvable (il doit \xEAtre en ligne)."):l.tradeId?ge(r,`${l.name} est d\xE9j\xE0 en \xE9change.`):(jt.set(l.id,{from:r.id,name:r.name,t:Date.now()}),ge(r,`Demande d'\xE9change envoy\xE9e \xE0 ${l.name}.`),l.send({t:"chat",n:"",m:`${r.name} te propose un \xE9change : tape /echange-oui pour accepter ou /echange-non pour refuser.`,sys:1}),l.send({t:"trade_inv",from:r.name}))}case"trade_decline":{let l=jt.get(r.id);if(jt.delete(r.id),l){let c=n.get(l.from);c&&ge(c,`${r.name} a refus\xE9 l'\xE9change.`)}return}case"trade_accept":{let l=jt.get(r.id);if(jt.delete(r.id),!l||Date.now()-l.t>6e4)return ge(r,"Aucune demande d'\xE9change en attente.");let c=n.get(l.from);if(!c||i||c.tradeId)return ge(r,"\xC9change impossible (le joueur est parti ou occup\xE9).");let u={id:rh++,a:c.id,b:r.id,offer:{a:{items:new Set,gold:0},b:{items:new Set,gold:0}},ok:{a:!1,b:!1},t:Date.now()};return wn.set(u.id,u),c.tradeId=r.tradeId=u.id,Yr(u,n)}default:break}if(!i)return;if(Date.now()-i.t>600*1e3)return cr(i,n,"\xC9change expir\xE9.");let a=$o(i,r),o=i.offer[a];switch(e.t){case"trade_cancel":return cr(i,n,`\xC9change annul\xE9 par ${r.name}.`);case"trade_add":{let l=Math.floor(Number(e.iid));if(!r.items.has(l)||r.isEquipped(l))return ge(r,"Objet indisponible (d\xE9s\xE9quipe-le d'abord).");if(o.items.size>=jo&&!o.items.has(l))return ge(r,`${jo} objets maximum.`);o.items.add(l);break}case"trade_remove":o.items.delete(Math.floor(Number(e.iid)));break;case"trade_gold":o.gold=Math.max(0,Math.min(r.gold,Math.floor(Number(e.gold))||0));break;case"trade_ok":return i.ok[a]=!0,i.ok.a&&i.ok.b?ah(i,n):Yr(i,n);default:return}return i.ok.a=i.ok.b=!1,Yr(i,n)}Ho.exports={ACTIONS:th,handle:oh,cancelFor:nh}});var zo=$((lp,Ko)=>{"use strict";x();y();var Gr={r0:650,r1:1250,h:150},Wr=[],En=[];for(let r=0;r<4;r++){let e=r*Math.PI/2;Wr.push({x0:Math.cos(e)*380,y0:Math.sin(e)*380,x1:Math.cos(e)*650,y1:Math.sin(e)*650,w:240,h0:0,h1:150});let t=e+Math.PI/4;En.push({x:Math.cos(t)*1750,y:Math.sin(t)*1750,r:230,h:300}),Wr.push({x0:Math.cos(t)*1250,y0:Math.sin(t)*1250,x1:Math.cos(t)*1520,y1:Math.sin(t)*1520,w:200,h0:150,h1:300})}function lh(r,e,t){let s=r.x1-r.x0,n=r.y1-r.y0,i=s*s+n*n,a=e-r.x0,o=t-r.y0,l=(a*s+o*n)/i;if(l<0||l>1)return 0;let c=Math.sqrt(i);return Math.abs(a*n-o*s)/c>r.w/2?0:r.h0+(r.h1-r.h0)*l}function ch(r,e){let t=0,s=Math.sqrt(r*r+e*e);s>=Gr.r0&&s<=Gr.r1&&(t=Gr.h);for(let n of En){let i=r-n.x,a=e-n.y;i*i+a*a<=n.r*n.r&&n.h>t&&(t=n.h)}for(let n of Wr){let i=lh(n,r,e);i>t&&(t=i)}return t}Ko.exports={STEP:40,H1:150,H2:300,RING:Gr,RAMPS:Wr,TOWERS:En,heightAt:ch}});var Wo=$((dp,Go)=>{"use strict";x();y();var Yo=we();function uh(r){let e=r>>>0;return()=>{e=e+1831565813>>>0;let t=e;return t=Math.imul(t^t>>>15,t|1),t^=t+Math.imul(t^t>>>7,t|61),((t^t>>>14)>>>0)/4294967296}}function dh(r){let e=[],t=(s,n,i,a,o)=>e.push({x:Math.round(s),y:Math.round(n),r:i,h:a,k:o});if(r==="pvp"){let s=Yo.ARENA_RADIUS;for(let n=0;n<24;n++){let i=Math.PI*2*(n+.5)/24;t(Math.cos(i)*(s-140),Math.sin(i)*(s-140),62,700,"pillar")}for(let n=0;n<8;n++){let i=Math.PI*2*(n+.5)/8+Math.PI*2/48;t(Math.cos(i)*(s-230),Math.sin(i)*(s-230),42,260,"statue")}for(let n=0;n<8;n++){let i=Math.PI*2*(n+.5)/8;t(Math.cos(i)*s*.62,Math.sin(i)*s*.62,26,110,"brazier")}for(let n=0;n<4;n++){let i=n*Math.PI/2+Math.PI/4;t(Math.cos(i)*1750,Math.sin(i)*1750,34,410,"tbrazier")}}else{let s=Yo.PVE_RADIUS,n=uh(4242),i=[["tree",70,24,650,130],["rock",25,45,110,220],["crate",34,36,110,14],["wreck",8,88,230,30]],a=s/3600*(s/3600);for(let[o,l,c,u,d]of i){let f=Math.round(l*a),h=0,m=0;for(;h<f&&m++<12e3;){let g=n()*Math.PI*2,b=Math.sqrt(n())*(s-260);if(b<700)continue;let E=Math.cos(g)*b,R=Math.sin(g)*b,I=o==="tree"?c+n()*6:o==="crate"?c+n()*d:c+n()*d*.4;e.some(q=>Math.hypot(q.x-E,q.y-R)<q.r+I+150)||(t(E,R,Math.round(I),o==="rock"?Math.round(I*2.2):u,o),h++)}}}return e}Go.exports={build:dh}});var An=$((mp,Jo)=>{"use strict";x();y();var M=Me(),Tn=bn(),hh=Mn(),V=we(),kn=zo(),fh=Wo(),vn=Qe(),qe=ar(),je=Math.PI*2,Ae=(r,e,t)=>r<e?e:r>t?t:r,J=(r,e)=>r+Math.random()*(e-r),O=Math.hypot,Vo=M.WEAPON_IDS,Xr=Object.keys(M.MONSTERS);function Vr(r,e){let t=r-e;for(;t>Math.PI;)t-=je;for(;t<-Math.PI;)t+=je;return t}function Xo(r,e,t,s,n,i){let a=n-t,o=i-s,l=a*a+o*o,c=l>0?Math.max(0,Math.min(1,((r-t)*a+(e-s)*o)/l)):0;return Math.hypot(r-(t+c*a),e-(s+c*o))}var Sn=class{constructor(e="pve"){this.mode=e==="pvp"?"pvp":"pve",this.R=this.mode==="pvp"?V.ARENA_RADIUS:V.PVE_RADIUS,this.obs=fh.build(this.mode),this.hasTerrain=this.mode==="pvp",this.players=new Map,this.monsters=new Map,this.projectiles=[],this.zones=[],this.events=[],this.nextId=1,this.time=0,this.tickNo=0,this.boss=null,this.bossT=V.BOSS_FIRST_DELAY,this.bossRotation=0,this.zoneBossAt={},this.spawnT=0,this.spawnIdx=0,this.cleanT=0,this.pvpLast=new Map,this.saveT=0}addPlayer(e){e.world=this,this.players.set(e.id,e),e.knownPl=new Set,this.respawn(e,!0)}removePlayer(e){try{Tn.leave(e,()=>[...this.players.values()]),hh.cancelFor(e,()=>[...this.players.values()])}catch(t){console.error(t)}this.players.delete(e.id);try{e.save()}catch(t){console.error("Erreur de sauvegarde",t)}}broadcast(e){for(let t of this.players.values())t.send(e)}system(e){this.broadcast({t:"chat",n:"",m:e,sys:1})}emit(e){this.events.push(e)}respawn(e,t){let s=J(0,je),n=J(30,V.SAFE_RADIUS*.6);e.x=Math.cos(s)*n,e.y=Math.sin(s)*n,e.alive=!0,e.hp=t?e.maxHp:Math.ceil(e.maxHp*.5),e.energy=t?e.maxEnergy:Math.ceil(e.maxEnergy*.5),e.invuln=t?3:2,e.dashT=0,e.slowT=0,e.rageT=0,this.resetSkillState(e),e.input.atk=!1,e.reloadT=0,e.ammo=e.wst.mag,e.bloom=0,this.sendAmmo(e),t||e.send({t:"respawn"})}groundAt(e,t){return this.hasTerrain?kn.heightAt(e,t):0}vertical(e,t){e.h=this.groundAt(e.x,e.y)}hitsObstacle(e,t,s){let n=e.r||18;for(let i of this.obs){let a=(i.r+n)*(i.r+n),o=t-i.x,l=s-i.y,c=o*o+l*l;if(c<a){let u=e.x-i.x,d=e.y-i.y;if(c<u*u+d*d)return!0}}return!1}walk(e,t,s){let n=e.h||0,i=this.hasTerrain,a=(o,l)=>(!i||kn.heightAt(o,l)-n<=kn.STEP)&&!this.hitsObstacle(e,o,l);a(t,s)?(e.x=t,e.y=s):a(t,e.y)?e.x=t:a(e.x,s)&&(e.y=s)}walkLine(e,t,s){let n=e.x,i=e.y,a=12;for(let o=1;o<=a;o++){let l=e.x,c=e.y;if(this.walk(e,n+(t-n)*o/a,i+(s-i)*o/a),e.x===l&&e.y===c)break}this.mode!=="story"&&(e.h=this.groundAt(e.x,e.y))}inSafe(e){return e.x*e.x+e.y*e.y<V.SAFE_RADIUS*V.SAFE_RADIUS}setInput(e,t){let s=Number(t.mx),n=Number(t.my),i=Number(t.aim);Number.isFinite(s)||(s=0),Number.isFinite(n)||(n=0),s=Ae(s,-1,1),n=Ae(n,-1,1);let a=O(s,n);a>1&&(s/=a,n/=a),e.input.mx=s,e.input.my=n,Number.isFinite(i)&&(e.aim=Math.atan2(Math.sin(i),Math.cos(i)));let o=Number(t.pit);if(Number.isFinite(o)&&(e.pitch=Ae(o,-1.2,1.2)),e.cheats&&e.cheats.aim){let c=null,u=2200;for(let d of this.targetsFor(e)){if(d.hp<=0||d.dead)continue;let f=O(d.x-e.x,d.y-e.y);f<u&&(u=f,c=d)}c&&(e.aim=Math.atan2(c.y-e.y,c.x-e.x))}let l=Number(t.tg);Number.isFinite(l)&&l>0&&(t.tk==="m"||t.tk==="p")?(e.tgId=l,e.tgKind=t.tk,e.tgAt=Date.now()):(e.tgId=0,e.tgKind=""),e.input.atk=t.atk===!0||t.atk===1,e.input.jmp=t.jmp===!0||t.jmp===1}attOf(e){let t=(e.rageT>0?e.rageAtk:0)+(e.warT>0?e.warAtk:0);return{atk:e.st.atk*(1+t),crit:e.st.crit,cdmg:e.st.cdmg,execute:e.st.sp.execute,lifesteal:e.st.sp.lifesteal,src:e}}resetSkillState(e){e.parryT=0,e.parryCd=0,e.riposteT=0,e.combo=0,e.streak=0,e.comboT=0,e.charging=!1,e.chargeT=0,e.chargeHold=0,e.chargeCd=0,e.stunT=0,e.warT=0,e.warRed=0,e.warAtk=0,e.shield=0,e.shieldT=0,e.regenT=0}cancelCharge(e){e.charging=!1,e.chargeT=0,e.chargeHold=0}canAct(e){return e.alive&&e.stunT<=0}targetsFor(e){let t=[];if(e.isPlayer){for(let s of this.monsters.values())s.dead||t.push(s);if(this.mode==="pvp")for(let s of this.players.values())s!==e&&s.alive&&t.push(s)}else for(let s of this.players.values())s.alive&&t.push(s);return t}inCone(e,t,s,n,i,a){let o=a.x-e,l=a.y-t,c=O(o,l);if(c>n+a.r)return!1;if(c<a.r+6)return!0;let u=i*Math.PI/360+Math.asin(Math.min(1,a.r/c));return Math.abs(Vr(Math.atan2(l,o),s))<=u}damage(e,t,s,n,i={}){if(s.dead||s.hp<=0)return 0;let a=s.isPlayer===!0;if(this.mode==="story"&&!i.proj&&e&&Math.abs((e.h||0)-(s.h||0))>120)return 0;if(a){if(!s.alive||this.inSafe(s)||!i.proj&&e.isPlayer&&Math.abs((e.h||0)-(s.h||0))>120)return 0;if(s.invuln>0)return s.dodgeT>0&&(this.emit({e:"dodge",x:s.x,y:s.y,id:s.id}),this.onDodged&&this.onDodged(s,e,i)),0;if(e.isPlayer&&(e===s||this.mode!=="pvp")||i.parry&&s.parryT>0&&this.tryParry(e,s,i))return 0}if(!a&&s.phaseInvuln>0)return 0;let o=t.atk*n*J(.92,1.08),l=e.isPlayer&&i.basic?M.WEAPONS[e.st&&e.st.weapon]:null,c=t.crit;if(l){l.critBonus&&(c+=l.critBonus);let g=O(s.x-e.x,s.y-e.y);l.nearDist&&g<=l.nearDist&&(o*=l.nearMult),l.farDist&&g>=l.farDist&&(o*=l.farMult)}let u=Math.random()*100<c;u&&(o*=t.cdmg/100);let d=Math.max(t.atk/(t.atk+.7*s.def),.08),f=o*d;if(a&&e.isPlayer&&(f*=V.PVP_DAMAGE_MULT),e.isPlayer&&t.execute&&s.hp<s.maxHp*.3&&(f*=1+t.execute/100),a){if(s.pas.dmgTaken&&(f*=s.pas.dmgTaken),s.element==="terre"){let g=M.elementStats("terre",s.elRanks.terre);f*=g.dmgTaken,g.reflect&&e.isMonster&&e.hp>0&&(s._reflect=(s._reflect||0)+f*g.reflect)}s.warT>0&&(f*=1-s.warRed)}if(e.isPlayer){let g=e.pas;g.farDmg>1&&O(s.x-e.x,s.y-e.y)>g.farDist&&(f*=g.farDmg),g.dmgPct&&(f*=1+g.dmgPct)}let h=i.k|0;!a&&s.stunT>0&&(f*=M.PARRY.stunDmg,h||(h=4)),f=Math.max(1,Math.floor(f));let m=this.applyDamage(e,s,f,u,{...i,k:h},t);if(a&&s._reflect){let g=Math.floor(s._reflect);s._reflect=0,g>0&&e.isMonster&&e.hp>0&&!e.dead&&this.applyDamage(s,e,g,!1,{noElem:!0},this.attOf(s))}return m&&e.isPlayer&&e.element&&!a&&!i.noElem&&this.applyElement(e,s,m,t),m&&l&&!a&&(l.energyHit&&(e.energy=Math.min(e.maxEnergy,e.energy+l.energyHit),e.meDirty=!0),l.finStun&&i.k===1&&s.hp>0&&s.isMonster&&this.stunMonster(s,l.finStun)),m}tryParry(e,t,s){let n=s.proj||e,i=s.proj?s.proj.a+Math.PI:Math.atan2(n.y-t.y,n.x-t.x);if(Math.abs(Vr(i,t.aim))>M.PARRY.arc*Math.PI/360)return!1;let a=M.PARRY;t.parryT=0,t.parryCd=a.successCd,t.invuln=Math.max(t.invuln,a.grace),t.energy=Math.min(t.maxEnergy,t.energy+a.energy),t.riposteT=a.riposte,t.parries++,e&&e.isMonster&&qe.progress(t,"parry"),t.dirty=!0,t.meDirty=!0;let o=0;if(s.proj){o=1;let l=e&&e.x!==void 0?Math.atan2(e.y-t.y,e.x-t.x):s.proj.a+Math.PI,c=s.proj;this.spawnProjectile(t,this.attOf(t),{a:l,speed:Math.max(620,c.speed)*1.1,range:820,r:c.r,aoe:c.aoe||0,mult:a.reflectMult,pr:c.pr,parry:!1})}else e.isMonster?this.stunMonster(e,e.d.tier==="boss"?a.stun.boss:e.d.tier==="elite"?a.stun.elite:a.stun.normal):e.isPlayer&&this.stunPlayer(e,a.stun.player);return this.emit({e:"parry",id:t.id,x:t.x,y:t.y,a:i,rf:o}),!0}stunMonster(e,t){if(!e.dead){if(e.d.tier==="boss"){if(e.stunImm>0)return;e.stunImm=t+M.PARRY.bossImmunity}e.stunT=Math.max(e.stunT,t),e.state="idle",e.dash=null,e.zones=null,e.cur=null,this.emit({e:"stun",x:e.x,y:e.y,id:e.id,m:1,d:t,r:e.r})}}stunPlayer(e,t){e.alive&&(e.stunT=Math.max(e.stunT,t),e.parryT=0,this.cancelCharge(e),this.emit({e:"stun",x:e.x,y:e.y,id:e.id,m:0,d:t,r:e.r}))}registerHit(e){e.streak++,e.streak>e.bestCombo&&(e.bestCombo=e.streak,e.dirty=!0),qe.progress(e,"combo",e.streak),e.comboT=Math.max(e.comboT,M.COMBO.grace)}parry(e){if(e.level<M.ABILITY_UNLOCK.parry)return e.send({t:"note",m:`La parade se d\xE9bloque au niveau ${M.ABILITY_UNLOCK.parry}.`});!this.canAct(e)||e.parryCd>0||e.dashT>0||e.energy<M.PARRY.cost||(this.cancelCharge(e),e.energy-=M.PARRY.cost,e.parryT=M.PARRY.window*(e.pas.parryWindow||1),e.parryCd=M.PARRY.cd,this.emit({e:"guard",id:e.id,x:e.x,y:e.y,a:e.aim}))}charge(e,t){if(!t)return this.releaseCharge(e);if(e.level<M.ABILITY_UNLOCK.charge)return e.send({t:"note",m:`L'attaque charg\xE9e se d\xE9bloque au niveau ${M.ABILITY_UNLOCK.charge}.`});if(!(e.charging||!this.canAct(e)||e.chargeCd>0||e.parryT>0||e.dashT>0||this.inSafe(e))){if(e.energy<M.CHARGE.cost)return e.send({t:"note",m:"Pas assez d'\xE9nergie pour charger."});e.charging=!0,e.chargeT=0,e.chargeHold=0}}releaseCharge(e){if(!e.charging)return;let t=M.CHARGE,s=e.chargeT;if(this.cancelCharge(e),s<t.min||!this.canAct(e)||this.inSafe(e)||e.energy<t.cost)return;let n=Ae(s/t.max,0,1),i=n>=.97;e.energy-=t.cost,e.chargeCd=t.cd,e.atkCd=Math.max(e.atkCd,.35);let a=M.WEAPONS[e.st.weapon],o=this.attOf(e);e.riposteT>0&&(o.atk*=M.PARRY.riposteMult,e.riposteT=0);let l=a.mult*(t.base+t.gain*n),c=2;this.emit({e:"atk",id:e.id,x:e.x,y:e.y,a:e.aim,w:Vo.indexOf(e.st.weapon),r:e.vis[1],hv:1,fr:Math.round(n*100)});let u=!1;if(a.kind==="melee"){let d=a.range*t.range,f=Math.min(230,a.arc+t.arcAdd);for(let h of this.targetsFor(e)){if(!this.inCone(e.x,e.y,e.aim,d,f,h))continue;this.damage(e,o,h,l,{kb:t.kb,k:c,heavy:!0})&&(u=!0,i&&h.hp>0&&(h.isMonster?this.stunMonster(h,t.fullStun):h.isPlayer&&this.stunPlayer(h,t.fullStun*.6)))}}else this.spawnProjectile(e,o,{a:e.aim,speed:a.aoe?a.speed*.9:a.speed*1.3,range:a.range*1.2,r:a.r*1.5,aoe:a.aoe?a.aoe*1.8:0,mult:l,pr:a.pr||"bolt",pierce:!a.aoe,heavy:!0,k:c,parry:!1,stun:i?t.fullStun:0,quest:"charged"}),u=!0;u&&a.kind==="melee"&&qe.progress(e,"charged"),u||(e.streak=0,e.combo=0),e.comboT=Math.max(e.comboT,M.COMBO.grace+.3)}applyDamage(e,t,s,n,i,a){let o=t.isPlayer===!0;if(o&&t.cheats&&t.cheats.god)return 0;if(e.isPlayer&&e.cheats&&e.cheats.onehit&&!o&&(s=1e9),o&&t.shield>0){let c=Math.min(s,Math.ceil(t.shield));if(t.shield-=c,s-=c,t.shield<=0&&(t.shield=0,t.shieldT=0),this.emit({e:"abs",x:t.x,y:t.y,v:c,id:t.id}),s<=0)return t.lastDmgT=this.time,e.isPlayer&&(e.dmgTotal+=c,e.dirty=!0,(i.basic||i.heavy)&&this.registerHit(e)),c}s=Math.min(s,Math.ceil(t.hp)),t.hp-=s,t.lastDmgT=this.time;let l={e:"d",x:t.x,y:t.y,v:s,c:n?1:0,tp:o?1:0,id:t.id};if(i.k&&(l.k=i.k),this.emit(l),o&&(t.combo=0,t.streak=0,t.comboT=0,this.cancelCharge(t)),e.isPlayer&&(e.dmgTotal+=s,e.dirty=!0,(i.basic||i.heavy)&&this.registerHit(e),a&&a.lifesteal&&e.alive&&(e.hp=Math.min(e.maxHp,e.hp+s*a.lifesteal/100))),o){if(!i.noReflect){let c=t.st.sp.thorns;if(c&&e&&e.hp>0&&!e.dead){let u=Math.max(1,Math.floor(s*c/100));this.applyDamage(t,e,u,!1,{noReflect:!0},null)}}}else if(e.isPlayer&&(t.dmgBy[e.id]=(t.dmgBy[e.id]||0)+s),!t.target&&e.isPlayer&&e.alive&&(t.target=e),i.kb&&t.d.tier!=="boss"){let c=t.x-e.x,u=t.y-e.y,d=O(c,u)||1;t.kx+=c/d*i.kb,t.ky+=u/d*i.kb}return t.hp<=0&&(o?this.killPlayer(t,e):this.killMonster(t,e)),s}sendAmmo(e){e.send({t:"ammo",a:e.ammo,m:e.wst.mag,r:e.reloadT>0?Math.round(e.reloadT*100)/100:0,rt:Math.round(e.wst.reload*100)/100})}startReload(e){e.reloadT>0||e.ammo>=e.wst.mag||!e.alive||(this.cancelCharge(e),e.reloadT=e.wst.reload,this.emit({e:"rld",id:e.id}),this.sendAmmo(e))}playerAttack(e){let t=M.WEAPONS[e.st.weapon],s=e.wst;if(e.ammo<=0)return this.startReload(e);let n=M.COMBO,i=e.st.spd+(e.rageT>0?M.SKILL_DEFS.rage.spd:0),a=Math.max(.06,s.interval/(Math.min(2.2,1+i/100)*(1+(e.st.rof||0)/100))),o=e.combo+1,l=o>=n.steps;e.atkCd=a*(l?n.finishRecover:1),e.comboT=e.atkCd+n.grace;let c=this.attOf(e),u=l?1:0;e.riposteT>0&&(c.atk*=M.PARRY.riposteMult,e.riposteT=0,u=3);let d=1+Math.min(n.streakCap,e.streak*n.streakStep),f=t.mult*d*(l?n.finishMult:1+(o-1)*n.stepBonus);if(this.emit({e:"atk",id:e.id,x:e.x,y:e.y,a:e.aim,w:Vo.indexOf(e.st.weapon),r:e.vis[1],c:o}),t.kind==="melee"){let h=t.range*(l?n.finishRange:1),m=Math.min(230,t.arc*(l?1.25:1)),g=!1;for(let b of this.targetsFor(e))this.inCone(e.x,e.y,e.aim,h,m,b)&&this.damage(e,c,b,f,{kb:l?n.kbFinish:120,k:u,basic:!0,parry:!0})&&(g=!0);g?(e.combo=l?0:o,l&&qe.progress(e,"finisher")):(e.combo=0,e.streak=0)}else{let h=t.count||1,m=(Math.random()-.5)*e.bloom;for(let g=0;g<h;g++)this.spawnProjectile(e,c,{a:e.aim+m+(h>1?(g-(h-1)/2)*(t.spread||.06):0),speed:t.speed*(l?1.15:1),range:t.range*s.rangeMul,r:t.r*(l?1.4:1),aoe:l?(t.aoe||(t.pierce?0:55))*1.4:t.aoe||0,mult:f,pr:t.pr||"bolt",basic:!0,k:u,parry:!0,pierce:!!t.pierce,quest:l?"finisher":null});e.combo=l?0:o}t.kind!=="melee"&&(e.bloom=Math.min(s.bloomMax,e.bloom+s.bloomPerShot),e.ammo--,e.ammo<=0?this.startReload(e):(e.ammo%5===0||e.ammo<=3)&&this.sendAmmo(e))}castSkill(e,t,s){let n=e.kit[t];if(!n||!this.canAct(e)||e.parryT>0)return;let i=e.skills[n.id]|0;if(!i||e.level<M.SLOT_UNLOCK[t])return e.send({t:"note",m:"Comp\xE9tence non apprise."});if(e.cds[t]>0)return;let a=e.pas,o=e.cl.skillMods[n.id]||{},l=Math.ceil(n.cost*(a.skillCost||1));if(e.energy<l)return e.send({t:"note",m:"Pas assez d'\xE9nergie."});if(!["heal","buff","warcry","barrier","blink"].includes(n.kind)&&this.inSafe(e))return e.send({t:"note",m:"Combat interdit dans la Base."});e.energy-=l,this.cancelCharge(e);let u=M.skillTier(i),d=u-1,f=1+.08*d;e.cds[t]=n.cd*(o.cd||1)*(1-.04*d)*(1-e.st.sp.haste/100),qe.progress(e,"skill");let h=this.attOf(e),m=M.skillRankMult(i)*(o.dmg||1),g=e.aim;switch(n.kind){case"cone":this.emit({e:"sk",k:n.id,id:e.id,x:e.x,y:e.y,a:g,r:n.range,arc:n.arc,tr:u});for(let b of this.targetsFor(e))this.inCone(e.x,e.y,g,n.range,n.arc,b)&&this.damage(e,h,b,n.mult*m,{kb:260,parry:!0});break;case"circle":this.emit({e:"sk",k:n.id,id:e.id,x:e.x,y:e.y,a:g,r:n.radius*f,tr:u});for(let b of this.targetsFor(e))O(b.x-e.x,b.y-e.y)<=n.radius*f+b.r&&this.damage(e,h,b,n.mult*m,{kb:n.kb||200})&&b.hp>0&&(n.slow&&(b.slowT=n.slowT,b.slowAmt=n.slow),n.stun&&(b.isMonster?this.stunMonster(b,n.stun):b.isPlayer&&this.stunPlayer(b,n.stun*.6)));break;case"proj":{let b=(n.count||1)+(n.count>1&&u>=4?1:0),E=n.spread||0,R=n.crit?{...h,crit:100}:h;this.emit({e:"sk",k:n.id,id:e.id,x:e.x,y:e.y,a:g,r:0,tr:u});for(let I=0;I<b;I++)this.spawnProjectile(e,R,{a:g+(I-(b-1)/2)*E,speed:n.speed,range:n.range,r:n.r,aoe:n.aoe?n.aoe*f:n.aoe,mult:n.mult*m,tier:u,pr:n.pr||"fireball",parry:!0,pierce:!!n.pierce,stun:n.stun||0});break}case"heal":{let b=Math.min(.85,(n.pct+(i-1)*.005)*(1+.05*d));e.hp=Math.min(e.maxHp,e.hp+e.maxHp*b),this.emit({e:"heal",id:e.id,x:e.x,y:e.y,tr:u});break}case"buff":e.rageT=n.dur*(1+.05*d),e.rageAtk=n.atk*(1+.02*(i-1)),this.emit({e:"sk",k:n.id,id:e.id,x:e.x,y:e.y,a:g,r:90,tr:u});break;case"warcry":e.warT=n.dur*(1+.05*d),e.warRed=Math.min(.6,n.red+.004*(i-1)),e.warAtk=n.atk*(1+.02*(i-1)),this.emit({e:"sk",k:n.id,id:e.id,x:e.x,y:e.y,a:g,r:130,tr:u});break;case"barrier":e.shield=e.maxHp*Math.min(.8,n.pct+(i-1)*.006),e.shieldT=n.dur*(1+.05*d),this.emit({e:"sk",k:n.id,id:e.id,x:e.x,y:e.y,a:g,r:70,tr:u});break;case"meteor":{let b=Ae(Number(s)||n.range*.6,60,n.range),E=e.x+Math.cos(g)*b,R=e.y+Math.sin(g)*b;this.zones.push({x:E,y:R,r:n.radius*f,t:n.delay,att:h,src:e,mult:n.mult*m,fx:n.fx||"meteor",tr:u}),this.emit({e:"tele",s:"circle",x:E,y:R,a:0,r:n.radius*f,d:n.delay,c:n.fx||"meteor",tr:u});break}case"blink":{let b=n.dist,E=n.back?b:Ae(Number(s)||b,80,b),R=n.back?g+Math.PI:g,I=e.x,q=e.y,F=I+Math.cos(R)*E,P=q+Math.sin(R)*E,ee=this.R-e.r-6,oe=O(F,P);if(oe>ee&&(F*=ee/oe,P*=ee/oe),this.walkLine(e,F,P),F=e.x,P=e.y,e.invuln=Math.max(e.invuln,n.invuln||0),this.emit({e:"blink",id:e.id,x:I,y:q,x2:F,y2:P,k:n.id,tr:u}),n.blast&&O(I,q)>=V.SAFE_RADIUS){this.emit({e:"boom",x:I,y:q,r:n.blast,k:"shell"});for(let K of this.targetsFor(e)){if(O(K.x-I,K.y-q)>n.blast+K.r)continue;this.damage(e,h,K,n.mult*m,{kb:260})&&n.stun&&K.hp>0&&(K.isMonster?this.stunMonster(K,n.stun):K.isPlayer&&this.stunPlayer(K,n.stun*.6))}}if(n.slow)for(let K of this.targetsFor(e))!this.inSafe(K)&&O(K.x-I,K.y-q)<=n.slowR+K.r&&(K.slowT=Math.max(K.slowT||0,n.slowT),K.slowAmt=n.slow);break}case"lunge":{let b=e.x,E=e.y,R=b+Math.cos(g)*n.dist,I=E+Math.sin(g)*n.dist,q=this.R-e.r-6,F=O(R,I);F>q&&(R*=q/F,I*=q/F);for(let P of this.targetsFor(e)){if(Xo(P.x,P.y,b,E,R,I)>n.width+P.r)continue;this.damage(e,h,P,n.mult*m,{kb:220})&&P.hp>0&&(P.isMonster?this.stunMonster(P,n.stun):P.isPlayer&&this.stunPlayer(P,n.stun*.6))}this.walkLine(e,R,I),e.invuln=Math.max(e.invuln,n.invuln||0),this.emit({e:"blink",id:e.id,x:b,y:E,x2:e.x,y2:e.y,k:n.id});break}default:break}}dodge(e){if(!this.canAct(e)||e.dashCd>0||e.dashT>0||e.energy<M.DODGE.cost)return;this.cancelCharge(e),e.parryT=0;let t=e.input.mx,s=e.input.my;O(t,s)<.1&&(t=Math.cos(e.aim),s=Math.sin(e.aim));let n=O(t,s)||1;e.dashDx=t/n,e.dashDy=s/n,e.dashT=M.DODGE.dur,e.invuln=Math.max(e.invuln,M.DODGE.invuln),e.dodgeT=M.DODGE.invuln,e.dashCd=M.DODGE.cd*(1-e.st.sp.haste/100),e.energy-=M.DODGE.cost,this.emit({e:"dash",id:e.id,x:e.x,y:e.y,a:Math.atan2(e.dashDy,e.dashDx)})}usePotion(e){if(!(!e.alive||e.potCd>0)){if(e.potions<=0)return e.send({t:"note",m:"Plus de trousse de soins ! Achetez-en \xE0 l'intendance (touche B)."});e.hp>=e.maxHp||(e.potions--,e.potCd=M.POTION.cd,e.hp=Math.min(e.maxHp,e.hp+e.maxHp*M.POTION.pct),e.meDirty=!0,e.dirty=!0,this.emit({e:"heal",id:e.id,x:e.x,y:e.y}))}}useConsumable(e,t){let s=M.CONSUMABLES[t];if(!(!s||!e.alive)){if(e.level<(M.CONSUMABLE_UNLOCK[t]||1))return e.send({t:"note",m:`\xAB ${s.name} \xBB se d\xE9bloque au niveau ${M.CONSUMABLE_UNLOCK[t]}.`});if(!((e.consCd[t]||0)>0)){if((e[s.col]|0)<=0)return e.send({t:"note",m:`Plus de \xAB ${s.name} \xBB ! Ach\xE8tes-en \xE0 l'intendance (touche B).`});t==="drink"&&e.energy>=e.maxEnergy-1||t==="ration"&&e.hp>=e.maxHp||(e[s.col]--,e.consCd[t]=s.cd,t==="adren"?(e.rageT=s.dur,e.rageAtk=s.atk,this.emit({e:"sk",k:"rage",id:e.id,x:e.x,y:e.y,a:e.aim,r:90})):t==="plate"?(e.shield=e.maxHp*s.pct,e.shieldT=s.dur,this.emit({e:"sk",k:"barrier",id:e.id,x:e.x,y:e.y,a:e.aim,r:70})):t==="ration"?(e.regenT=s.dur,e.regenPct=s.regen,this.emit({e:"heal",id:e.id,x:e.x,y:e.y})):t==="drink"&&(e.energy=e.maxEnergy,this.emit({e:"heal",id:e.id,x:e.x,y:e.y})),e.meDirty=!0,e.dirty=!0)}}}spawnProjectile(e,t,s){let n=e.isPlayer===!0,i=n?Math.tan(Ae(e.pitch||0,-1.2,1.2)):0,a=i;if(n&&s.assist!==!1){let o=s.a-e.aim,l=null,c=1/0;if(e.tgId&&Date.now()-(e.tgAt||0)<400){let u=e.tgKind==="m"?this.monsters.get(e.tgId):this.mode==="pvp"?this.players.get(e.tgId):null;if(u&&u!==e&&!u.dead&&(u.isMonster||u.alive)){let d=u.x-e.x,f=u.y-e.y,h=O(d,f);h>=20&&h<=s.range*1.05&&Math.abs(Vr(Math.atan2(f,d),e.aim))<.3&&(l=u)}}for(let u of l?[]:this.targetsFor(e)){let d=u.x-e.x,f=u.y-e.y,h=O(d,f);if(h<40||h>s.range)continue;let m=Vr(Math.atan2(f,d),e.aim),g=Math.atan2(u.r+26,h)+.035;if(Math.abs(m)>g)continue;let b=(e.h||0)+70+h*i,E=u.h||0,R=E-20,I=E+2*Math.max(40,u.r*1.7)+30;if(b<R-40||b>I+40)continue;let q=Math.abs(m)/g+h/4e3;q<c&&(c=q,l=u)}if(l){let u=l.x,d=l.y,f=Math.min(.6,O(u-e.x,d-e.y)/Math.max(1,s.speed));u+=(l.mvx||0)*f,d+=(l.mvy||0)*f;let h=Math.max(1,O(u-e.x,d-e.y));s.a=Math.atan2(d-e.y,u-e.x)+o,a=((l.h||0)+Math.max(30,l.r*.9)-(e.h||0)-70)/h}}this.projectiles.push({z:(e.h||0)+(n?70:45),vz:s.speed*a,id:this.nextId++,src:e,att:t,x:e.x+Math.cos(s.a)*(e.r||18),y:e.y+Math.sin(s.a)*(e.r||18),vx:Math.cos(s.a)*s.speed,vy:Math.sin(s.a)*s.speed,a:s.a,speed:s.speed,range:s.range,r:s.r,aoe:s.aoe||0,mult:s.mult,pr:s.pr||"bolt",pl:e.isPlayer===!0,parry:!!s.parry,basic:!!s.basic,heavy:!!s.heavy,k:s.k|0,pierce:!!s.pierce,hit:s.pierce?new Set:null,stun:s.stun||0,quest:s.quest||null})}projQuest(e){e.didHit=!0,e.quest&&e.src&&e.src.isPlayer&&(qe.progress(e.src,e.quest),e.quest=null)}explode(e){this.emit({e:"boom",x:e.x,y:e.y,r:e.aoe,k:e.pr});for(let t of this.targetsFor(e.src))O(t.x-e.x,t.y-e.y)<=e.aoe+t.r&&this.damage(e.src,e.att,t,e.mult,{kb:160,parry:e.parry,proj:e,basic:e.basic,heavy:e.heavy,k:e.k})&&this.projQuest(e)}updateProjectiles(e){let t=[];for(let s of this.projectiles){let n=s.speed*e,i=s.x,a=s.y,o=s.z;s.x+=s.vx*e,s.y+=s.vy*e,s.z+=s.vz*e,s.range-=n;let l=!1;if(s.x*s.x+s.y*s.y>this.R*this.R&&(l=!0),!l){for(let c of this.targetsFor(s.src))if(Xo(c.x,c.y,i,a,s.x,s.y)<=c.r+s.r){let u=c.h||0,d=u+2*Math.max(40,c.r*1.7)+20;if(Math.max(o,s.z)<u-5||Math.min(o,s.z)>d||s.pierce&&s.hit.has(c))continue;if(c.isPlayer&&(c.invuln>0||this.inSafe(c))){c.invuln>0&&c.dodgeT>0&&this.damage(s.src,s.att,c,0);continue}if(s.pierce){s.hit.add(c);let f=this.damage(s.src,s.att,c,s.mult,{kb:140,heavy:s.heavy,k:s.k,basic:s.basic});f&&this.projQuest(s),f&&s.stun&&c.hp>0&&(c.isMonster?this.stunMonster(c,s.stun):c.isPlayer&&this.stunPlayer(c,s.stun*.6));continue}s.aoe?this.explode(s):this.damage(s.src,s.att,c,s.mult,{kb:100,parry:s.parry,proj:s,basic:s.basic,heavy:s.heavy,k:s.k})&&this.projQuest(s),l=!0,s.exploded=!0;break}}if(!l)for(let c of this.obs){let u=s.x-c.x,d=s.y-c.y;if(u*u+d*d<c.r*c.r&&s.z-this.groundAt(s.x,s.y)<c.h){l=!0;break}}if(!l&&(s.range<=0||s.z<=this.groundAt(s.x,s.y)||s.z>900)&&(l=!0),l){s.aoe&&!s.exploded&&this.explode(s),s.basic&&s.pl&&!s.didHit&&s.src&&s.src.isPlayer&&(s.src.streak=0);continue}t.push(s)}this.projectiles=t}updateZones(e){let t=[];for(let s of this.zones){if(s.t-=e,s.t>0){t.push(s);continue}this.emit({e:"boom",x:s.x,y:s.y,r:s.r,k:s.fx||"meteor",tr:s.tr||1});for(let n of this.targetsFor(s.src))O(n.x-s.x,n.y-s.y)<=s.r+n.r&&this.damage(s.src,s.att,n,s.mult,{kb:300})}this.zones=t}spawnMonster(e,t,s,n,i={}){let a=M.MONSTERS[e],o=!!i.champion,l=M.monsterStats(t,a,o),c={id:this.nextId++,type:e,d:a,level:t,x:s,y:n,hx:s,hy:n,zone:this.mode==="pve"&&!i.minion&&a.tier!=="boss"?M.zoneIndex(O(s,n)):void 0,r:a.r*(o?1.15:1),hp:l.hp,maxHp:l.hp,atk:l.atk,def:l.def,speed:a.speed,champion:o,minion:!!i.minion,ang:J(0,je),state:"idle",acd:{},windT:0,windMax:1,recT:0,cur:null,target:null,scanT:J(0,.3),age:0,dmgBy:{},kx:0,ky:0,slowT:0,slowAmt:0,enraged:!1,wanderT:J(1,4),wx:s,wy:n,noTargetT:0,dead:!1,isMonster:!0,dash:null,zones:null,stunT:0,stunImm:0};return this.monsters.set(c.id,c),c}spawnNearPlayer(e){for(let t=0;t<6;t++){let s=J(0,je),n=J(520,950),i=e.x+Math.cos(s)*n,a=e.y+Math.sin(s)*n,o=O(i,a);if(o>this.R-80||o<V.SAFE_RADIUS+140)continue;let l=M.PVE_ZONES[M.zoneIndex(o)],c=Math.max(1,Math.round(M.zoneLevel(o)*J(.92,1.08))),u=l.types.filter(m=>M.MONSTERS[m]),d=0;for(let m of u)d+=M.MONSTERS[m].weight;let f=Math.random()*d,h=u[0];for(let m of u)if(f-=M.MONSTERS[m].weight,f<=0){h=m;break}return this.spawnMonster(h,c,i,a,{champion:Math.random()<l.champ}),!0}return!1}updateSpawner(e){if(this.spawnT-=e,this.spawnT>0||this.players.size===0||(this.spawnT=.35,this.monsters.size>=V.MAX_MONSTERS))return;let t=[...this.players.values()],s=t[this.spawnIdx++%t.length];if(!s.alive)return;let n=0;for(let i of this.monsters.values())!i.minion&&i.d.tier!=="boss"&&O(i.x-s.x,i.y-s.y)<1050&&n++;n<V.MONSTERS_PER_PLAYER&&this.spawnNearPlayer(s)}cleanup(e){if(this.cleanT-=e,!(this.cleanT>0)){this.cleanT=2;for(let t of this.monsters.values()){if(t.d.tier==="boss"||t.age<20)continue;let s=!1;for(let n of this.players.values())if(O(t.x-n.x,t.y-n.y)<1700){s=!0;break}s||this.monsters.delete(t.id)}}}updateBoss(e){if(this.boss&&!this.monsters.has(this.boss.id)&&(this.boss=null),this.boss){(this.players.size===0||this.time-this.boss.born>V.BOSS_LIFETIME)&&(this.monsters.delete(this.boss.id),this.players.size&&this.system(`${this.boss.d.name} a quitt\xE9 l'ar\xE8ne...`),this.boss=null,this.bossT=V.BOSS_INTERVAL);return}this.players.size!==0&&(this.bossT-=e,!(this.bossT>0)&&this.spawnBoss())}zoneBossPos(e){let t=M.PVE_ZONES[e.zone],s=Math.min(t.r1,V.PVE_RADIUS-300),n=(t.r0+s)/2,i=(e.zone*1.9+.6)%je;return{x:Math.cos(i)*n,y:Math.sin(i)*n}}updateZoneBosses(){if(this.players.size!==0)for(let e of M.ZONE_BOSS_IDS){let t=M.MONSTERS[e],s=!1;for(let l of this.monsters.values())if(l.type===e){s=!0;break}if(s||this.time<(this.zoneBossAt[e]||0))continue;let n=M.PVE_ZONES[t.zone],i=this.zoneBossPos(t),a=Math.round(n.lmin+(n.lmax-n.lmin)*.7),o=this.spawnMonster(e,a,i.x,i.y);o.zone=t.zone,o.zb=t.zone,this.system(`\u2694 ${t.name} (niv. ${a}) garde la zone ${t.zone+1} : ${n.name}. Un coffre l'attend !`),this.emit({e:"bossSpawn",x:o.x,y:o.y})}}spawnBoss(e){let t=1;for(let a of this.players.values())t=Math.max(t,a.level);let s=e||M.BOSS_IDS[this.bossRotation++%M.BOSS_IDS.length],n=J(0,je),i=this.spawnMonster(s,Math.ceil(t*1.1),Math.cos(n)*this.R*.8,Math.sin(n)*this.R*.8);return i.born=this.time,this.boss=i,this.bossT=V.BOSS_INTERVAL,this.system(`\u2694 ${i.d.name} (niv. ${i.level}) est apparu dans l'ar\xE8ne ! R\xE9compenses l\xE9gendaires pour ceux qui l'affrontent.`),this.emit({e:"bossSpawn",x:i.x,y:i.y}),i}acquireTarget(e,t){let s=e.target,n=e.d.tier==="boss";if(s&&(!this.players.has(s.id)||!s.alive||this.inSafe(s)||!this.inMonsterZone(e,s)||this.mode==="story"&&(s.h||0)>160||!n&&O(s.x-e.x,s.y-e.y)>e.d.aggro*2.2)&&(s=null),e.scanT-=t,!s&&e.scanT<=0){e.scanT=.3;let i=1/0;for(let a of this.players.values()){if(!a.alive||this.inSafe(a)||!this.inMonsterZone(e,a)||this.mode==="story"&&(a.h||0)>160)continue;let o=O(a.x-e.x,a.y-e.y);o<e.d.aggro&&o<i&&(i=o,s=a)}}e.target=s}inMonsterZone(e,t){return e.zone===void 0||M.zoneIndex(O(t.x,t.y))===e.zone}moveMonster(e,t,s,n,i){let a=t-e.x,o=s-e.y,l=O(a,o);if(l<1)return;let c=e.slowT>0?1-e.slowAmt:1,u=e.speed*n*c*i,d=Math.min(u,l)/l,f=e.x+a*d,h=e.y+o*d;e.zone!==void 0&&M.zoneIndex(O(f,h))!==e.zone&&M.zoneIndex(O(e.x,e.y))===e.zone||(e.x=f,e.y=h)}startWindup(e,t,s){let n=e.enraged?.85:1;e.state="wind",e.cur=t,e.windMax=t.wind*n,e.windT=e.windMax,e.wAng=Math.atan2(s.y-e.y,s.x-e.x),e.acd[t.id]=t.cd*(e.enraged?.7:1)*(e.cdK||1),e.ang=e.wAng;let i=e.windMax,a=M.parryable(t)?1:0;t.danger&&this.emit({e:"danger",x:e.x,y:e.y,id:e.id,d:i});let o=(e.d.tier==="boss"?{bs:1,bk:e.type}:e.d.story?{bs:e.d.tier==="elite"?2:3,bk:e.type}:{});switch(t.shape){case"cone":this.emit({e:"tele",id:e.id,ab:t.id,s:"cone",x:e.x,y:e.y,a:e.wAng,r:t.range,arc:t.arc,d:i,pa:a,...o});break;case"circle":this.emit({e:"tele",id:e.id,ab:t.id,s:"circle",x:e.x,y:e.y,a:0,r:t.radius,d:i,pa:a,...o});break;case"lunge":this.emit({e:"tele",id:e.id,ab:t.id,s:"line",x:e.x,y:e.y,a:e.wAng,r:t.dist,w:e.r*2,d:i,pa:a,...o});break;case"proj":this.emit({e:"tele",id:e.id,ab:t.id,s:"aim",x:e.x,y:e.y,a:e.wAng,r:Math.min(t.range,360),d:i,pa:a,...o});break;case"summon":this.emit({e:"tele",id:e.id,ab:t.id,s:"circle",x:e.x,y:e.y,a:0,r:e.r+80,d:i,c:"summon",...o});break;case"zone":{e.zones=[];for(let l=0;l<t.count;l++){let c=l===0?{x:s.x,y:s.y}:{x:s.x+J(-t.scatter,t.scatter),y:s.y+J(-t.scatter,t.scatter)};if(O(c.x,c.y)>this.R-40){let u=(this.R-40)/O(c.x,c.y);c.x*=u,c.y*=u}e.zones.push(c),this.emit({e:"tele",id:e.id,ab:t.id,s:"circle",x:c.x,y:c.y,a:0,r:t.radius,d:i,c:"zone",...o})}break}}}execAbility(e,t){let s={atk:e.atk,crit:5,cdmg:150,src:e},n=[...this.players.values()].filter(i=>i.alive);switch(e.d.tier==="boss"&&this.emit({e:"bx",id:e.id,bk:e.type,ab:t.id,s:t.shape,x:e.x,y:e.y,a:e.wAng,r:t.range||0,rr:t.radius||0,arc:t.arc||0,dist:t.dist||0,n:t.count||0,z:(e.zones||[]).map(i=>[Math.round(i.x),Math.round(i.y)])}),t.shape){case"cone":for(let i of n)this.inCone(e.x,e.y,e.wAng,t.range,t.arc,i)&&this.damage(e,s,i,t.mult,{parry:!0});this.emit({e:"mhit",s:"cone",x:e.x,y:e.y,a:e.wAng,r:t.range,arc:t.arc,...(e.d.tier==="boss"?{bs:1,bk:e.type}:e.d.story?{bs:e.d.tier==="elite"?2:3,bk:e.type}:{})});break;case"circle":for(let i of n)O(i.x-e.x,i.y-e.y)<=t.radius+i.r&&this.damage(e,s,i,t.mult,{parry:M.parryable(t)});this.emit({e:"mhit",s:"circle",x:e.x,y:e.y,a:0,r:t.radius,...(e.d.tier==="boss"?{bs:1,bk:e.type}:e.d.story?{bs:e.d.tier==="elite"?2:3,bk:e.type}:{})});break;case"proj":{let i=t.count||1,a=(t.spread||0)*Math.PI/180;for(let o=0;o<i;o++){let l=e.wAng+(i>1?-a/2+a*o/(i-1):0);this.spawnProjectile(e,s,{a:l,speed:t.speed,range:t.range,r:12,aoe:t.aoe||0,mult:t.mult,pr:t.pr,parry:!0})}break}case"lunge":e.dash={vx:Math.cos(e.wAng)*t.dist/t.dur,vy:Math.sin(e.wAng)*t.dist/t.dur,t:t.dur,hit:new Set,mult:t.mult,rec:t.rec},e.state="dash";return;case"zone":for(let i of e.zones||[]){this.emit({e:"boom",x:i.x,y:i.y,r:t.radius,k:"meteor",...(e.d.tier==="boss"?{bs:1,bk:e.type}:e.d.story?{bs:e.d.tier==="elite"?2:3,bk:e.type}:{})});for(let a of n)O(a.x-i.x,a.y-i.y)<=t.radius+a.r&&this.damage(e,s,a,t.mult)}break;case"summon":{let i=0;for(let a of this.monsters.values())a.minion&&i++;for(let a=0;a<t.count&&i<12;a++,i++){let o=J(0,je),l=e.r+50;this.spawnMonster(t.minion,Math.max(1,Math.floor(e.level*.6)),e.x+Math.cos(o)*l,e.y+Math.sin(o)*l,{minion:!0})}break}}}applyElement(e,t,s,n){if(!M.ELEMENTS[e.element])return;let i=M.elementStats(e.element,e.elRanks[e.element]);if(t.hp<=0){i.killHeal&&e.alive&&(e.hp=Math.min(e.maxHp,e.hp+e.maxHp*i.killHeal));return}if(i.lifesteal&&e.alive&&(e.hp=Math.min(e.maxHp,e.hp+s*i.lifesteal)),i.burn){let a=s*i.burn,o=!t.burn;if(!t.burn||a>=t.burn.dps?t.burn={dps:a,t:i.burnT,tick:1,src:e}:t.burn.t=i.burnT,i.spread&&o)for(let l of this.monsters.values())l===t||l.dead||l.hp<=0||l.burn||O(l.x-t.x,l.y-t.y)<=i.spreadR&&(l.burn={dps:a*i.spread,t:i.burnT,tick:1,src:e})}if(i.slow&&(t.d.tier!=="boss"||i.bossSlow)){let a=t.d.tier==="boss"?i.slow*.5:i.slow;t.slowT=Math.max(t.slowT||0,i.slowT),t.slowAmt=Math.max(t.slowAmt||0,a)}if(i.freeze&&t.d.tier!=="boss"&&Math.random()<i.freeze&&this.stunMonster(t,1),i.chain&&Math.random()<i.chain){let a=new Set([t]),o=t;for(let l=0;l<i.chains;l++){let c=null,u=i.chainR;for(let d of this.monsters.values()){if(a.has(d)||d.dead||d.hp<=0)continue;let f=O(d.x-o.x,d.y-o.y);f<u&&(u=f,c=d)}if(!c)break;a.add(c),this.emit({e:"zap",x:o.x,y:o.y,x2:c.x,y2:c.y}),this.applyDamage(e,c,Math.max(1,Math.floor(s*i.chainMult)),!1,{noElem:!0},n),o=c}}}updateMonster(e,t){if(e.age+=t,e.burn){let m=e.burn;if(m.t-=t,m.tick-=t,m.tick<=0&&(m.tick+=1,m.src&&this.players.get(m.src.id)===m.src&&this.applyDamage(m.src,e,Math.max(1,Math.floor(m.dps)),!1,{noElem:!0},this.attOf(m.src)),e.hp<=0||e.dead))return;m.t<=0&&(e.burn=null)}for(let m in e.acd)e.acd[m]>0&&(e.acd[m]-=t);if(e.slowT>0&&(e.slowT-=t),e.kx||e.ky){e.x+=e.kx*t,e.y+=e.ky*t;let m=Math.pow(5e-4,t);e.kx*=m,e.ky*=m,Math.abs(e.kx)<2&&(e.kx=0),Math.abs(e.ky)<2&&(e.ky=0)}if(e.stunImm>0&&(e.stunImm-=t),e.stunT>0){e.stunT-=t,e.state="idle",e.dash=null;return}if(!e.enraged&&e.d.tier==="boss"&&e.hp<e.maxHp*.5&&(e.enraged=!0,e.atk*=1.2,e.speed*=1.25,this.emit({e:"boom",x:e.x,y:e.y,r:300,k:"enrage"}),this.system(`${e.d.name} entre en rage !`)),e.state==="dash"){let m=e.dash,g=Math.min(t,m.t);e.x+=m.vx*g,e.y+=m.vy*g,m.t-=t;let b={atk:e.atk,crit:5,cdmg:150,src:e};for(let E of this.players.values())if(E.alive&&!m.hit.has(E.id)&&O(E.x-e.x,E.y-e.y)<=e.r+E.r+6&&(m.hit.add(E.id),this.damage(e,b,E,m.mult,{parry:!0}),e.stunT>0))break;if(e.stunT>0){e.state="idle",e.dash=null;return}m.t<=0&&(e.state="rec",e.recT=m.rec||.6,e.dash=null);return}if(e.state==="wind"){if(e.windT-=t,e.windT<=0){let m=e.cur;if(e.state="rec",e.recT=(m.rec||.4)+(e.extraRec||0),e.extraRec=0,this.execAbility(e,m),e.comboNext&&e.state==="rec"&&(e.combo={ab:e.comboNext},e.recT=Math.min(e.recT,.18)),e.comboNext=null,m.then){let g=e.d.abilities.find(b=>b.id===m.then);g&&(e.combo={ab:g,fixed:!0},e.state==="rec"&&(e.recT=Math.min(e.recT,.12)))}}return}if(e.state==="rec"){e.recT-=t,e.recT<=0&&(e.state="idle");return}this.acquireTarget(e,t);let s=e.target;if(!s){if(e.noTargetT+=t,e.noTargetT>6&&e.hp<e.maxHp&&(e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.08*t)),e.wanderT-=t,e.wanderT<=0){e.wanderT=J(2.5,6);let m=J(0,je),g=J(40,160);e.wx=Ae(e.hx+Math.cos(m)*g,-this.R,this.R),e.wy=Ae(e.hy+Math.sin(m)*g,-this.R,this.R)}O(e.wx-e.x,e.wy-e.y)>8&&(e.ang=Math.atan2(e.wy-e.y,e.wx-e.x),this.moveMonster(e,e.wx,e.wy,.35,t));return}e.noTargetT=0;let n=s.x-e.x,i=s.y-e.y,a=O(n,i);e.ang=Math.atan2(i,n);let o=e.d.tier==="boss";if(e.strafeDir===void 0&&(e.strafeDir=Math.random()<.5?-1:1,e.strafeT=J(1,2.5),e.slot=J(0,je)),e.strafeT-=t,e.strafeT<=0&&(e.strafeT=J(1.2,3),Math.random()<.6&&(e.strafeDir=-e.strafeDir)),e.combo){let m=e.combo;if(e.combo=null,m.ab&&a-s.r<=m.ab.range+60){let g=m.fixed?.85:.65;e.comboChain=!0,this.startWindup(e,m.ab,s),e.windT*=g,e.windMax*=g,e.acd[m.ab.id]=m.ab.cd;return}}let l=0;if(!o)for(let m of this.monsters.values())m!==e&&m.target===s&&(m.state==="wind"||m.state==="dash")&&l++;let c=o||l<2,u=null,d=[];for(let m of e.d.abilities)e.acd[m.id]>0||m.chainOnly||a-s.r<=m.range&&a>=(m.minRange||0)&&d.push(m);if(d.length&&c&&(u=this.pickAbility(e,s,a,d)),u){this.startWindup(e,u,s),e.windT*=J(.85,1.2),e.windMax=Math.max(e.windMax,e.windT),e.comboNext=!e.comboChain&&!o&&(u.shape==="cone"||u.shape==="circle")&&Math.random()<.3?u:null,e.comboChain=!1;return}if(this.roleMove&&this.roleMove(e,s,n,i,a,t,c))return;let f=e.d.keep,h=m=>{let g=-i/(a||1),b=n/(a||1);this.moveMonster(e,e.x+g*e.strafeDir*100,e.y+b*e.strafeDir*100,m,t)};if(f)a<f[0]?this.moveMonster(e,e.x-n,e.y-i,.9,t):a>f[1]?this.moveMonster(e,s.x,s.y,1,t):h(.45);else if(!c)a<e.r+s.r+130?this.moveMonster(e,e.x-n,e.y-i,.55,t):h(.7);else if(a>e.r+s.r+10){let m=s.x+Math.cos(e.slot)*(e.r+s.r+30),g=s.y+Math.sin(e.slot)*(e.r+s.r+30);this.moveMonster(e,a>260?s.x:m,a>260?s.y:g,1,t)}else Object.values(e.acd).some(m=>m>.3)&&h(.5)}pickAbility(e,t,s,n){return n.length>1&&Math.random()<.65?n[1+Math.floor(Math.random()*(n.length-1))]:n[0]}separateMonsters(){let e=[...this.monsters.values()];for(let n=0;n<e.length;n++){let i=e[n];for(let a=n+1;a<e.length;a++){let o=e[a],l=o.x-i.x;if(l>160||l<-160)continue;let c=o.y-i.y,u=(i.r+o.r)*.8,d=l*l+c*c;if(d>=u*u||d===0)continue;let f=Math.sqrt(d),h=(u-f)*.5,m=l/f*h,g=c/f*h,b=i.d.tier==="boss"?0:1,E=o.d.tier==="boss"?0:1;b&&(i.x-=m*(E?1:2),i.y-=g*(E?1:2)),E&&(o.x+=m*(b?1:2),o.y+=g*(b?1:2))}}let t=this.R-30,s=V.SAFE_RADIUS;for(let n of e){let i=O(n.x,n.y)||1;if(i>t-n.r){let a=(t-n.r)/i;n.x*=a,n.y*=a}else if(i<s+n.r){let a=(s+n.r)/i;n.x*=a,n.y*=a}}}killMonster(e,t){if(e.dead)return;e.dead=!0,this.monsters.delete(e.id),this.emit({e:"die",x:e.x,y:e.y,t:Xr.indexOf(e.type),r:e.r,boss:e.d.tier==="boss"?1:0});let s=new Set;t&&t.isPlayer&&s.add(t.id);for(let[i,a]of Object.entries(e.dmgBy))a>=e.maxHp*.08&&s.add(Number(i));if(e.d.zoneBoss&&(this.zoneBossAt[e.type]=this.time+V.ZONE_BOSS_RESPAWN,this.emit({e:"chest",x:e.x,y:e.y,z:e.zb})),e.d.tier==="boss"&&!e.d.zoneBoss){let i=[];for(let a of s){let o=this.players.get(a);o&&i.push(o.name)}this.system(`\u{1F3C6} ${e.d.name} a \xE9t\xE9 vaincu par ${i.join(", ")||"un h\xE9ros"} !`),this.boss=null,this.bossT=V.BOSS_INTERVAL}else if(e.d.zoneBoss){let i=[];for(let a of s){let o=this.players.get(a);o&&i.push(o.name)}this.system(`\u{1F3C6} ${e.d.name} est tomb\xE9 ! ${i.join(", ")||"Un h\xE9ros"} ouvre le coffre de la zone ${e.zb+1}.`)}let n=[];for(let i of s){let a=this.players.get(i);a&&(this.awardMonster(a,e),n.push(a))}n.length&&!e.minion&&Tn.shareXp(n,e,this,()=>[...this.players.values()])}awardMonster(e,t){let s=t.d,n=s.tier==="boss",i=M.monsterRewards(t.level,s,t.champion);t.minion&&(i.xp=Math.floor(i.xp*.2),i.gold=Math.floor(i.gold*.2));let a=M.levelFactor(t.level-e.level);i.xp=Math.max(1,Math.floor(i.xp*a*(e.pas.xp||1)*Tn.xpBonus(e,t.x,t.y,()=>[...this.players.values()]))),i.gold=Math.max(1,Math.floor(i.gold*a*(e.pas.gold||1)));let o={t:"loot",xp:i.xp,gold:i.gold,mat:0,stones:0,crystals:0,relics:0,items:[],sold:0,from:s.zoneBoss?"Coffre : "+s.name:s.name};if(e.gold+=i.gold,e.pveKills++,n&&e.bossKills++,t.minion||(qe.progress(e,"kill"),(s.tier==="elite"||t.champion)&&qe.progress(e,"elite"),n&&qe.progress(e,"boss")),e.addKill(t.type),!t.minion){let c=n?1:s.tier==="elite"?.8:.35;Math.random()<c&&(o.mat=1+Math.floor(Math.random()*(2+t.level/30))*(n?6:s.tier==="elite"?3:1)),Math.random()<(s.stone!==void 0?s.stone:.06)&&(o.stones=n?3+Math.floor(Math.random()*4):1),Math.random()<(s.crystal||0)&&(o.crystals=n?5+Math.floor(Math.random()*6):1+Math.floor(Math.random()*2)),n&&Math.random()<(s.relic||0)&&(o.relics=1+(Math.random()<.3?1:0)),e.materials+=o.mat,e.stones+=o.stones,e.crystals+=o.crystals,e.relics+=o.relics;let u=[];if(n){if(u.push({min:2,max:s.maxRar,bias:1}),Math.random()<.2&&u.push({min:1,max:Math.min(5,s.maxRar),bias:1}),s.zoneBoss)for(let d=0;d<2;d++)u.push({min:3,max:s.maxRar,bias:1.1})}else Math.random()<s.drop*.3*Math.min(1,a)*(t.champion?1.5:1)&&u.push({min:0,max:Math.min(7,s.maxRar),bias:1});for(let d of u){let f=vn.generateItem({ilvl:t.level,rarity:vn.rollRarity(d)});if(e.inventoryCount()>=V.INVENTORY_SIZE){let h=vn.sellValue(f);e.gold+=h,o.sold+=h}else{let h=e.addItem(f);o.items.push(e.clientItem(h)),f.r>=5&&this.system(`\u2728 ${e.name} a obtenu ${f.nm} (${M.RARITIES[f.r].name}) !`)}}}if(e.gainXp(i.xp)&&(o.lvl=e.level,this.emit({e:"lvl",x:e.x,y:e.y,id:e.id})),e.meDirty=!0,e.dirty=!0,o.items.length||n)try{e.save()}catch(c){console.error(c)}e.send(o)}killPlayer(e,t){if(!e.alive)return;e.alive=!1,e.hp=0;let s=this.time;e.recentDeaths=(e.recentDeaths||[]).filter(o=>s-o<120),e.recentDeaths.push(s),e.respawnT=Math.min(25,6+Math.min(8,e.level*.1)+3*(e.recentDeaths.length-1)),e.killStreak=0,this.resetSkillState(e),e.deaths++,e.input.atk=!1,e.dirty=!0,e.meDirty=!0,this.emit({e:"die",x:e.x,y:e.y,t:-1,r:e.r,boss:0});let n="";t&&t.isPlayer?(n=t.name,this.pvpKill(t,e)):t&&(n=t.d?t.d.name:"???");let i=Math.floor(e.gold*(t&&t.isPlayer?.05:.1));e.gold-=i;let a=Math.floor(e.xp*.25);e.xp-=a,e.send({t:"dead",by:n,wait:e.respawnT}),e.send({t:"note",m:`Mort : -${i} cr\xE9dits, -${a} XP. Tu reviens affaibli.`})}pvpKill(e,t){e.pvpKills++,t.pvpDeaths++;let s=e.id+":"+t.id,n=this.pvpLast.get(s)||-999;this.pvpLast.set(s,this.time);let i;if(this.time-n<120)i="M\xEAme adversaire vaincu r\xE9cemment : pas de r\xE9compense.";else{let a=1/(1+Math.pow(10,(t.rating-e.rating)/400)),o=Math.round(32*(1-a));e.rating+=o,t.rating=Math.max(0,t.rating-Math.round(o*.6)),e.killStreak=(e.killStreak||0)+1;let l=Math.min(e.killStreak-1,10),c=Ae(t.level/e.level,.3,2.5),u=Math.floor((40+14*t.level)*(1+.15*l)*c),d=Math.floor(M.xpToNext(e.level)*.06*Ae(t.level/e.level,.2,3)*(1+.1*l)),f="",h=t.killStreak||0;if(h>=3){let b=h*60;u+=b,f+=` Prime pour la s\xE9rie bris\xE9e de ${t.name} : +${b} cr\xE9dits.`}let m=0;Math.random()<.25+.05*l&&(m=1+(l>=4?1:0),e.crystals+=m,f+=` +${m} cristal${m>1?"ux":""}.`),e.gold+=u,e.gainXp(d)&&this.emit({e:"lvl",x:e.x,y:e.y,id:e.id}),i=`Victoire : +${u} cr\xE9dits, +${d} XP, ${o>=0?"+":""}${o} points de classement.${e.killStreak>=2?` S\xE9rie : ${e.killStreak} !`:""}${f}`,e.killStreak>=3&&this.broadcast({t:"feed",m:`\u{1F525} ${e.name} est en s\xE9rie de ${e.killStreak} victoires !`})}t.killStreak=0,e.send({t:"note",m:i}),this.broadcast({t:"feed",m:`\u2694 ${e.name} a vaincu ${t.name}`}),e.meDirty=!0,e.dirty=!0,t.meDirty=!0,t.dirty=!0}tick(e){this.time+=e,this.tickNo++;for(let n of this.players.values())this.updatePlayer(n,e);this.mode==="pve"&&(this.updateSpawner(e),this.updateBoss(e),this.updateZoneBosses());let t=e*(this.monsterTimeScale??1);for(let n of[...this.monsters.values()])n.dead||this.updateMonster(n,t);this.separateMonsters();let s=Math.min(1,e*12);for(let n of[...this.monsters.values(),...this.players.values()])n.lx===void 0&&(n.lx=n.x,n.ly=n.y,n.mvx=0,n.mvy=0),n.mvx+=((n.x-n.lx)/e-n.mvx)*s,n.mvy+=((n.y-n.ly)/e-n.mvy)*s,n.lx=n.x,n.ly=n.y;this.updateProjectiles(e),this.updateZones(e),this.cleanup(e),this.sendSnapshots(),this.events.length=0,this.autosave(e)}updatePlayer(e,t){if(e.playtime+=t,this.mode==="pve"&&e.alive){let a=M.zoneIndex(O(e.x,e.y));if(a!==e.zoneIdx){let o=e.zoneIdx===void 0;e.zoneIdx=a;let l=M.PVE_ZONES[a];(!o||a>0)&&e.send({t:"note",m:`Zone ${a+1} : ${l.name} (monstres niv. ${l.lmin}-${l.lmax})${a>=2?" - attention, \xE7a devient dangereux !":""}`})}}if(!e.alive){e.respawnT-=t,e.respawnT<=0&&this.respawn(e,!1);return}e.atkCd=Math.max(0,e.atkCd-t),e.bloom=Math.max(0,e.bloom-.45*t),e.reloadT>0&&(e.reloadT-=t,e.reloadT<=0&&(e.reloadT=0,e.ammo=e.wst.mag,this.sendAmmo(e))),e.potCd=Math.max(0,e.potCd-t);for(let a in e.consCd)e.consCd[a]>0&&(e.consCd[a]=Math.max(0,e.consCd[a]-t));e.regenT>0&&(e.regenT-=t,e.hp=Math.min(e.maxHp,e.hp+e.maxHp*e.regenPct*t)),e.dashCd=Math.max(0,e.dashCd-t),e.invuln=Math.max(0,e.invuln-t),e.dodgeT=Math.max(0,(e.dodgeT||0)-t),e.parryT=Math.max(0,e.parryT-t),e.parryCd=Math.max(0,e.parryCd-t),e.chargeCd=Math.max(0,e.chargeCd-t),e.riposteT=Math.max(0,e.riposteT-t),e.stunT=Math.max(0,e.stunT-t),e.comboT>0&&(e.comboT-=t,e.comboT<=0&&(e.combo=0,e.streak=0)),e.charging&&(e.chargeT=Math.min(M.CHARGE.max,e.chargeT+t),e.chargeHold+=t,(e.chargeHold>M.CHARGE.holdLimit||e.stunT>0)&&this.cancelCharge(e));for(let a=0;a<e.cds.length;a++)e.cds[a]>0&&(e.cds[a]=Math.max(0,e.cds[a]-t));if(e.cheats&&(e.cheats.god&&(e.hp=e.maxHp),e.cheats.energy&&(e.energy=e.maxEnergy),e.cheats.nocd&&(e.cds.fill(0),e.atkCd=0,e.dashCd=0,e.parryCd=0,e.potCd=0)),e.rageT>0&&(e.rageT-=t),e.warT>0&&(e.warT-=t),e.shieldT>0&&(e.shieldT-=t,e.shieldT<=0&&(e.shield=0)),e.slowT>0&&(e.slowT-=t),e.lgT>0){let a=Math.min(t,e.lgT),o=e.lgDist*a/.16;this.walk(e,e.x+Math.cos(e.lgA)*o,e.y+Math.sin(e.lgA)*o),e.lgT-=t}else if(e.sdT>0&&this.shadowMove)this.shadowMove(e,t);else if(e.dashT>0){let a=M.DODGE.dist/M.DODGE.dur,o=Math.min(t,e.dashT);this.walk(e,e.x+e.dashDx*a*o,e.y+e.dashDy*a*o),e.dashT-=t}else{let a=e.st.spd+(e.rageT>0?M.SKILL_DEFS.rage.spd:0),o=e.slowT>0?1-e.slowAmt:1,l=e.stunT>0?0:e.charging?M.CHARGE.moveMult:e.parryT>0?M.PARRY.moveMult:1,c=M.PLAYER_SPEED*(1+a/100)*o*l*(e.riding?{wolf:1.6,golem:1.35}[e.rideKind]||1.85:1)*(e.cheats&&e.cheats.speed?2.2:1);this.walk(e,e.x+e.input.mx*c*t,e.y+e.input.my*c*t)}let s=O(e.x,e.y),n=this.R-e.r-6;s>n&&(e.x*=n/s,e.y*=n/s),this.vertical(e,t);let i=this.inSafe(e);e.input.atk&&e.atkCd<=0&&!i&&e.stunT<=0&&e.parryT<=0&&!e.charging&&e.reloadT<=0&&this.playerAttack(e),e.energy=Math.min(e.maxEnergy,e.energy+14*(e.pas.energyRegen||1)*t),e.pas.regen&&!i&&(e.hp=Math.min(e.maxHp,e.hp+e.maxHp*e.pas.regen*t)),i?e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.1*t):this.time-e.lastDmgT>5&&(e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.012*t))}sendSnapshots(){let e=V.VIEW_RADIUS,t=this.tickNo%10===0,s=null;if(t){s=[];for(let i of this.players.values())i.alive&&s.push([Math.round(i.x),Math.round(i.y),i.id])}let n=this.boss&&this.monsters.has(this.boss.id)?{n:this.boss.d.name,k:Xr.indexOf(this.boss.type),h:Math.ceil(this.boss.hp),H:this.boss.maxHp,x:Math.round(this.boss.x),y:Math.round(this.boss.y),l:this.boss.level}:null;for(let i of this.players.values()){let a=[],o=[],l=[],c=[],u=new Set;for(let f of this.players.values()){if(f===i||O(f.x-i.x,f.y-i.y)>e)continue;u.add(f.id);let h={i:f.id,x:Math.round(f.x),y:Math.round(f.y),z:Math.round(f.h||0),a:Math.round(f.aim*100)/100,h:Math.ceil(f.hp),H:f.maxHp,l:f.level,v:f.vis,f:(f.alive?0:1)|(f.invuln>0?2:0)|(f.rageT>0?4:0)|(f.slowT>0?8:0)|(f.parryT>0?16:0)|(f.stunT>0?32:0)|(f.shield>0?64:0)|(f.warT>0?128:0),cl:M.CLASS_IDS.indexOf(f.cls),sk:f.skin|0,sc:f.skinColor|0};this.mode==="story"&&f.story&&f.story.cls&&(h.sy=f.story.cls,h.sw=f.story.wpn),f.smHash&&(h.sm=f.smHash),f.charging&&(h.ch=Math.round(f.chargeT/M.CHARGE.max*100)),i.knownPl.has(f.id)||(h.n=f.name,i.knownPl.add(f.id)),a.push(h)}for(let f of i.knownPl)u.has(f)||i.knownPl.delete(f);for(let f of this.monsters.values())O(f.x-i.x,f.y-i.y)>e+f.r||o.push({i:f.id,t:Xr.indexOf(f.type),x:Math.round(f.x),y:Math.round(f.y),a:Math.round(f.ang*100)/100,h:Math.ceil(f.hp),H:f.maxHp,l:f.level,s:f.state==="wind"?2:f.state==="rec"||f.state==="dash"?3:f.target?1:0,w:f.state==="wind"?Math.round((1-f.windT/f.windMax)*100)/100:0,c:(f.champion?1:0)|(f.d.tier==="boss"?2:0)|(f.enraged?4:0)|(f.slowT>0?8:0)|(f.minion?16:0)|(f.d.tier==="elite"?32:0)|(f.stunT>0?64:0)});for(let f of this.projectiles)O(f.x-i.x,f.y-i.y)>e||l.push({i:f.id,x:Math.round(f.x),y:Math.round(f.y),a:Math.round(f.a*100)/100,k:f.pr,r:f.r,z:Math.round(f.z),e:Math.round(Math.atan2(f.vz,f.speed)*100)/100});for(let f of this.events)O(f.x-i.x,f.y-i.y)<=e+300&&c.push(f);let d={t:"s",k:this.tickNo,you:{x:Math.round(i.x*10)/10,y:Math.round(i.y*10)/10,z:Math.round(i.h||0),jm:i.jm|0,ca:i.climb?Math.round(i.climb.ang*100)/100:void 0,h:Math.ceil(i.hp),H:i.maxHp,en:Math.floor(i.energy),E:i.maxEnergy,cd:i.cds.map(f=>Math.round(f*10)/10),pot:Math.round(i.potCd*10)/10,cc:[i.consCd.adren||0,i.consCd.plate||0,i.consCd.ration||0,i.consCd.drink||0].map(f=>Math.round(f)),dash:Math.round(i.dashCd*10)/10,rd:i.riding?1:0,rk:i.riding?i.rideKind||"kitsune":void 0,dead:i.alive?0:1,rt:Math.round(i.respawnT*10)/10,inv:i.invuln>0?1:0,rage:i.rageT>0?Math.round(i.rageT*10)/10:0,slow:i.slowT>0?1:0,gd:Math.round(i.parryT*100)/100,pcd:Math.round(i.parryCd*10)/10,rip:Math.round(i.riposteT*10)/10,cmb:i.combo,str:i.streak,cmt:Math.round(Math.max(0,i.comboT)*10)/10,chg:i.charging?Math.round(i.chargeT/M.CHARGE.max*100):-1,ccd:Math.round(i.chargeCd*10)/10,stn:Math.round(i.stunT*10)/10,v:i.vis,shd:i.shield>0?Math.ceil(i.shield):0,war:i.warT>0?Math.round(i.warT*10)/10:0},pl:a,mo:o,pr:l,ev:c,bs:n};t&&(d.mm=s),this.decorateSnap&&this.decorateSnap(i,d),i.send(d),i.meDirty&&this.tickNo%5===0&&(i.meDirty=!1,i.send({t:"me",me:i.me()})),i.questDirty&&this.tickNo%10===0&&(i.questDirty=!1,i.send(qe.view(i)))}}autosave(e){if(this.saveT+=e,this.saveT<2)return;this.saveT=0;let t=Date.now(),s=V.AUTOSAVE_SEC*1e3;for(let n of this.players.values())if(n.dirty&&(n.urgent||t-n.lastSave>s))try{n.save(),this.mode==="story"&&n.send({t:"saved"})}catch(i){console.error("Erreur de sauvegarde automatique",i)}}saveAll(){for(let e of this.players.values())try{e.save()}catch(t){console.error("Erreur de sauvegarde",t)}}};Jo.exports={World:Sn,MONSTER_KEYS:Xr}});var cl=$((yp,ll)=>{"use strict";x();y();var mh=(Nt(),de(Ot)),re=Me(),Rn=we(),Fe=Qe(),{note:ye,sync:Qr}=Bt(),Zo=(r,e,t)=>{let s=Math.floor(Number(r));return Number.isFinite(s)&&s>=e&&s<=t?s:null},ur={potion:{name:"Trousse de soins",res:"potions",per:1,price:re.potionPrice,cap:99,packs:[[1,0],[10,.1],[25,.15]],desc:"Rend 40% de vos PV (touche E). 99 maximum."},cons_adren:{name:re.CONSUMABLES.adren.name,res:"adren",per:1,price:re.CONSUMABLES.adren.price,cap:99,packs:[[1,0],[5,.05],[10,.1]],desc:re.CONSUMABLES.adren.desc},cons_plate:{name:re.CONSUMABLES.plate.name,res:"plates",per:1,price:re.CONSUMABLES.plate.price,cap:99,packs:[[1,0],[5,.05],[10,.1]],desc:re.CONSUMABLES.plate.desc},cons_ration:{name:re.CONSUMABLES.ration.name,res:"rations",per:1,price:re.CONSUMABLES.ration.price,cap:99,packs:[[1,0],[5,.05],[10,.1]],desc:re.CONSUMABLES.ration.desc},cons_drink:{name:re.CONSUMABLES.drink.name,res:"drinks",per:1,price:re.CONSUMABLES.drink.price,cap:99,packs:[[1,0],[5,.05],[10,.1]],desc:re.CONSUMABLES.drink.desc},stone:{name:"Pierre d'am\xE9lioration",res:"stones",per:1,price:re.stonePrice,cap:9999,packs:[[1,0],[10,.1],[25,.15]],desc:"Indispensable \xE0 la forge pour am\xE9liorer un objet."},mat:{name:"Lot de 10 mat\xE9riaux",res:"materials",per:10,price:re.materialsPrice10,cap:99999,packs:[[1,0],[5,.1],[10,.15]],desc:"Pour fabriquer des objets \xE0 la forge."},crystal:{name:"Cristal",res:"crystals",per:1,price:r=>250+40*r,cap:99999,daily:10,packs:[[1,0],[5,.05]],desc:"Sert \xE0 reforger et \xE0 la fabrication avanc\xE9e. Limit\xE9 chaque jour."},relic:{name:"Relique",res:"relics",per:1,price:r=>4e3+600*r,cap:9999,daily:2,packs:[[1,0]],desc:"N\xE9cessaire \xE0 la fabrication mythique. Tr\xE8s limit\xE9 chaque jour."}},ph=Object.keys(ur),Ln=(r,e,t,s)=>Math.max(1,Math.floor(r.price(e)*t*(1-s))),Qo=()=>Math.floor(Date.now()/864e5);function el(r){return(!r.shopData||r.shopData.day!==Qo()||typeof r.shopData.bought!="object"||!r.shopData.bought)&&(r.shopData={day:Qo(),bought:{}}),r.shopData}var _n=(r,e)=>{let t=el(r).bought;return Object.hasOwn(t,e)?t[e]|0:0},tl=["armor","helmet","boots","ring","amulet"],rl=10,Jr=5,sl=12,nl=()=>Math.max(1,Rn.SHOP_ROTATION_MIN)*6e4,il=()=>Math.floor(Date.now()/nl()),gh=()=>Math.max(0,Math.ceil(((il()+1)*nl()-Date.now())/1e3)),yh=r=>mh.createHash("sha256").update(r).digest().readUInt32BE(0),On=r=>Math.ceil(Fe.sellValue(r)*rl),Nn=(r,e)=>Math.floor(re.potionPrice(r.level)*4*(e+1));function al(r,e,t){let s=r.level,n=Fe.withSeed(yh(`${r.id}:${e}:${t}`),()=>{let i=[Fe.pick(["armor","helmet","boots","amulet"]),...tl],a=i.map(()=>Fe.rollRarity({min:1,max:4,bias:2}));return Math.max(...a)<3&&(a[0]=3),i.map((o,l)=>Fe.generateItem({type:o,ilvl:s,rarity:a[l]}))});return{rot:e,rr:t,level:s,items:n,sold:new Set}}function In(r){let e=il();return(!r.stock||r.stock.rot!==e||r.stock.items.some(t=>re.ITEM_TYPES[t.ty]&&re.ITEM_TYPES[t.ty].slot==="weapon"))&&(r.stock=al(r,e,0)),r.stock}function xh(r,e){let t=Fe.slotOf(e),s=t==="ring"?["ring1","ring2"]:[t],n=null;for(let o of s){let l=r.equipped[o],c=l&&r.items.get(l);if(!c)return{empty:!0,cmp:null};let u=Fe.score(c);(n===null||u<n)&&(n=u)}let i=Fe.score(e),a=n>0?Math.round((i/n-1)*100):999;return{empty:!1,cmp:Math.max(-99,Math.min(999,a))}}function bh(r,e){for(let t of e)r.buyback.push({bid:++r.bbSeq,data:t.data,price:t.price});for(;r.buyback.length>sl;)r.buyback.shift()}function ol(r){let e=r.level,t=In(r);return{t:"shop",goods:ph.map(s=>{let n=ur[s];return{id:s,name:n.name,desc:n.desc,res:n.res,per:n.per,unit:n.price(e),have:r[n.res],cap:n.cap,packs:n.packs.map(([i,a])=>({q:i,d:a,cost:Ln(n,e,i,a),n:i*n.per})),daily:n.daily?{max:n.daily,left:Math.max(0,n.daily-_n(r,s))}:null}}),stock:{left:gh(),rr:t.rr,maxRr:Jr,rerollCost:t.rr>=Jr?null:Nn(r,t.rr),items:t.items.map((s,n)=>({i:n,it:Fe.toClient(-(n+1),s,null),price:On(s),sold:t.sold.has(n),...xh(r,s)}))},back:r.buyback.map(s=>({bid:s.bid,it:Fe.toClient(-1e3-s.bid,s.data,null),price:s.price})).reverse()}}var Ft=r=>r.send(ol(r)),wh=r=>{r.stock&&Ft(r)};function Mh(r,e){let t=e.what,s=e.qty;if(t==="mat10"&&(t="mat",s=1),typeof t!="string"||!Object.hasOwn(ur,t))return;let n=ur[t],[i,a]=n.packs.find(([c])=>c===s)||n.packs[0],o=i*n.per;if(r[n.res]+o>n.cap)return ye(r,`Maximum ${n.cap} (${n.name}).`);if(n.daily){let c=n.daily-_n(r,t);if(c<i)return ye(r,c<=0?`Limite du jour atteinte (${n.name} : ${n.daily} par jour).`:`Il ne reste que ${c} ${n.name} \xE0 acheter aujourd'hui.`)}let l=Ln(n,r.level,i,a);if(r.gold<l)return ye(r,`Il vous faut ${l} cr\xE9dits.`);r.gold-=l,r[n.res]+=o,n.daily&&(el(r).bought[t]=_n(r,t)+i),Qr(r),Ft(r)}function Eh(r,e){let t=Zo(e.i,0,tl.length);if(t===null)return;let s=In(r);if(s.sold.has(t))return ye(r,"Cet objet est d\xE9j\xE0 vendu.");if(r.inventoryCount()>=Rn.INVENTORY_SIZE)return ye(r,"Inventaire plein.");let n=s.items[t],i=On(n);if(r.gold<i)return ye(r,`Il vous faut ${i} cr\xE9dits.`);r.gold-=i,s.sold.add(t);let a=r.addItem(JSON.parse(JSON.stringify(n)));ye(r,`Achet\xE9 : ${n.nm}`),r.send({t:"bought",id:a}),Qr(r),Ft(r)}function Th(r){let e=In(r);if(e.rr>=Jr)return ye(r,"Le marchand n'a plus rien d'autre \xE0 proposer pour le moment.");let t=Nn(r,e.rr);if(r.gold<t)return ye(r,`Il vous faut ${t} cr\xE9dits.`);r.gold-=t,r.stock=al(r,e.rot,e.rr+1),Qr(r),Ft(r)}function kh(r,e){let t=Zo(e.bid,1,Number.MAX_SAFE_INTEGER),s=t===null?-1:r.buyback.findIndex(i=>i.bid===t);if(s<0)return ye(r,"Cet objet n'est plus disponible au rachat.");let n=r.buyback[s];if(r.inventoryCount()>=Rn.INVENTORY_SIZE)return ye(r,"Inventaire plein.");if(r.gold<n.price)return ye(r,`Il vous faut ${n.price} cr\xE9dits.`);r.gold-=n.price,r.buyback.splice(s,1),r.addItem(n.data),ye(r,`Rachet\xE9 : ${n.data.nm}`),Qr(r),Ft(r)}function vh(r,e){switch(e.t){case"shop":return Ft(r);case"buy":return Mh(r,e);case"buystock":return Eh(r,e);case"shopreroll":return Th(r);case"buyback":return kh(r,e);default:return}}var Sh=new Set(["shop","buy","buystock","shopreroll","buyback"]);ll.exports={handle:vh,ACTIONS:Sh,rememberSold:bh,refreshIfViewed:wh,view:ol,GOODS:ur,STOCK_MARKUP:rl,MAX_REROLLS:Jr,BUYBACK_MAX:sl,stockPrice:On,rerollCost:Nn,packCost:Ln}});var fl=$((wp,hl)=>{"use strict";x();y();var B=Me(),Ah=we(),le=Qe(),Ee=Je(),$e=cl(),_h=ar(),{note:C,sync:ae}=Bt(),et=(r,e,t)=>{let s=Math.floor(Number(r));return Number.isFinite(s)&&s>=e&&s<=t?s:null},ul=(r,e=100)=>{if(!Array.isArray(r)||r.length===0||r.length>e)return null;let t=[];for(let s of r){let n=et(s,1,Number.MAX_SAFE_INTEGER);if(n===null)return null;t.push(n)}return[...new Set(t)]};function dl(r,e){let t=[];for(let s of e){if(!r.items.has(s)||r.isEquipped(s))return null;t.push(s)}return t}function Rh(r,e){let t=et(e.id,1,Number.MAX_SAFE_INTEGER),s=t&&r.items.get(t);if(!s)return C(r,"Objet introuvable.");if(r.isEquipped(t))return;let n=le.requiredLevel(s);if(r.level<n)return C(r,`Niveau ${n} requis pour \xE9quiper cet objet.`);let i=le.slotOf(s);i==="ring"&&(i=r.equipped.ring1?r.equipped.ring2?e.slot==="ring2"?"ring2":"ring1":"ring2":"ring1");let a=r.equipped[i];Ee.tx(()=>{a&&Ee.setEquipped(r.id,a,null),Ee.setEquipped(r.id,t,i)}),r.equipped[i]=t,r.recompute(),ae(r),$e.refreshIfViewed(r)}function Lh(r){let e={};for(let[i,a]of r.items){if(r.level<le.requiredLevel(a))continue;let o=le.slotOf(a);(e[o]=e[o]||[]).push({id:i,sc:le.score(a)})}let t={};for(let i of["weapon","armor","helmet","boots","amulet"]){let a=(e[i]||[]).sort((o,l)=>l.sc-o.sc);a.length&&(t[i]=a[0].id)}let s=(e.ring||[]).sort((i,a)=>a.sc-i.sc);s[0]&&(t.ring1=s[0].id),s[1]&&(t.ring2=s[1].id);let n=0;Ee.tx(()=>{for(let i of B.EQUIP_SLOTS){let a=t[i],o=r.equipped[i];!a||a===o||r.isEquipped(a)||(o&&Ee.setEquipped(r.id,o,null),Ee.setEquipped(r.id,a,i),r.equipped[i]=a,n++)}}),r.recompute(),ae(r),$e.refreshIfViewed(r),C(r,n?`Meilleur \xE9quipement mis en place (${n} changement${n>1?"s":""}).`:"Tu portes d\xE9j\xE0 le meilleur \xE9quipement.")}function Oh(r,e){let t=e.slot;if(!(!B.EQUIP_SLOTS.includes(t)||!r.equipped[t])){if(r.inventoryCount()>=Ah.INVENTORY_SIZE)return C(r,"Inventaire plein.");Ee.setEquipped(r.id,r.equipped[t],null),delete r.equipped[t],r.recompute(),ae(r),$e.refreshIfViewed(r)}}function Nh(r,e){let t=ul(e.ids),s=t&&dl(r,t);if(!s)return C(r,"S\xE9lection invalide (les objets \xE9quip\xE9s ne peuvent pas \xEAtre vendus).");let n=0,i=[];Ee.tx(()=>{for(let a of s){let o=r.items.get(a),l=le.sellValue(o);n+=l,i.push({data:o,price:l}),r.removeItem(a)}}),r.gold+=n,$e.rememberSold(r,i),C(r,`Vendu ${s.length} objet(s) pour ${n} cr\xE9dits.`),ae(r),$e.refreshIfViewed(r)}function Ih(r,e){let t=et(e.r,0,3);if(t===null)return;let s=[...r.items.keys()].filter(a=>!r.isEquipped(a)&&r.items.get(a).r<=t);if(!s.length)return C(r,"Aucun objet \xE0 vendre.");let n=0,i=[];Ee.tx(()=>{for(let a of s){let o=r.items.get(a),l=le.sellValue(o);n+=l,i.push({data:o,price:l}),r.removeItem(a)}}),r.gold+=n,$e.rememberSold(r,i),C(r,`Vendu ${s.length} objet(s) pour ${n} cr\xE9dits.`),ae(r),$e.refreshIfViewed(r)}function Ch(r,e){let t=ul(e.ids),s=t&&dl(r,t);if(!s)return C(r,"S\xE9lection invalide.");let n=0,i=0;Ee.tx(()=>{for(let a of s){let o=le.salvageYield(r.items.get(a));n+=o.materials,i+=o.crystals,r.removeItem(a)}}),r.materials+=n,r.crystals+=i,C(r,`D\xE9mantel\xE9 : +${n} mat\xE9riaux${i?`, +${i} cristaux`:""}.`),ae(r)}function Dh(r,e){let t=et(e.id,1,Number.MAX_SAFE_INTEGER),s=t&&r.items.get(t);if(!s)return C(r,"Objet introuvable.");if(s.up>=B.MAX_UPGRADE)return C(r,`Niveau d'am\xE9lioration maximal (+${B.MAX_UPGRADE}).`);let n=le.upgradeCost(s);if(r.gold<n.gold)return C(r,`Il vous faut ${n.gold} cr\xE9dits.`);if(r.stones<n.stones)return C(r,`Il vous faut ${n.stones} pierre(s) d'am\xE9lioration.`);r.gold-=n.gold,r.stones-=n.stones,_h.progress(r,"upgrade");let i=Math.random()<n.chance;i&&(s.up++,Ee.updateItem(r.id,t,s),r.isEquipped(t)&&r.recompute()),r.send({t:"forge",kind:"up",ok:i,id:t,up:s.up}),ae(r)}function Ph(r,e){let t=et(e.id,1,Number.MAX_SAFE_INTEGER),s=t&&r.items.get(t);if(!s)return C(r,"Objet introuvable.");if(!s.a.length)return C(r,"Cet objet n'a aucun bonus \xE0 reforger.");let n=le.reforgeCost(s);if(r.gold<n.gold)return C(r,`Il vous faut ${n.gold} cr\xE9dits.`);if(r.crystals<n.crystals)return C(r,`Il vous faut ${n.crystals} cristaux.`);r.gold-=n.gold,r.crystals-=n.crystals,le.reroll(s),Ee.updateItem(r.id,t,s),r.isEquipped(t)&&r.recompute(),r.send({t:"forge",kind:"reforge",ok:!0,id:t}),ae(r)}function Bh(r,e){if(typeof e.k!="string"||!Object.hasOwn(B.WEAPON_MODS,e.k))return;let t=r.wpn.mods[e.k]|0;if(t>=B.WEAPON_MOD_MAX)return C(r,"Ce composant est d\xE9j\xE0 au maximum.");if(t>=B.weaponModCap(r.level))return C(r,`Ton niveau limite ce composant au rang ${B.weaponModCap(r.level)} : monte de niveau pour aller plus loin.`);let s=B.weaponModCost(t,r.level);if(r.gold<s.gold)return C(r,`Il vous faut ${s.gold} cr\xE9dits.`);if(r.materials<s.mat)return C(r,`Il vous faut ${s.mat} mat\xE9riaux.`);r.gold-=s.gold,r.materials-=s.mat,r.wpn.mods[e.k]=t+1,r.dirty=!0,r.recompute(),r.send({t:"forge",kind:"wmod",ok:!0,k:e.k,rank:t+1}),ae(r)}function Uh(r,e){if(!(typeof e.ty!="string"||!Object.hasOwn(B.WEAPONS,e.ty)||e.ty==="none"||e.ty==="sword")){if(r.level<(B.WEAPON_UNLOCK[e.ty]||1))return C(r,`Cette arme se d\xE9bloque au niveau ${B.WEAPON_UNLOCK[e.ty]}.`);r.weaponType()!==e.ty&&(r.wpn.ty=e.ty,r.dirty=!0,r.recompute(),r.ammo=r.wst.mag,r.reloadT=0,C(r,`Arme \xE9quip\xE9e : ${B.ITEM_TYPES[e.ty].name}.`),ae(r))}}function qh(r,e){let t=typeof e.id=="string"?r.kit.findIndex(u=>u.id===e.id):-1;if(t<0)return;let s=r.kit[t],n=B.SLOT_UNLOCK[t];if(r.level<n)return C(r,`Niveau ${n} requis.`);let i=et(e.n,1,1e3)||1,a=r.skills[s.id]|0,o=Math.min(i,r.skillPoints,B.MAX_SKILL_RANK-a);if(o<=0)return C(r,r.skillPoints<=0?"Aucun point de comp\xE9tence disponible.":"Rang maximal atteint.");r.skills[s.id]=a+o,r.skillPoints-=o;let l=B.skillTier(a),c=B.skillTier(a+o);c>l&&C(r,`\xC9volution ! ${s.name||s.id} passe au palier ${B.TIER_NAMES[c-1]}.`),ae(r)}function jh(r,e){if(typeof e.k!="string"||!B.STAT_IDS.includes(e.k))return;let t=et(e.n,1,1e3)||1,s=B.TREE[e.k],n=0,i="";for(;n<t;){if(r.statPointsFree()<s.cost){i="Aucun point de comp\xE9tence disponible.";break}if(i=B.treeBlock(r.alloc,e.k,r.level),i)break;r.alloc[e.k]=(r.alloc[e.k]|0)+1,n++}if(!n)return C(r,i||"Impossible.");r.recompute(),ae(r)}function Fh(r,e){let t=e.id;if(!(typeof t!="string"||!Object.hasOwn(B.ELEMENTS,t))&&r.element!==t){if(r.level<B.ELEMENT_UNLOCKS[t])return C(r,`L'\xE9l\xE9ment ${B.ELEMENTS[t].name} se d\xE9bloque au niveau ${B.ELEMENT_UNLOCKS[t]}.`);if(r.element){let s=B.elementPrice(r.level);if(r.gold<s)return C(r,`Il faut ${s} cr\xE9dits pour changer d'\xE9l\xE9ment.`);r.gold-=s}r.element=t,r.elRanks[t]||(r.elRanks[t]=1),C(r,`\xC9l\xE9ment actif : ${B.ELEMENTS[t].name} (rang ${r.elRanks[t]}).`),ae(r)}}function $h(r,e){let t=e.id;if(typeof t!="string"||!Object.hasOwn(B.ELEMENTS,t))return;let s=Math.max(1,Math.min(10,e.n|0||1)),n=0,i="";if(!r.elRanks[t])return C(r,"Choisis d'abord cet \xE9l\xE9ment.");if(r.elRanks[t]>=r.level)return C(r,"Rang maximum pour ton niveau : monte de niveau pour am\xE9liorer cet \xE9l\xE9ment (rang \u2264 niveau).");for(;n<s&&r.elRanks[t]<B.ELEMENT_MAX_RANK&&r.elRanks[t]<r.level;){let a=B.elementUpCost(r.elRanks[t]);if(r.gold<a.gold){i=`Il faut ${a.gold} cr\xE9dits.`;break}if(r.crystals<a.crystals){i=`Il faut ${a.crystals} cristaux.`;break}if(r.relics<a.relics){i=`Il faut ${a.relics} relique pour franchir ce palier.`;break}r.gold-=a.gold,r.crystals-=a.crystals,r.relics-=a.relics,r.elRanks[t]++,n++,B.ELEMENT_MILESTONES.includes(r.elRanks[t])&&C(r,`\xC9volution ! ${B.ELEMENTS[t].name} atteint le rang ${r.elRanks[t]} : nouveau pouvoir d\xE9bloqu\xE9.`)}if(!n)return C(r,i||"Rang maximum atteint.");n>0&&B.ELEMENT_MILESTONES.includes(r.elRanks[t])||C(r,`${B.ELEMENTS[t].name} : rang ${r.elRanks[t]}.`),r.recompute(),ae(r)}function Hh(r){if(r.statPointsSpent()<=0)return C(r,"Aucun point \xE0 r\xE9initialiser.");let e=B.respecPrice(r.level);if(r.gold<e)return C(r,`Il faut ${e} cr\xE9dits pour r\xE9initialiser tes points.`);r.gold-=e,r.alloc={},r.recompute(),C(r,"Points r\xE9initialis\xE9s : tu peux les r\xE9partir \xE0 nouveau."),ae(r)}function Kh(r,e){let t=e.c;if(typeof t!="string"||!Object.hasOwn(B.CLASSES,t))return;if(t===r.cls)return C(r,"Vous \xEAtes d\xE9j\xE0 de cette classe.");if(!r.world||!r.world.inSafe(r)||!r.alive)return C(r,"Rendez-vous \xE0 la Base (le cercle dor\xE9 au centre) pour changer de classe.");let s=r.classChanges===0?0:B.classChangeCost(r.level);if(r.gold<s)return C(r,`Il vous faut ${s} cr\xE9dits.`);r.gold-=s;let n=B.CLASSES[t],i=0;for(let a of Object.keys(r.skills))n.kit.includes(a)||(i+=r.skills[a]|0,delete r.skills[a]);r.skillPoints+=i,r.cls=t,r.cl=n,r.kit=n.kit.map(a=>B.SKILL_DEFS[a]),r.classChanges++,r.world.resetSkillState(r),r.cds.fill(0),r.rageT=0,r.recompute(),r.hp=Math.min(r.hp,r.maxHp),C(r,`Vous \xEAtes maintenant ${n.name}.`+(i?` ${i} point(s) de comp\xE9tence r\xE9cup\xE9r\xE9(s).`:"")),r.urgent=!0,ae(r)}function zh(r,e){let t=et(e.id,1,Number.MAX_SAFE_INTEGER),s=t&&r.items.get(t);s&&r.send({t:"quote",id:t,up:s.up>=B.MAX_UPGRADE?null:le.upgradeCost(s),rf:s.a.length?le.reforgeCost(s):null,sell:le.sellValue(s),salvage:le.salvageYield(s)})}function Yh(r,e){switch(e.t){case"element":return Fh(r,e);case"elup":return $h(r,e);case"equip":return Rh(r,e);case"unequip":return Oh(r,e);case"equipbest":return Lh(r);case"sell":return Nh(r,e);case"sellall":return Ih(r,e);case"salvage":return Ch(r,e);case"upgrade":return Dh(r,e);case"reforge":return Ph(r,e);case"wmod":return Bh(r,e);case"wpick":return Uh(r,e);case"learn":return qh(r,e);case"stat":return jh(r,e);case"respec":return Hh(r);case"class":return Kh(r,e);case"quote":return zh(r,e);default:return $e.ACTIONS.has(e.t)?$e.handle(r,e):void 0}}var Gh=new Set(["element","elup","equip","unequip","equipbest","sell","sellall","salvage","upgrade","reforge","wmod","wpick","learn","stat","respec","class","quote",...$e.ACTIONS]);hl.exports={handle:Yh,ACTIONS:Gh}});var gl=$((kp,pl)=>{"use strict";x();y();var tt=Je(),Tp=Qe(),Cn=Me(),{note:Dn,sync:Pn}=Bt(),ml=String(w.env.ADMIN_NAME||"zaz").toLowerCase(),Wh=String(w.env.ADMIN_CODE||"123456"),Vh=5,Xh=300*1e3,Bn=r=>({id:r.id,name:r.name,level:r.level,cls:r.cls,gold:r.gold|0,crystals:r.crystals|0,items:r.clientItems()}),Jh=r=>r.isAdmin===!0&&String(r.name).toLowerCase()===ml,rt=(r,e)=>console.log(`[ADMIN ${r.name}] ${e}`);function Qh(r,e,t){let s=i=>r.send({t:"admin",...i});if(e.t==="admin_login")return String(r.name).toLowerCase()!==ml?s({ok:!1,m:"Ce compte n'est pas administrateur."}):r.adminLockUntil&&Date.now()<r.adminLockUntil?s({ok:!1,m:"Trop d'essais : r\xE9essaie dans quelques minutes."}):String(e.code)===Wh?(r.isAdmin=!0,r.adminFails=0,rt(r,"connexion admin"),s({ok:!0,login:!0,cheats:r.cheats||{}})):(r.adminFails=(r.adminFails|0)+1,r.adminFails>=Vh&&(r.adminLockUntil=Date.now()+Xh,r.adminFails=0),s({ok:!1,m:"Code incorrect."}));if(!Jh(r))return s({ok:!1,m:"Acc\xE8s refus\xE9.",denied:!0});r.cheats||(r.cheats={});let n=i=>t().find(a=>a.id===Number(i));switch(e.t){case"admin_list":return s({ok:!0,players:t().map(i=>({id:i.id,name:i.name,level:i.level,cls:i.cls,power:i.power|0,gold:i.gold|0,crystals:i.crystals|0,mode:i.world?i.world.mode:"",items:i.items.size})).sort((i,a)=>i.name.localeCompare(a.name))});case"admin_view":{let i=n(e.pid);return s(i?{ok:!0,view:Bn(i)}:{ok:!1,m:"Joueur introuvable (hors ligne ?)."})}case"admin_del":{let i=n(e.pid),a=Number(e.iid);if(!i||!i.items.has(a))return s({ok:!1,m:"Objet introuvable."});let o=i.items.get(a),l=i.slotOfItem(a);return l&&(tt.setEquipped(i.id,a,null),delete i.equipped[l]),i.removeItem(a),i.recompute(),i.hp=Math.min(i.hp,i.maxHp),Pn(i),Dn(i,"Un administrateur a retir\xE9 un objet de ton \xE9quipement."),rt(r,`supprime \xAB ${o.nm} \xBB (${Cn.RARITIES[o.r]?Cn.RARITIES[o.r].name:o.r}) de ${i.name}`),s({ok:!0,deleted:a,view:Bn(i)})}case"admin_delall":{let i=n(e.pid);if(!i)return s({ok:!1,m:"Joueur introuvable."});let a=e.scope==="bag",o=0;for(let l of[...i.items.keys()]){let c=i.slotOfItem(l);c&&a||(c&&(tt.setEquipped(i.id,l,null),delete i.equipped[c]),i.removeItem(l),o++)}return i.recompute(),i.hp=Math.min(i.hp,i.maxHp),Pn(i),Dn(i,"Un administrateur a retir\xE9 ton \xE9quipement."),rt(r,`supprime ${o} objets de ${i.name} (${a?"sac":"tout"})`),s({ok:!0,view:Bn(i)})}case"admin_kick":case"admin_ban":{let i=n(e.pid);if(!i)return s({ok:!1,m:"Joueur introuvable (hors ligne ?)."});if(i.id===r.id)return s({ok:!1,m:"Tu ne peux pas te faire \xE7a \xE0 toi-m\xEAme."});let a=e.t==="admin_ban",o=String(e.reason||"").slice(0,80);a&&tt.setBan(i.id,!0,o),i.send({t:"kicked",m:a?"Tu as \xE9t\xE9 banni"+(o?" : "+o:"."):"Tu as \xE9t\xE9 expuls\xE9 par un administrateur."}),i.world.removePlayer(i);try{i.ws.close(4002,a?"banni":"expuls\xE9")}catch{}return rt(r,`${a?"BANNIT":"expulse"} ${i.name}${o?" ("+o+")":""}`),s({ok:!0,m:`${i.name} ${a?"banni":"expuls\xE9"}.`,bans:tt.listBans(),refresh:!0})}case"admin_cheat":{let i=String(e.k);return["god","energy","nocd","onehit","speed","aim"].includes(i)?(r.cheats[i]=!!e.v,rt(r,`triche ${i} = ${r.cheats[i]}`),s({ok:!0,cheats:r.cheats,m:`${i} : ${r.cheats[i]?"activ\xE9":"d\xE9sactiv\xE9"}`})):s({ok:!1,m:"Option inconnue."})}case"admin_self":{let i=String(e.a),a=Math.max(1,Math.min(100,Number(e.n)|0||1));if(i==="heal")r.hp=r.maxHp,r.energy=r.maxEnergy,r.meDirty=!0;else if(i==="gold")r.gold+=1e5;else if(i==="crystals")r.crystals+=100,r.relics+=10,r.materials+=500,r.stones+=50;else if(i==="level")for(let o=0;o<a;o++)r.gainXp(Cn.xpToNext(r.level)-r.xp);else if(i==="sp")r.skillPoints+=20;else if(i==="clear"){let o=r.world,l=0;for(let c of[...o.monsters.values()])c.hp>0&&!c.dead&&(o.applyDamage(r,c,c.hp+1,!1,{noElem:!0},o.attOf(r)),l++);Dn(r,`${l} monstre(s) \xE9limin\xE9(s).`)}else return s({ok:!1,m:"Action inconnue."});return r.recompute(),r.dirty=!0,Pn(r),rt(r,`action ${i}`),s({ok:!0,m:"Fait."})}case"admin_bans":return s({ok:!0,bans:tt.listBans()});case"admin_unban":{let i=tt.getAccountByName(String(e.name||""));return i?(tt.setBan(i.id,!1),rt(r,`d\xE9bannit ${i.username}`),s({ok:!0,m:`${i.username} d\xE9banni.`,bans:tt.listBans()})):s({ok:!1,m:"Compte introuvable."})}case"admin_say":{let i=String(e.text||"").replace(/[\r\n]+/g," ").trim().slice(0,140);if(!i)return s({ok:!1,m:"Message vide."});for(let a of t())a.send({t:"chat",n:"",m:"\u{1F4E2} ANNONCE : "+i,sys:1}),a.send({t:"note",m:"\u{1F4E2} "+i});return rt(r,`annonce : ${i}`),s({ok:!0,m:"Annonce envoy\xE9e."})}default:return}}pl.exports={handle:Qh}});var wl=$((_p,bl)=>{"use strict";x();y();var yl=we(),st=Je(),Ap=Qe(),Zh=[{key:"level",label:"Niveau",ok:r=>r.level>=5},{key:"power",label:"Puissance",ok:r=>r.power>=300},{key:"pvp",label:"Meilleur combattant",ok:r=>r.pvpKills>=1},{key:"monsters",label:"Chasseur de monstres",ok:r=>r.monsters>=50}],ef=[{crystals:100,relics:3,stones:30,rarity:6,text:"1re place"},{crystals:60,relics:2,stones:20,rarity:5,text:"2e place"},{crystals:30,relics:1,stones:10,rarity:4,text:"3e place"}];function tf(r,e,t,s){let n=r.players.get(e.id),i=`\u{1F3C5} R\xE9compense \xAB ${s} \xBB (${t.text}) : +${t.crystals} cristaux, +${t.relics} reliques, +${t.stones} pierres !`;n?(n.crystals+=t.crystals,n.relics+=t.relics,n.stones+=t.stones,n.send({t:"loot",xp:0,gold:0,mat:0,stones:t.stones,crystals:t.crystals,relics:t.relics,items:[],sold:0,from:"R\xE9compense du classement"}),n.send({t:"note",m:i}),n.meDirty=!0,n.dirty=!0,n.save()):st.tx(()=>{st.db.prepare("UPDATE players SET crystals = crystals + ?, relics = relics + ?, stones = stones + ? WHERE account_id = ?").run(t.crystals,t.relics,t.stones,e.id),st.addMail(e.id,i)})}function xl(r){let e=[];for(let t of Zh)st.leaderboard(t.key,3).forEach((n,i)=>{t.ok(n)&&(tf(r,n,ef[i],t.label),i===0&&e.push(`${t.label} : ${n.name}`))});e.length&&r.system(`\u{1F3C5} R\xE9compenses des classements distribu\xE9es ! ${e.join(" \xB7 ")}`)}function rf(r){let e=Date.now(),t=Number(st.getMeta("next_reward",0));if(!t){st.setMeta("next_reward",e+yl.REWARD_INTERVAL*1e3);return}e<t||(st.setMeta("next_reward",e+yl.REWARD_INTERVAL*1e3),xl(r))}var sf=()=>Number(st.getMeta("next_reward",0));bl.exports={check:rf,distribute:xl,nextRewardAt:sf}});var zn=$((Op,_l)=>{"use strict";x();y();var nf=Math.round(24e3),pt={x:0,y:Math.round(-2350*1),r:Math.round(700*1)},qn=[[-300,-2900,300,1700],[-2700,-300,2700,300],[-1e3,-2900,1e3,-1900],[1500,-700,2700,700],[-2700,-500,-1700,500],[-500,1e3,500,1700],[300,-1400,1100,-1100],[-1100,500,-300,800],[-300,1700,300,4400],[2700,-300,6e3,300],[-6e3,-300,-2700,300],[4200,-2500,4800,4400],[-4800,-2500,-4200,4400],[-4800,3800,4800,4400],[1800,1700,2400,3800],[-2400,1700,-1800,3800]],af=r=>r.map(e=>Math.round(e*1)),jn=[-5400,-2700,0,2700,5400],Fn=[10300,12700,15100,17500,19900],of=[-300,4400,300,1e4],$n=[300,13e3,2400,14800],es=[of,$n];for(let r of jn)es.push([r-300,1e4,r+300,20200]);for(let r of Fn)es.push([-5700,r-300,5700,r+300]);var mt=[];{for(let r=0;r<4;r++)for(let e=0;e<4;e++){let t=jn[r]+300,s=jn[r+1]-300,n=Fn[e]+300,i=Fn[e+1]-300;if(t===$n[0]&&n===$n[1])continue;let a=(s-t)/3,o=(i-n)/2;for(let l=0;l<3;l++)for(let c=0;c<2;c++){let u=0;l===0&&(u|=2),l===2&&(u|=1),c===0&&(u|=8),c===1&&(u|=4),mt.push([t+l*a,n+c*o,t+(l+1)*a,n+(c+1)*o,u])}}for(let r=0;r<10;r++){let e=1e4+r*1020;mt.push([-6600,e,-5700,e+1020,1]),mt.push([5700,e,6600,e+1020,2])}for(let r=0;r<6;r++)mt.push([-5700+r*900,9100,-5700+(r+1)*900,1e4,4]),mt.push([300+r*900,9100,300+(r+1)*900,1e4,4]);for(let r=0;r<12;r++)mt.push([-5700+r*950,20200,-5700+(r+1)*950,21100,8])}var Kn={forge:{rect:[7e3,100,7700,700],inn:{x:7350,y:420},exit:{x:7350,y:210},name:"Forge de Tetsu"},guild:{rect:[7e3,1e3,7700,1600],inn:{x:7350,y:1320},exit:{x:7350,y:1110},name:"Guilde des Chasseurs"},shop:{rect:[7e3,1900,7700,2500],inn:{x:7350,y:2220},exit:{x:7350,y:2010},name:"Boutique de Yuki"}},Ml=[{id:"forge",lot:[300,11500,1e3,12400],x:650,y:12520,back:{x:650,y:12720}},{id:"guild",lot:[1700,11500,2400,12400],x:2050,y:12520,back:{x:2050,y:12720}},{id:"shop",lot:[1e3,11500,1700,12400],x:1350,y:12520,back:{x:1350,y:12720}}],lf=Object.values(Kn).map(r=>r.rect),El=qn.concat(es,lf).map(af),Te=100,$t=Math.round(-7800*1),Ht=Math.round(-3300*1),Tl=Math.round(7800*1),kl=Math.round(22e3*1),nt=(Tl-$t)/Te,Zr=(kl-Ht)/Te;function vl(r){let e=r>>>0;return()=>{e=e+1831565813>>>0;let t=e;return t=Math.imul(t^t>>>15,t|1),t^=t+Math.imul(t^t>>>7,t|61),((t^t>>>14)>>>0)/4294967296}}function cf(){let r=new Uint8Array(nt*Zr);for(let[e,t,s,n]of El)for(let i=Math.floor((t-Ht)/Te);i<Math.ceil((n-Ht)/Te);i++)for(let a=Math.floor((e-$t)/Te);a<Math.ceil((s-$t)/Te);a++)r[i*nt+a]=1;return r}var Hn=cf(),uf=(r,e)=>{let t=Math.floor((r-$t)/Te),s=Math.floor((e-Ht)/Te);return t>=0&&s>=0&&t<nt&&s<Zr&&Hn[s*nt+t]===1};function df(r,e){return e>8800?"down":e>1800?r<0?"alley":"res":r>3300?"res":r<-3300?"alley":r>1300?"market":r<-1300?"alley":e<-1500?"biz":"res"}var hf={down:[1400,3200],res:[1800,3400],market:[900,1700],alley:[2400,4200],biz:[3600,6200]};function ff(){let r=[];for(let e=0;e<Zr;e++)for(let t=0;t<nt;t++){if(Hn[e*nt+t])continue;let s=!1;for(let a=-2;a<=2&&!s;a++)for(let o=-2;o<=2;o++){let l=t+o,c=e+a;if(l>=0&&c>=0&&l<nt&&c<Zr&&Hn[c*nt+l]){s=!0;break}}if(!s)continue;let n=$t+t*Te+Te/2,i=Ht+e*Te+Te/2;r.push({x:n,y:i,r:75,h:2400,k:"bld"})}return r}var mf=[[300,-1100,1500,-300,6],[1500,-1800,2700,-700,4],[300,-1900,1500,-1400,6],[1100,-1400,1500,-1100,2],[1e3,-2900,2e3,-1900,2],[-1700,-1100,-300,-300,5],[-2700,-1600,-1700,-500,4],[-1300,-1900,-300,-1100,1],[-2e3,-2900,-1e3,-1900,1],[300,300,1500,1e3,10],[1500,700,2700,1800,8],[500,1e3,1500,1700,2],[-1700,300,-1100,1700,9],[-1100,300,-300,500,9],[-1100,800,-300,1e3,8],[-1100,1e3,-500,1700,1],[-3300,-500,-2700,500,1],[-2700,500,-1700,1600,8],[2700,-700,3300,700,2],[-500,1700,500,2500,8],[-1e3,-3600,1e3,-2900,4],[-1700,-2e3,-1300,-1900,0]],pf=["-3300,-500,-2700,500","2700,-700,3300,700","-500,1700,500,2500"],Sl=mf.filter(r=>!pf.includes(r.slice(0,4).join(","))),Un=(r,e,t=0)=>r[0]<e[2]+t&&r[2]>e[0]-t&&r[1]<e[3]+t&&r[3]>e[1]-t;function gf(){let r=[],e=vl(4242),t=()=>Sl.concat(r),s=qn.slice(8);for(let n of s){let[i,a,o,l]=n,c=o-i>l-a;for(let u of[0,1]){let d=c?i:a,f=c?o:l;for(;d<f-600;){let h=Math.min(f-d,1e3+Math.floor(e()*700)),m=d;if(d+=h,!(h<700))for(let g of[900,700]){let b,E;if(c?(b=u===0?[m,a-g,m+h,a]:[m,l,m+h,l+g],E=u===0?4:8):(b=u===0?[i-g,m,i,m+h]:[o,m,o+g,m+h],E=u===0?1:2),!(qn.some(R=>Un(b,R,0))||es.some(R=>Un(b,R,0)))&&!t().some(R=>Un(b,R,0))){r.push([...b,E]);break}}}}}return r}var yf=Sl.concat(gf(),mt),xf=yf.map(([r,e,t,s,n],i)=>{let a=vl(900+i*37),o=df((r+t)/2,(e+s)/2),l=hf[o];return[Math.round(r*1),Math.round(e*1),Math.round(t*1),Math.round(s*1),n,Math.round(l[0]+a()*(l[1]-l[0])),o]}).filter(r=>r[4]!==0),bf=[{id:"lina",name:"Haruka",role:"Gardienne du sanctuaire",x:120,y:780,skin:2,a:3.9},{id:"sam",name:"Daigo le Vieux",role:"Marchand ambulant",x:-900,y:120,skin:5,a:0},{id:"kaito",name:"Kaito",role:"\xC9claireur des toits",x:700,y:-1200,skin:6,a:3.1},{id:"mira",name:"Mio",role:"Gu\xE9risseuse du sanctuaire",x:150,y:2500,skin:1,a:3.2},{id:"tetsu",name:"Tetsu",role:"Forgeron de Shirogane",x:7350,y:560,skin:3,a:3.14},{id:"hayato",name:"Hayato",role:"Ma\xEEtre de la guilde",x:7350,y:1500,skin:5,a:3.14},{id:"yuki",name:"Yuki",role:"Marchande de Shirogane",x:7350,y:2360,skin:4,a:3.14},{id:"akira",name:"Akira",role:"Informateur de Shirogane",x:1350,y:13400,skin:4,a:3.1},{id:"hana",name:"Hana",role:"Fleuriste de Shirogane",x:-1500,y:12900,skin:4,a:.6},{id:"goro",name:"Goro",role:"Cuisinier de ramen",x:2800,y:13200,skin:3,a:3.14},{id:"setsuna",name:"Setsuna",role:"Gardienne du vieux temple",x:900,y:14800,skin:4,a:1.6},{id:"ren",name:"Ren",role:"Ancien chasseur d'ombre",x:4500,y:1200,skin:3,a:1.6}],wf=bf.map(r=>({...r,x:Math.round(r.x*1),y:Math.round(r.y*1)})),Al=[{id:"m1",title:"Premier contact",giver:"lina",intro:[["lina","Te voil\xE0 r\xE9veill\xE9, enfin. Je suis Haruka, gardienne du sanctuaire des Chasseurs d'ombre. Te souviens-tu de quelque chose ?"],["hero","Une lumi\xE8re violette... et une voix qui m'appelait depuis l'ombre."],["lina","La Porte d'Ombre, le grand torii du nord. Elle s'est ouverte il y a trois nuits. Depuis, des Soldats de l'Ombre descendent dans les rues de Yoruzato."],["lina","Ton \xC9veil t'a donn\xE9 une arme n\xE9e de l'ombre. Seuls les \xC9veill\xE9s peuvent blesser ces cr\xE9atures. Tu es peut-\xEAtre notre dernier espoir."],["lina","Premi\xE8re \xE9preuve : le march\xE9 aux lanternes, \xE0 l'est. Des soldats y retiennent les marchands. Suis la colonne de lumi\xE8re violette, chasseur, et chasse-les."]],obj:"Chasser les Soldats de l'Ombre du march\xE9 aux lanternes",where:{x:2050,y:0,r:520},groups:[[["s_grunt",6]]],outro:[["lina","Bien combattu ! Les marchands sont saufs. Mais ces soldats n'agissent pas seuls : un chef les commande, venu de la Porte."],["lina","Daigo le Vieux se souvient de ce que le sanctuaire a oubli\xE9. Il tient son \xE9tal \xE0 l'ouest du carrefour. Va le voir."]],xp:80},{id:"m2",title:"Lames sous la pluie",giver:"sam",intro:[["sam","Alors c'est toi, le nouvel \xC9veill\xE9... Regarde la marque sur leurs armures : c'est le sceau de Kurogane, le Gardien de la Porte."],["sam","Kurogane fut le plus grand ma\xEEtre de sabre du sanctuaire. Il a franchi la Porte il y a dix ans pour la sceller de l'int\xE9rieur, et il n'en est jamais revenu. Aujourd'hui, c'est lui qui m\xE8ne l'arm\xE9e de l'ombre."],["sam","Ses lieutenants, des assassins et des archers d'ombre, se cachent dans les ruelles de la pluie, \xE0 l'ouest. Abats-les et la route du nord s'ouvrira."],["hero","Compris. Je m'en occupe."]],obj:"Abattre les lieutenants de Kurogane dans les ruelles de la pluie",where:{x:-2150,y:0,r:420},groups:[[["s_assassin",3],["s_archer",2]],[["s_assassin",2],["s_grunt",3]]],outro:[["lina","Les lieutenants sont tomb\xE9s. ... \xC9coute. Kurogane \xE9tait mon ma\xEEtre. C'est lui qui m'a appris \xE0 tenir une lame."],["lina","L'Ombre l'a corrompu. Je ne te demande pas de le sauver, chasseur. Je te demande de l'arr\xEAter."],["lina","Kaito, notre \xE9claireur, a surveill\xE9 la Porte depuis les toits. Retrouve-le, il t'attend dans l'impasse \xE0 l'est de l'avenue."]],xp:140},{id:"m3",title:"La Porte de l'Ombre",giver:"kaito",intro:[["kaito","Chasseur ! J'ai guett\xE9 la Porte depuis les toits toute la nuit. Elle se dresse tout au bout de l'avenue."],["kaito","Attends-toi \xE0 des chevaliers d'ombre et \xE0 des brutes. Et Kurogane ne se bat pas comme les autres : quand son souffle faiblit, l'Ombre le change de forme."],["kaito","Un conseil : esquive ses attaques rouges au tout dernier instant. Une esquive parfaite ralentit le temps, et ta riposte frappe bien plus fort."],["hero","Merci, Kaito. C'est moi qui le ram\xE8nerai."]],obj:"Franchir la Porte de l'Ombre et vaincre Kurogane",where:{x:pt.x,y:pt.y,r:800},groups:[[["s_knight",2],["s_brute",2]],[["s_boss",1]]],bossCine:[["narr","Le sol tremble. Les ombres se resserrent autour de la Porte, comme si elle respirait.",[0,-1250,5,0,-2350,7]],["vargas","Encore un \xC9veill\xE9... Dix ans que j'attends derri\xE8re cette Porte. Dix ans de silence.",[260,-1750,2.2,0,-2350,3.4]],["hero","Kurogane ! Haruka m'envoie. Elle te demande de t'arr\xEAter.",null],["vargas","Haruka... Elle a donc surv\xE9cu. Alors dis-lui que le Gardien ne dort jamais. Viens, chasseur. Montre-moi ce que l'Ombre t'a donn\xE9.",[-300,-1850,2.8,0,-2350,3.2]]],outro:[["narr","Kurogane s'agenouille. L'ombre quitte son armure, et la Porte se referme dans un grondement sourd.",[0,-1500,6,0,-2350,8]],["vargas","...Merci. Je sentais l'Ombre ramper dans mon esprit. Je n'avais plus la force de lui r\xE9sister seul.",[200,-1950,2,0,-2350,2.8]],["lina","Kurogane est libre. Yoruzato est sauv\xE9, chasseur. Tu as accompli ce que le sanctuaire n'a pas su faire en dix ans.",null],["lina","Mais d'autres Portes s'ouvriront, j'en suis s\xFBre. Si tu veux continuer \xE0 chasser, je te confierai des missions plus dangereuses.",null]],xp:320,chapterEnd:!0}];for(let r of Al)r.id!=="m3"&&(r.where.x=Math.round(r.where.x*1),r.where.y=Math.round(r.where.y*1)),r.where.r=Math.round(r.where.r*1);var gt=[{id:"q_mira",title:"Le pavillon de soins assi\xE9g\xE9",giver:"mira",req:1,intro:[["mira","Chasseur ! Je suis Mio, gu\xE9risseuse du sanctuaire. J'ai install\xE9 un pavillon de soins au bout de l'avenue sud, pour les bless\xE9s de la Porte."],["mira","Des Soldats de l'Ombre r\xF4dent autour, attir\xE9s par les \xC9veill\xE9s bless\xE9s. Ils sentent leur \xE9nergie. Si rien n'est fait, ils entreront."],["hero","Je m'en charge. Reste \xE0 l'abri."]],obj:"Prot\xE9ger le pavillon de soins de Mio des Soldats de l'Ombre",where:{x:0,y:3500,r:450},groups:[[["s_grunt",5]]],outro:[["mira","Merci ! Mes patients dorment enfin tranquilles. Que les esprits du sanctuaire veillent sur toi."]],xp:70,tp:1},{id:"q_kaito",title:"Les feux de signal \xE9teints",giver:"kaito",req:1,intro:[["kaito","Chasseur, j'ai un souci. Mon tour de guet, dans la grande rue \xE0 l'est, ne r\xE9pond plus. Sans ses feux de signal, le sanctuaire ne voit plus rien du village."],["kaito","Des archers d'ombre l'ont investie, et des assassins couvrent leurs arri\xE8res. Ils veulent nous rendre aveugles avant l'assaut final."],["hero","Je rallume les feux."]],obj:"Reprendre la tour de guet de Kaito aux archers de l'ombre",where:{x:4500,y:-1100,r:450},groups:[[["s_archer",3]],[["s_assassin",2],["s_archer",1]]],outro:[["kaito","Les feux brillent de nouveau ! Je revois tout le village. Tu vaux mieux que dix guetteurs, chasseur."]],xp:110,tp:1},{id:"q_ren",title:"L'ancien du sanctuaire",giver:"ren",req:2,intro:[["ren","Je te reconnais, tu portes l'\xE9clat de l'\xC9veil. Moi, c'est Ren. J'\xE9tais chasseur d'ombre, dans la troupe de Kurogane, il y a dix ans."],["ren","Je suis rest\xE9 de ce c\xF4t\xE9 de la Porte. Un l\xE2che. Depuis, un chevalier d'ombre r\xF4de dans le quartier ouest. Je crois que c'est un de nos anciens camarades."],["ren","Tue-le, chasseur. Rends-lui la paix. C'est le seul adieu que je peux lui offrir."],["hero","Je le ferai. Pour lui, et pour toi."]],obj:"Lib\xE9rer l'ancien camarade de Ren, devenu chevalier d'ombre",where:{x:-4500,y:1500,r:450},groups:[[["s_knight",1],["s_grunt",3]],[["s_knight",1],["s_brute",1]]],outro:[["ren","...C'est fini pour lui. Merci. Kurogane aussi m\xE9rite cette paix. Va jusqu'au bout, chasseur."]],xp:150,tp:2},{id:"q_echo",title:"L'\xE9cho de Kurogane",giver:"lina",req:3,intro:[["lina","Chasseur, les pr\xEAtres du sanctuaire sentent une r\xE9sonance sur l'esplanade de la Porte. Les restes de l'arm\xE9e de l'ombre y reforment leurs rangs."],["lina","Kurogane n'est plus l\xE0 pour les commander, mais l'Ombre, elle, ne s'\xE9teint jamais. \xC9teins cet \xE9cho avant qu'il ne grandisse."]],obj:"Dissiper l'\xE9cho de l'arm\xE9e de l'ombre devant la Porte",where:{x:pt.x,y:pt.y,r:800},groups:[[["s_knight",2],["s_brute",2]],[["s_assassin",3],["s_archer",2]]],outro:[["lina","L'\xE9cho s'est tu. Kurogane peut enfin reposer en paix, gr\xE2ce \xE0 toi. Le sanctuaire te doit beaucoup, chasseur."]],xp:200,tp:2}];gt.push({id:"q_kitsune",title:"Le Kitsune aux Neuf Queues",giver:"sam",req:3,intro:[["sam","Chasseur, \xE9coute un vieux marchand. Dans les collines \xE0 l'ouest r\xF4de un kitsune, un renard-esprit \xE0 neuf queues. Les caravanes n'osent plus passer."],["sam","On dit que celui qui le terrasse gagne son respect : il se laisse alors chevaucher, plus vite que le vent. Les anciens l'ont fait, jadis."],["hero","Un renard g\xE9ant comme monture ? Je m'en occupe."]],obj:"Vaincre le Kitsune aux Neuf Queues pour pouvoir le chevaucher",where:{x:-2600,y:3300,r:500},groups:[[["s_grunt",3]],[["s_kitsune",1]]],outro:[["sam","Il s'incline devant toi... Il te reconna\xEEt. Appuie sur la touche de monture : il viendra, et tu iras plus vite que n'importe quel cheval. Prends-en soin !"]],xp:260,tp:2});gt.push({id:"q_akira",title:"Les ombres de Shirogane",giver:"akira",req:3,intro:[["akira","Un chasseur sur la place de la Lune ? Enfin ! Je m'appelle Akira, je vends des nouvelles \xE0 Shirogane, la ville blanche."],["akira","Depuis la chute de Kurogane, des soldats d'ombre errent dans nos grandes avenues. Ils guettent les toits, les ruelles, et les marchands n'osent plus ouvrir."],["akira","Le grand carrefour, au sud de la place, est leur repaire. Chasse-les, et les lanternes se rallumeront."],["hero","Je m'en occupe."]],obj:"Chasser les ombres du grand carrefour de Shirogane",where:{x:0,y:15100,r:520},groups:[[["s_assassin",3],["s_archer",2]],[["s_knight",2],["s_brute",1]]],outro:[["akira","Le carrefour est libre ! Les lanternes de Shirogane brillent de nouveau. Les marchands te devront bien des repas, chasseur."]],xp:220,tp:2});gt.push({id:"q_hana",title:"Le march\xE9 aux fleurs",giver:"hana",req:3,intro:[["hana","Bonjour, chasseur ! Moi c'est Hana, je vends des fleurs sur la place ouest de Shirogane. Enfin... je vendais."],["hana","Des ombres rapides comme des chats esquivent tout ! Elles ont pi\xE9tin\xE9 mes \xE9tals. Des mages les aident, avec leurs sceaux sur le sol."],["hana","Fais attention aux cercles lumineux par terre : ils explosent. Et ne frappe pas trop vite, les ombres fuyantes se d\xE9robent."],["hero","Compris. Je nettoie la place."]],obj:"Nettoyer le march\xE9 aux fleurs de Hana : ombres fuyantes et mages",where:{x:-800,y:12700,r:300},groups:[[["s_dodger",3]],[["s_grunt",2],["s_mage",1]]],outro:[["hana","Mes fleurs ont surv\xE9cu, presque toutes ! Tiens, elles ne sont pas \xE0 vendre, mais ma gratitude, elle, est sinc\xE8re."]],xp:180,tp:1});gt.push({id:"q_goro",title:"Le ramen vol\xE9",giver:"goro",req:4,intro:[["goro","Chasseur ! Goro, cuisinier de ramen. Mon grand chaudron de bouillon a \xE9t\xE9 vol\xE9 par une bande d'ombres, \xE0 l'est de la ville."],["goro","Des assassins rapides et des archers sur les toits. Rapporte-moi mon bouillon, et je te nourris \xE0 vie !"],["hero","Un chaudron de bouillon... Allons-y."]],obj:"R\xE9cup\xE9rer le chaudron de Goro : assassins, ombres fuyantes et archers",where:{x:3400,y:12700,r:300},groups:[[["s_assassin",3]],[["s_dodger",2],["s_archer",2]]],outro:[["goro","Mon bouillon ! Intact ! Tu es le meilleur chasseur de Shirogane. Ton prochain bol est offert, et le suivant aussi."]],xp:240,tp:1});gt.push({id:"q_setsuna",title:"L'invocateur du vieux temple",giver:"setsuna",req:5,intro:[["setsuna","Je suis Setsuna, gardienne du vieux temple de Shirogane. Un invocateur d'ombres s'est install\xE9 dans les ruines, au nord-ouest."],["setsuna","Il appelle sans cesse des soldats. Tue-le en premier, sinon tu seras submerg\xE9. Des mages le prot\xE8gent."],["hero","Je commence par l'invocateur. Merci du conseil."]],obj:"Vaincre l'invocateur du vieux temple et ses mages",where:{x:-1500,y:15100,r:300},groups:[[["s_summoner",1],["s_grunt",2]],[["s_mage",2],["s_summoner",1]]],outro:[["setsuna","Le temple est enfin silencieux. Les anciens esprits te remercient, chasseur. Cette victoire ne sera pas oubli\xE9e."]],xp:320,tp:2});for(let r of gt)(r.where.x!==pt.x||r.where.y!==pt.y)&&(r.where.x=Math.round(r.where.x*1),r.where.y=Math.round(r.where.y*1)),r.where.r=Math.round(r.where.r*1);var Mf={lina:{done:[["Kurogane est tomb\xE9, mais l'Ombre ne dort jamais. Parle-moi quand tu seras pr\xEAt pour une mission plus dangereuse, chasseur."]],wait:["Concentre-toi sur ton objectif, chasseur. La colonne de lumi\xE8re violette te guide jusqu'aux Soldats de l'Ombre.","Chaque \xC9veill\xE9 compte. Ne te fais pas tuer dans une ruelle, le sanctuaire a d\xE9j\xE0 assez de pertes."]},sam:{wait:["Les affaires vont mal depuis la Porte. Mais les chasseurs ont toujours fait tourner le commerce.","Garde ton arme pr\xE8s de toi, \xC9veill\xE9. Les rues ne sont plus s\xFBres depuis que l'ombre y r\xF4de."],done:["Tu as chang\xE9 les choses, chasseur. Les gens recommencent \xE0 sortir de chez eux, m\xEAme la nuit."]},kaito:{wait:["Depuis les toits, je vois tout le village. Les Soldats de l'Ombre craignent la lumi\xE8re des lanternes.","Si tu cherches une cible, suis la colonne de lumi\xE8re violette."],done:["Kurogane \xE0 terre... j'ai tout vu depuis les toits. M\xEAme le sanctuaire n'a jamais vu \xE7a."]},mira:{wait:["Bois de l'eau et repose-toi entre deux combats, chasseur. L'\xC9veil use le corps plus qu'on ne le croit.","Le sanctuaire manque de gu\xE9risseurs. Je fais ce que je peux."],done:["Merci encore pour le pavillon de soins. Reviens me voir si tu es bless\xE9."]},yuki:{wait:["Trousses de secours, adr\xE9naline, plaques de blindage : tout ce qu'il faut pour revenir en vie, chasseur."]},tetsu:{wait:["Un bon chasseur, c'est d'abord une bonne lame. Regarde mon \xE9tabli."]},hayato:{wait:["Aucune mission annexe disponible pour l'instant. Avance dans l'histoire, de nouveaux contrats arriveront \xE0 la guilde.","La guilde de Shirogane tient les registres de tous les contrats des chasseurs."],done:["Tous les contrats sont remplis pour le moment. Reviens apr\xE8s ta prochaine mission."]},akira:{wait:["Shirogane ne dort jamais, chasseur. Les enseignes brillent toute la nuit, mais les ruelles, elles, ne sont pas s\xFBres.","Si tu aimes les hauteurs, les petits immeubles ont des toits plats. On y voit toute la ville."],done:["Les avenues sont plus calmes depuis ton passage. Reviens quand tu veux, la ville t'est ouverte."]},hana:{wait:["Les fleurs de Shirogane ne se fanent jamais vraiment. Elles attendent juste que la ville se calme.","Si tu vois un cercle lumineux par terre, \xE9loigne-toi vite : c'est le sceau d'un mage."],done:["Ma place est de nouveau fleurie, gr\xE2ce \xE0 toi !"]},goro:{wait:["Un bon bouillon, \xE7a mijote toute la nuit. Un bon chasseur, \xE7a se repose avant de repartir.","Les ramen de Goro r\xE9chauffent m\xEAme les ombres. Enfin, presque."],done:["Mon chaudron est revenu. Ton bol est toujours pr\xEAt."]},setsuna:{wait:["Les ombres craignent le chant du vieux temple. Mais l'invocateur l'a fait taire.","Le temple est ancien. Chaque pierre se souvient d'un chasseur."],done:["Le temple chante de nouveau. Merci, chasseur."]},ren:{wait:["J'ai pos\xE9 mon arme le jour o\xF9 j'ai quitt\xE9 la Porte. Aujourd'hui, c'est \xE0 toi de porter la lumi\xE8re.","Les ombres ont de la m\xE9moire, chasseur. M\xE9fie-toi de ce qu'elles te montrent."],done:["Gr\xE2ce \xE0 toi, un ancien ami repose en paix. Je ne l'oublierai pas."]}},Ef={doors:Ml,rooms:Kn,walk:El,lots:xf,bounds:[$t,Ht,Tl,kl],k:1};var __STORY=((MISSIONS,SIDE_QUESTS,CHAT)=>{const __TEXT=(()=>{const module={exports:{}};'use strict';
+)`);var Hd=lr.db.prepare("INSERT OR IGNORE INTO friends (player_id, friend_id) VALUES (?, ?)"),Kd=lr.db.prepare("DELETE FROM friends WHERE player_id = ? AND friend_id = ?"),Bo=lr.db.prepare("SELECT f.friend_id AS id, p.name AS name, p.level AS level FROM friends f JOIN players p ON p.account_id = f.friend_id WHERE f.player_id = ?"),zd=lr.db.prepare("SELECT account_id AS id, name FROM players WHERE name = ? COLLATE NOCASE"),gn=4,Yd=1500,Kr=new Map,ft=new Map,Gd=1,Wd=new Set(["soc_list","soc_invite","soc_accept","soc_decline","soc_leave","soc_kick","soc_friend","soc_unfriend","soc_whisper","soc_pchat"]),Y=(r,e)=>r.send({t:"note",m:e}),zr=(r,e)=>r.send({t:"chat",n:"",m:e,sys:1}),Hr=(r,e)=>String(r||"").replace(/[\u0000-\u001f\u007f<>]/g,"").trim().slice(0,e);function Ze(r){return r.partyId&&Kr.get(r.partyId)||null}function or(r,e){let t=new Map(e().map(s=>[s.id,s]));return[...r.members].map(s=>t.get(s)).filter(Boolean)}function xn(r,e){let t=Ze(r);if(r.partyId=0,!!t){if(t.members.delete(r.id),!t.members.size){Kr.delete(t.id);return}if(t.leader===r.id&&(t.leader=[...t.members][0]),e){let s=or(t,e);for(let n of s)zr(n,`${r.name} a quitt\xE9 le groupe.`);s.length===1&&(s[0].partyId=0,Kr.delete(t.id),zr(s[0],"Le groupe est dissous."))}}}function Uo(r,e,t,s){let n=Ze(r);return n?or(n,s).filter(i=>i.id!==r.id&&i.alive&&i.world===r.world&&Math.hypot(i.x-e,i.y-t)<=Yd):[]}function Po(r,e){let t=Ze(r),s=ft.get(r.id),n=new Map(e().map(i=>[i.id,i]));return{t:"soc",who:[...n.values()].filter(i=>i.id!==r.id).map(i=>({id:i.id,name:i.name,level:i.level,mode:i.world?i.world.mode:""})),party:t?{leader:t.leader,members:or(t,e).map(i=>({id:i.id,name:i.name,level:i.level,hp:Math.round(i.hp),mhp:Math.round(i.maxHp)}))}:null,friends:Bo.all(r.id).map(i=>({id:i.id,name:i.name,level:i.level,online:n.has(i.id)?1:0})),invite:s&&Date.now()-s.t<6e4?{from:s.name}:null}}function yn(r,e){let t=Hr(r,24).toLowerCase();return t&&e().find(s=>s.name.toLowerCase()===t)||null}function Vd(r,e,t){switch(e.t){case"soc_list":return r.send(Po(r,t));case"soc_invite":{let s=yn(e.name,t);if(!s)return Y(r,"Joueur introuvable (il doit \xEAtre en ligne).");if(s.id===r.id)return Y(r,"Tu ne peux pas t'inviter toi-m\xEAme.");if(s.partyId&&s.partyId===r.partyId)return Y(r,`${s.name} est d\xE9j\xE0 dans ton groupe.`);if(s.partyId)return Y(r,`${s.name} est d\xE9j\xE0 dans un autre groupe.`);let n=Ze(r);return n&&n.leader!==r.id?Y(r,"Seul le chef du groupe peut inviter."):n&&n.members.size>=gn?Y(r,`Groupe complet (${gn} joueurs max).`):(ft.set(s.id,{from:r.id,name:r.name,t:Date.now()}),Y(r,`Invitation envoy\xE9e \xE0 ${s.name}.`),s.send({t:"soc_inv",from:r.name}),zr(s,`${r.name} t'invite dans son groupe : tape /oui pour accepter ou /non pour refuser.`))}case"soc_accept":{let s=ft.get(r.id);if(!s||Date.now()-s.t>6e4)return ft.delete(r.id),Y(r,"Aucune invitation en attente.");ft.delete(r.id);let n=t().find(a=>a.id===s.from);if(!n)return Y(r,"Le joueur qui t'a invit\xE9 est parti.");if(r.partyId)return Y(r,"Quitte d'abord ton groupe.");let i=Ze(n);if(i||(i={id:Gd++,leader:n.id,members:new Set([n.id])},Kr.set(i.id,i),n.partyId=i.id),i.members.size>=gn)return Y(r,"Ce groupe est complet.");i.members.add(r.id),r.partyId=i.id;for(let a of or(i,t))zr(a,`${r.name} a rejoint le groupe ! L'XP des monstres est partag\xE9e.`);return}case"soc_decline":{let s=ft.get(r.id);if(ft.delete(r.id),s){let n=t().find(i=>i.id===s.from);n&&Y(n,`${r.name} a refus\xE9 ton invitation.`)}return Y(r,"Invitation refus\xE9e.")}case"soc_leave":return Ze(r)?(xn(r,t),Y(r,"Tu as quitt\xE9 le groupe.")):Y(r,"Tu n'es dans aucun groupe.");case"soc_kick":{let s=Ze(r);if(!s||s.leader!==r.id)return Y(r,"Seul le chef peut exclure.");let n=t().find(i=>i.id===Number(e.id));return!n||n.partyId!==r.partyId||n.id===r.id?void 0:(xn(n,t),Y(n,"Tu as \xE9t\xE9 exclu du groupe."),Y(r,`${n.name} a \xE9t\xE9 exclu.`))}case"soc_friend":{let s=yn(e.name,t);if(!s){let n=zd.get(Hr(e.name,24));n&&(s=n)}return s?s.id===r.id?Y(r,"C'est toi !"):Bo.all(r.id).length>=50?Y(r,"Liste d'amis pleine (50)."):(Hd.run(r.id,s.id),Y(r,`${s.name} est maintenant dans tes amis.`)):Y(r,"Joueur introuvable.")}case"soc_unfriend":return Kd.run(r.id,Number(e.id)||0),r.send(Po(r,t));case"soc_whisper":{let s=Hr(e.m,120);if(!s)return;let n=Date.now();if(n-(r.lastChat||0)<700)return;r.lastChat=n;let i=yn(e.name,t);return i?(i.send({t:"chat",n:r.name,m:s,w:1}),r.send({t:"chat",n:"\xE0 "+i.name,m:s,w:1})):Y(r,"Joueur introuvable (il doit \xEAtre en ligne).")}case"soc_pchat":{let s=Ze(r),n=Hr(e.m,120);if(!s)return Y(r,"Tu n'es dans aucun groupe.");if(!n)return;let i=Date.now();if(i-(r.lastChat||0)<700)return;r.lastChat=i;for(let a of or(s,t))a.send({t:"chat",n:r.name,m:n,party:1});return}default:return}}function Xd(r,e,t,s){return 1+Math.min(3,Uo(r,e,t,s).length)*.1}function Jd(r,e,t,s){let n=new Set(r.map(i=>i.id));for(let i of r)for(let a of Uo(i,e.x,e.y,s)){if(n.has(a.id))continue;n.add(a.id);let o=Do.monsterRewards(e.level,e.d,e.champion),l=Math.max(1,Math.floor(o.xp*.5*Do.levelFactor(e.level-a.level)*(a.pas.xp||1))),c=a.gainXp(l);a.send({t:"note",m:`+${l} XP (groupe)`}),c&&t.emit({e:"lvl",x:a.x,y:a.y,id:a.id}),a.meDirty=!0,a.dirty=!0}}qo.exports={ACTIONS:Wd,handle:Vd,leave:xn,xpBonus:Xd,shareXp:Jd}});var Mn=$((ip,Ho)=>{"use strict";x();y();var Qd=we(),Zd=Je(),{sync:eh}=Bt(),th=new Set(["trade_req","trade_accept","trade_decline","trade_add","trade_remove","trade_gold","trade_ok","trade_cancel"]),jo=12,wn=new Map,jt=new Map,rh=1,ge=(r,e)=>r.send({t:"note",m:e});function Fo(r){return r.tradeId&&wn.get(r.tradeId)||null}var $o=(r,e)=>r.a===e.id?"a":"b";function sh(r,e,t){let s=$o(r,e),n=s==="a"?"b":"a",i=t.get(r[n]),a=t.get(r[s]),o=(l,c)=>({items:[...r.offer[l].items].filter(u=>c&&c.items.has(u)).map(u=>c.clientItem(u)),gold:r.offer[l].gold,ok:r.ok[l]?1:0});return{t:"trade",with:i?i.name:"?",mine:o(s,a),theirs:o(n,i)}}function Yr(r,e){for(let t of[r.a,r.b]){let s=e.get(t);s&&s.send(sh(r,s,e))}}function cr(r,e,t){wn.delete(r.id);for(let s of[r.a,r.b]){let n=e.get(s);n&&(n.tradeId=0,n.send({t:"trade",closed:1}),t&&ge(n,t))}}function nh(r,e){jt.delete(r.id);let t=Fo(r);t&&cr(t,new Map(e().map(s=>[s.id,s])),`\xC9change annul\xE9 (${r.name} est parti).`)}function ih(r,e){let t=String(r||"").replace(/[\u0000-\u001f\u007f<>]/g,"").trim().toLowerCase();return t&&e.find(s=>s.name.toLowerCase()===t)||null}function ah(r,e){let t=e.get(r.a),s=e.get(r.b);if(!t||!s)return cr(r,e,"\xC9change annul\xE9.");let n=r.offer.a,i=r.offer.b,a=(l,c,u,d)=>{for(let f of c.items)if(!l.items.has(f)||l.isEquipped(f))return"Un objet propos\xE9 n'est plus disponible (ou est \xE9quip\xE9).";return c.gold>l.gold?`${l.name} n'a pas assez de cr\xE9dits.`:l.inventoryCount()-c.items.size+d.items.size>Qd.INVENTORY_SIZE?`Le sac de ${l.name} serait plein.`:null},o=a(t,n,s,i)||a(s,i,t,n);if(o){r.ok.a=r.ok.b=!1,Yr(r,e);for(let l of[t,s])ge(l,o);return}Zd.tx(()=>{let l=[...n.items].map(u=>t.items.get(u)),c=[...i.items].map(u=>s.items.get(u));for(let u of n.items)t.removeItem(u);for(let u of i.items)s.removeItem(u);for(let u of l)s.addItem(u);for(let u of c)t.addItem(u);t.gold+=i.gold-n.gold,s.gold+=n.gold-i.gold}),console.log(`[ECHANGE] ${t.name} (${n.items.size} obj, ${n.gold} cr) <-> ${s.name} (${i.items.size} obj, ${i.gold} cr)`),t.meDirty=s.meDirty=!0,t.dirty=s.dirty=!0,cr(r,e,null);for(let l of[t,s]){try{eh(l)}catch(c){console.error(c)}ge(l,"\xC9change termin\xE9 !")}}function oh(r,e,t){let s=t(),n=new Map(s.map(l=>[l.id,l])),i=Fo(r);switch(e.t){case"trade_req":{if(i)return ge(r,"Tu es d\xE9j\xE0 en \xE9change.");if(!r.alive)return ge(r,"Impossible maintenant.");let l=ih(e.name,s);return!l||l.id===r.id?ge(r,"Joueur introuvable (il doit \xEAtre en ligne)."):l.tradeId?ge(r,`${l.name} est d\xE9j\xE0 en \xE9change.`):(jt.set(l.id,{from:r.id,name:r.name,t:Date.now()}),ge(r,`Demande d'\xE9change envoy\xE9e \xE0 ${l.name}.`),l.send({t:"chat",n:"",m:`${r.name} te propose un \xE9change : tape /echange-oui pour accepter ou /echange-non pour refuser.`,sys:1}),l.send({t:"trade_inv",from:r.name}))}case"trade_decline":{let l=jt.get(r.id);if(jt.delete(r.id),l){let c=n.get(l.from);c&&ge(c,`${r.name} a refus\xE9 l'\xE9change.`)}return}case"trade_accept":{let l=jt.get(r.id);if(jt.delete(r.id),!l||Date.now()-l.t>6e4)return ge(r,"Aucune demande d'\xE9change en attente.");let c=n.get(l.from);if(!c||i||c.tradeId)return ge(r,"\xC9change impossible (le joueur est parti ou occup\xE9).");let u={id:rh++,a:c.id,b:r.id,offer:{a:{items:new Set,gold:0},b:{items:new Set,gold:0}},ok:{a:!1,b:!1},t:Date.now()};return wn.set(u.id,u),c.tradeId=r.tradeId=u.id,Yr(u,n)}default:break}if(!i)return;if(Date.now()-i.t>600*1e3)return cr(i,n,"\xC9change expir\xE9.");let a=$o(i,r),o=i.offer[a];switch(e.t){case"trade_cancel":return cr(i,n,`\xC9change annul\xE9 par ${r.name}.`);case"trade_add":{let l=Math.floor(Number(e.iid));if(!r.items.has(l)||r.isEquipped(l))return ge(r,"Objet indisponible (d\xE9s\xE9quipe-le d'abord).");if(o.items.size>=jo&&!o.items.has(l))return ge(r,`${jo} objets maximum.`);o.items.add(l);break}case"trade_remove":o.items.delete(Math.floor(Number(e.iid)));break;case"trade_gold":o.gold=Math.max(0,Math.min(r.gold,Math.floor(Number(e.gold))||0));break;case"trade_ok":return i.ok[a]=!0,i.ok.a&&i.ok.b?ah(i,n):Yr(i,n);default:return}return i.ok.a=i.ok.b=!1,Yr(i,n)}Ho.exports={ACTIONS:th,handle:oh,cancelFor:nh}});var zo=$((lp,Ko)=>{"use strict";x();y();var Gr={r0:650,r1:1250,h:150},Wr=[],En=[];for(let r=0;r<4;r++){let e=r*Math.PI/2;Wr.push({x0:Math.cos(e)*380,y0:Math.sin(e)*380,x1:Math.cos(e)*650,y1:Math.sin(e)*650,w:240,h0:0,h1:150});let t=e+Math.PI/4;En.push({x:Math.cos(t)*1750,y:Math.sin(t)*1750,r:230,h:300}),Wr.push({x0:Math.cos(t)*1250,y0:Math.sin(t)*1250,x1:Math.cos(t)*1520,y1:Math.sin(t)*1520,w:200,h0:150,h1:300})}function lh(r,e,t){let s=r.x1-r.x0,n=r.y1-r.y0,i=s*s+n*n,a=e-r.x0,o=t-r.y0,l=(a*s+o*n)/i;if(l<0||l>1)return 0;let c=Math.sqrt(i);return Math.abs(a*n-o*s)/c>r.w/2?0:r.h0+(r.h1-r.h0)*l}function ch(r,e){let t=0,s=Math.sqrt(r*r+e*e);s>=Gr.r0&&s<=Gr.r1&&(t=Gr.h);for(let n of En){let i=r-n.x,a=e-n.y;i*i+a*a<=n.r*n.r&&n.h>t&&(t=n.h)}for(let n of Wr){let i=lh(n,r,e);i>t&&(t=i)}return t}Ko.exports={STEP:40,H1:150,H2:300,RING:Gr,RAMPS:Wr,TOWERS:En,heightAt:ch}});var Wo=$((dp,Go)=>{"use strict";x();y();var Yo=we();function uh(r){let e=r>>>0;return()=>{e=e+1831565813>>>0;let t=e;return t=Math.imul(t^t>>>15,t|1),t^=t+Math.imul(t^t>>>7,t|61),((t^t>>>14)>>>0)/4294967296}}function dh(r){let e=[],t=(s,n,i,a,o)=>e.push({x:Math.round(s),y:Math.round(n),r:i,h:a,k:o});if(r==="pvp"){let s=Yo.ARENA_RADIUS;for(let n=0;n<24;n++){let i=Math.PI*2*(n+.5)/24;t(Math.cos(i)*(s-140),Math.sin(i)*(s-140),62,700,"pillar")}for(let n=0;n<8;n++){let i=Math.PI*2*(n+.5)/8+Math.PI*2/48;t(Math.cos(i)*(s-230),Math.sin(i)*(s-230),42,260,"statue")}for(let n=0;n<8;n++){let i=Math.PI*2*(n+.5)/8;t(Math.cos(i)*s*.62,Math.sin(i)*s*.62,26,110,"brazier")}for(let n=0;n<4;n++){let i=n*Math.PI/2+Math.PI/4;t(Math.cos(i)*1750,Math.sin(i)*1750,34,410,"tbrazier")}}else{let s=Yo.PVE_RADIUS,n=uh(4242),i=[["tree",70,24,650,130],["rock",25,45,110,220],["crate",34,36,110,14],["wreck",8,88,230,30]],a=s/3600*(s/3600);for(let[o,l,c,u,d]of i){let f=Math.round(l*a),h=0,m=0;for(;h<f&&m++<12e3;){let g=n()*Math.PI*2,b=Math.sqrt(n())*(s-260);if(b<700)continue;let E=Math.cos(g)*b,R=Math.sin(g)*b,I=o==="tree"?c+n()*6:o==="crate"?c+n()*d:c+n()*d*.4;e.some(q=>Math.hypot(q.x-E,q.y-R)<q.r+I+150)||(t(E,R,Math.round(I),o==="rock"?Math.round(I*2.2):u,o),h++)}}}return e}Go.exports={build:dh}});var An=$((mp,Jo)=>{"use strict";x();y();var __penv=w.env;(()=>{'use strict';
+// ============================================================
+//  LE MONDE : simulation autoritaire de l'ar\u00e8ne.
+//  Le serveur d\u00e9cide de tout (d\u00e9placements, d\u00e9g\u00e2ts, butin).
+//  Les clients envoient seulement leurs touches.
+// ============================================================
+const R = Me();
+const Social = bn();
+const Trade = Mn();
+const C = we();
+const Terrain = zo();
+const Obstacles = Wo();
+const Items = Qe();
+const Quests = ar();
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const hyp = Math.hypot;
+const WEAPON_IDX = R.WEAPON_IDS;
+const MONSTER_KEYS = Object.keys(R.MONSTERS);
+
+function angDiff(a, b) {
+  let d = a - b;
+  while (d > Math.PI) d -= TAU;
+  while (d < -Math.PI) d += TAU;
+  return d;
+}
+
+/** Distance d'un point (px,py) au segment [(ax,ay),(bx,by)]. */
+function distToSegment(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+class World {
+  constructor(mode = 'pve') {
+    this.mode = mode === 'pvp' ? 'pvp' : 'pve';   // pve : ar\u00e8ne des monstres \u00b7 pvp : ar\u00e8ne des joueurs
+    this.R = this.mode === 'pvp' ? C.ARENA_RADIUS : C.PVE_RADIUS;   // la plaine des monstres est bien plus grande
+    this.obs = Obstacles.build(this.mode);         // colonnes, arbres, rochers\u2026 (bloquent joueurs et tirs)
+    this.hasTerrain = this.mode === 'pvp';         // \u00e9tages et rampes seulement en PvP
+    this.players = new Map();   // id compte -> Player
+    this.monsters = new Map();  // id -> monstre
+    this.projectiles = [];
+    this.zones = [];            // impacts diff\u00e9r\u00e9s (m\u00e9t\u00e9ores des joueurs)
+    this.events = [];           // effets visuels de ce tick
+    this.nextId = 1;
+    this.time = 0;
+    this.tickNo = 0;
+    this.boss = null;
+    this.bossT = C.BOSS_FIRST_DELAY;
+    this.bossRotation = 0;
+    this.zoneBossAt = {};       // id du boss de zone -> temps de r\u00e9apparition
+    this.spawnT = 0;
+    this.spawnIdx = 0;
+    this.cleanT = 0;
+    this.pvpLast = new Map();   // "tueur:victime" -> temps (anti-farm)
+    this.saveT = 0;
+  }
+
+  // ---------------------------------------------------------------
+  //  Gestion des joueurs
+  // ---------------------------------------------------------------
+  addPlayer(p) {
+    p.world = this;
+    this.players.set(p.id, p);
+    p.knownPl = new Set();
+    this.respawn(p, true);
+  }
+  removePlayer(p) {
+    try { Social.leave(p, () => [...this.players.values()]); Trade.cancelFor(p, () => [...this.players.values()]); } catch (e) { console.error(e); }
+    this.players.delete(p.id);
+    try { p.save(); } catch (e) { console.error('Erreur de sauvegarde', e); }
+  }
+  broadcast(msg) { for (const p of this.players.values()) p.send(msg); }
+  system(text) { this.broadcast({ t: 'chat', n: '', m: text, sys: 1 }); }
+  emit(ev) { this.events.push(ev); }
+
+  respawn(p, first) {
+    const a = rnd(0, TAU), d = rnd(30, C.SAFE_RADIUS * 0.6);
+    p.x = Math.cos(a) * d; p.y = Math.sin(a) * d;
+    p.alive = true;
+    p.hp = first ? p.maxHp : Math.ceil(p.maxHp * 0.5);   // on revient \u00e0 moiti\u00e9 de vie apr\u00e8s une mort
+    p.energy = first ? p.maxEnergy : Math.ceil(p.maxEnergy * 0.5);
+    p.invuln = first ? 3 : 2;
+    p.dashT = 0; p.slowT = 0; p.rageT = 0;
+    this.resetSkillState(p);
+    p.input.atk = false;
+    p.reloadT = 0; p.ammo = p.wst.mag; p.bloom = 0; this.sendAmmo(p);
+    if (!first) p.send({ t: 'respawn' });
+  }
+
+  groundAt(x, y) { return this.hasTerrain ? Terrain.heightAt(x, y) : 0; }
+
+  /** Hauteur du joueur (saut, escalade : surcharg\u00e9 par le mode histoire). */
+  vertical(p, dt) { p.h = this.groundAt(p.x, p.y); }
+
+  // Un obstacle fixe bloque le pas, sauf si on s'en \u00e9loigne (pour ne jamais rester coinc\u00e9 dedans).
+  hitsObstacle(p, x, y) {
+    const pr = p.r || 18;
+    for (const o of this.obs) {
+      const R2 = (o.r + pr) * (o.r + pr);
+      const dx = x - o.x, dy = y - o.y, d2 = dx * dx + dy * dy;
+      if (d2 < R2) { const ox = p.x - o.x, oy = p.y - o.y; if (d2 < ox * ox + oy * oy) return true; }
+    }
+    return false;
+  }
+
+  // D\u00e9place p vers (nx, ny) : falaises et obstacles bloquent, on glisse le long du mur.
+  walk(p, nx, ny) {
+    const h0 = p.h || 0, ter = this.hasTerrain;
+    const ok = (x, y) => (!ter || Terrain.heightAt(x, y) - h0 <= Terrain.STEP) && !this.hitsObstacle(p, x, y);
+    if (ok(nx, ny)) { p.x = nx; p.y = ny; }
+    else if (ok(nx, p.y)) p.x = nx;
+    else if (ok(p.x, ny)) p.y = ny;
+  }
+
+  // D\u00e9placement instantan\u00e9 (translation, charge) : on avance par petits pas et on s'arr\u00eate devant un mur.
+  walkLine(p, nx, ny) {
+    const sx = p.x, sy = p.y, n = 12;
+    for (let i = 1; i <= n; i++) {
+      const bx = p.x, by = p.y;
+      this.walk(p, sx + (nx - sx) * i / n, sy + (ny - sy) * i / n);
+      if (p.x === bx && p.y === by) break;
+    }
+    if (this.mode !== 'story') p.h = this.groundAt(p.x, p.y);   // en histoire la hauteur vient du saut / des toits
+  }
+
+  inSafe(e) { return e.x * e.x + e.y * e.y < C.SAFE_RADIUS * C.SAFE_RADIUS; }
+
+  // ---------------------------------------------------------------
+  //  Entr\u00e9es des joueurs (valid\u00e9es : on ne fait jamais confiance au client)
+  // ---------------------------------------------------------------
+  setInput(p, m) {
+    let mx = Number(m.mx), my = Number(m.my), aim = Number(m.aim);
+    if (!Number.isFinite(mx)) mx = 0;
+    if (!Number.isFinite(my)) my = 0;
+    mx = clamp(mx, -1, 1); my = clamp(my, -1, 1);
+    const l = hyp(mx, my);
+    if (l > 1) { mx /= l; my /= l; }
+    p.input.mx = mx; p.input.my = my;
+    if (Number.isFinite(aim)) p.aim = Math.atan2(Math.sin(aim), Math.cos(aim));   // ram\u00e8ne l'angle dans [-\u03c0, \u03c0] (un clamp faussait la direction apr\u00e8s un tour complet)
+    const pit = Number(m.pit);
+    if (Number.isFinite(pit)) p.pitch = clamp(pit, -1.2, 1.2);
+    if (p.cheats && p.cheats.aim) {          // triche admin : vis\u00e9e automatique sur la cible la plus proche
+      let best = null, bd = 2200;
+      for (const t of this.targetsFor(p)) {
+        if (t.hp <= 0 || t.dead) continue;
+        const d = hyp(t.x - p.x, t.y - p.y);
+        if (d < bd) { bd = d; best = t; }
+      }
+      if (best) p.aim = Math.atan2(best.y - p.y, best.x - p.x);
+    }
+    // cible sous le viseur, vue par le client (valid\u00e9e plus tard au moment du tir)
+    const tg = Number(m.tg);
+    if (Number.isFinite(tg) && tg > 0 && (m.tk === 'm' || m.tk === 'p')) { p.tgId = tg; p.tgKind = m.tk; p.tgAt = Date.now(); }
+    else { p.tgId = 0; p.tgKind = ''; }
+    p.input.atk = m.atk === true || m.atk === 1;
+    p.input.jmp = m.jmp === true || m.jmp === 1;
+  }
+
+  attOf(p) {
+    const rage = (p.rageT > 0 ? p.rageAtk : 0) + (p.warT > 0 ? p.warAtk : 0);
+    return { atk: p.st.atk * (1 + rage), crit: p.st.crit, cdmg: p.st.cdmg, execute: p.st.sp.execute, lifesteal: p.st.sp.lifesteal, src: p };
+  }
+
+  /** Remet \u00e0 z\u00e9ro parade / combo / charge / \u00e9tourdissement (mort, r\u00e9apparition). */
+  resetSkillState(p) {
+    p.parryT = 0; p.parryCd = 0; p.riposteT = 0;
+    p.combo = 0; p.streak = 0; p.comboT = 0;
+    p.charging = false; p.chargeT = 0; p.chargeHold = 0; p.chargeCd = 0;
+    p.stunT = 0;
+    p.warT = 0; p.warRed = 0; p.warAtk = 0; p.shield = 0; p.shieldT = 0; p.regenT = 0;
+  }
+  cancelCharge(p) { p.charging = false; p.chargeT = 0; p.chargeHold = 0; }
+  /** Un joueur peut-il agir (attaquer, lancer un sort, esquiver...) ? */
+  canAct(p) { return p.alive && p.stunT <= 0; }
+
+  targetsFor(src) {
+    const out = [];
+    if (src.isPlayer) {
+      for (const m of this.monsters.values()) if (!m.dead) out.push(m);
+      if (this.mode === 'pvp') for (const q of this.players.values()) if (q !== src && q.alive) out.push(q);
+    } else {
+      for (const q of this.players.values()) if (q.alive) out.push(q);
+    }
+    return out;
+  }
+
+  inCone(ox, oy, ang, range, arc, t) {
+    const dx = t.x - ox, dy = t.y - oy;
+    const d = hyp(dx, dy);
+    if (d > range + t.r) return false;
+    if (d < t.r + 6) return true;
+    const half = (arc * Math.PI) / 360 + Math.asin(Math.min(1, t.r / d));
+    return Math.abs(angDiff(Math.atan2(dy, dx), ang)) <= half;
+  }
+
+  // ---------------------------------------------------------------
+  //  D\u00e9g\u00e2ts
+  // ---------------------------------------------------------------
+  damage(src, att, tgt, mult, o = {}) {
+    if (tgt.dead || tgt.hp <= 0) return 0;
+    const tp = tgt.isPlayer === true;
+    if (this.mode === 'story' && !o.proj && src && Math.abs((src.h || 0) - (tgt.h || 0)) > 120) return 0;   // histoire : pas de corps \u00e0 corps entre le sol et un toit
+    if (tp) {
+      if (!tgt.alive || this.inSafe(tgt)) return 0;
+      if (!o.proj && src.isPlayer && Math.abs((src.h || 0) - (tgt.h || 0)) > 120) return 0;   // corps \u00e0 corps : pas \u00e0 travers un \u00e9tage
+      if (tgt.invuln > 0) {
+        if (tgt.dodgeT > 0) {
+          this.emit({ e: 'dodge', x: tgt.x, y: tgt.y, id: tgt.id });
+          if (this.onDodged) this.onDodged(tgt, src, o);   // mode histoire : esquive parfaite
+        }
+        return 0;
+      }
+      if (src.isPlayer && (src === tgt || this.mode !== 'pvp')) return 0;
+      if (o.parry && tgt.parryT > 0 && this.tryParry(src, tgt, o)) return 0;
+    }
+    if (!tp && tgt.phaseInvuln > 0) return 0;     // boss qui change de phase : intouchable un court instant
+    let raw = att.atk * mult * rnd(0.92, 1.08);
+    // m\u00e9canique propre \u00e0 l'arme (coups de base d'un joueur)
+    const wp = src.isPlayer && o.basic ? R.WEAPONS[src.st && src.st.weapon] : null;
+    let critP = att.crit;
+    if (wp) {
+      if (wp.critBonus) critP += wp.critBonus;
+      const d0 = hyp(tgt.x - src.x, tgt.y - src.y);
+      if (wp.nearDist && d0 <= wp.nearDist) raw *= wp.nearMult;
+      if (wp.farDist && d0 >= wp.farDist) raw *= wp.farMult;
+    }
+    const crit = Math.random() * 100 < critP;
+    if (crit) raw *= att.cdmg / 100;
+    const red = Math.max(att.atk / (att.atk + 0.7 * tgt.def), 0.08);
+    let dmg = raw * red;
+    if (tp && src.isPlayer) dmg *= C.PVP_DAMAGE_MULT;
+    if (src.isPlayer && att.execute && tgt.hp < tgt.maxHp * 0.3) dmg *= 1 + att.execute / 100;
+    // passifs de classe et effets de comp\u00e9tence
+    if (tp) {
+      if (tgt.pas.dmgTaken) dmg *= tgt.pas.dmgTaken;      // Guerrier : Peau de fer
+      if (tgt.element === 'terre') { const es = R.elementStats('terre', tgt.elRanks.terre); dmg *= es.dmgTaken; if (es.reflect && src.isMonster && src.hp > 0) tgt._reflect = (tgt._reflect || 0) + dmg * es.reflect; }   // \u00e9l\u00e9ment Terre
+      if (tgt.warT > 0) dmg *= 1 - tgt.warRed;                           // Cri de guerre
+    }
+    if (src.isPlayer) {
+      const pa = src.pas;
+      if (pa.farDmg > 1 && hyp(tgt.x - src.x, tgt.y - src.y) > pa.farDist) dmg *= pa.farDmg; // Archer : \u0152il d'aigle \u00b7 arbre : Tireur d'\u00e9lite
+      if (pa.dmgPct) dmg *= 1 + pa.dmgPct;                                                  // arbre : Tir soutenu
+    }
+    let kind = o.k | 0;
+    if (!tp && tgt.stunT > 0) { dmg *= R.PARRY.stunDmg; if (!kind) kind = 4; }
+    dmg = Math.max(1, Math.floor(dmg));
+    const res = this.applyDamage(src, tgt, dmg, crit, { ...o, k: kind }, att);
+    if (tp && tgt._reflect) {                      // \u00e9l\u00e9ment Blind\u00e9 (rang 25+) : une part des d\u00e9g\u00e2ts revient \u00e0 l'attaquant
+      const rf = Math.floor(tgt._reflect); tgt._reflect = 0;
+      if (rf > 0 && src.isMonster && src.hp > 0 && !src.dead) this.applyDamage(tgt, src, rf, false, { noElem: true }, this.attOf(tgt));
+    }
+    if (res && src.isPlayer && src.element && !tp && !o.noElem) this.applyElement(src, tgt, res, att);
+    if (res && wp && !tp) {
+      if (wp.energyHit) { src.energy = Math.min(src.maxEnergy, src.energy + wp.energyHit); src.meDirty = true; }
+      if (wp.finStun && o.k === 1 && tgt.hp > 0 && tgt.isMonster) this.stunMonster(tgt, wp.finStun);
+    }
+    return res;
+  }
+
+  // ---------------------------------------------------------------
+  //  Parade, \u00e9tourdissement, combo, charge
+  // ---------------------------------------------------------------
+  /** Le joueur `tgt` est en garde : tente de parer un coup venant de `src`. Renvoie true si le coup est annul\u00e9. */
+  tryParry(src, tgt, o) {
+    const from = o.proj || src;
+    // un projectile rapide peut d\u00e9j\u00e0 avoir d\u00e9pass\u00e9 la cible pendant le tick : on prend la direction d'o\u00f9 il ARRIVE
+    const toward = o.proj ? o.proj.a + Math.PI : Math.atan2(from.y - tgt.y, from.x - tgt.x);
+    if (Math.abs(angDiff(toward, tgt.aim)) > (R.PARRY.arc * Math.PI) / 360) return false; // coup dans le dos : pas de parade
+    const P = R.PARRY;
+    tgt.parryT = 0;
+    tgt.parryCd = P.successCd;
+    tgt.invuln = Math.max(tgt.invuln, P.grace);
+    tgt.energy = Math.min(tgt.maxEnergy, tgt.energy + P.energy);
+    tgt.riposteT = P.riposte;
+    tgt.parries++;
+    if (src && src.isMonster) Quests.progress(tgt, 'parry');
+    tgt.dirty = true; tgt.meDirty = true;
+    let reflected = 0;
+    if (o.proj) {
+      // le projectile repart vers son tireur
+      reflected = 1;
+      const a = src && src.x !== undefined ? Math.atan2(src.y - tgt.y, src.x - tgt.x) : o.proj.a + Math.PI;
+      const pr = o.proj;
+      this.spawnProjectile(tgt, this.attOf(tgt), {
+        a, speed: Math.max(620, pr.speed) * 1.1, range: 820, r: pr.r, aoe: pr.aoe || 0, mult: P.reflectMult, pr: pr.pr, parry: false,
+      });
+    } else if (src.isMonster) {
+      this.stunMonster(src, src.d.tier === 'boss' ? P.stun.boss : src.d.tier === 'elite' ? P.stun.elite : P.stun.normal);
+    } else if (src.isPlayer) {
+      this.stunPlayer(src, P.stun.player);
+    }
+    this.emit({ e: 'parry', id: tgt.id, x: tgt.x, y: tgt.y, a: toward, rf: reflected });
+    return true;
+  }
+
+  stunMonster(m, dur) {
+    if (m.dead) return;
+    if (m.d.tier === 'boss') {
+      if (m.stunImm > 0) return;
+      m.stunImm = dur + R.PARRY.bossImmunity;
+    }
+    m.stunT = Math.max(m.stunT, dur);
+    m.state = 'idle'; m.dash = null; m.zones = null; m.cur = null;
+    this.emit({ e: 'stun', x: m.x, y: m.y, id: m.id, m: 1, d: dur, r: m.r });
+  }
+
+  stunPlayer(p, dur) {
+    if (!p.alive) return;
+    p.stunT = Math.max(p.stunT, dur);
+    p.parryT = 0;
+    this.cancelCharge(p);
+    this.emit({ e: 'stun', x: p.x, y: p.y, id: p.id, m: 0, d: dur, r: p.r });
+  }
+
+  /** Chaque coup r\u00e9ussi (attaque normale ou charg\u00e9e) allonge la s\u00e9rie. */
+  registerHit(p) {
+    p.streak++;
+    if (p.streak > p.bestCombo) { p.bestCombo = p.streak; p.dirty = true; }
+    Quests.progress(p, 'combo', p.streak);
+    p.comboT = Math.max(p.comboT, R.COMBO.grace);
+  }
+
+  /** Touche \u00ab Parade \u00bb. */
+  parry(p) {
+    if (p.level < R.ABILITY_UNLOCK.parry) return p.send({ t: 'note', m: `La parade se d\u00e9bloque au niveau ${R.ABILITY_UNLOCK.parry}.` });
+    if (!this.canAct(p) || p.parryCd > 0 || p.dashT > 0 || p.energy < R.PARRY.cost) return;
+    this.cancelCharge(p);
+    p.energy -= R.PARRY.cost;
+    p.parryT = R.PARRY.window * (p.pas.parryWindow || 1);
+    p.parryCd = R.PARRY.cd;
+    this.emit({ e: 'guard', id: p.id, x: p.x, y: p.y, a: p.aim });
+  }
+
+  /** Touche \u00ab Charge \u00bb : on = d\u00e9but de la charge, off = rel\u00e2chement (l'attaque part). */
+  charge(p, on) {
+    if (!on) return this.releaseCharge(p);
+    if (p.level < R.ABILITY_UNLOCK.charge) return p.send({ t: 'note', m: `L'attaque charg\u00e9e se d\u00e9bloque au niveau ${R.ABILITY_UNLOCK.charge}.` });
+    if (p.charging || !this.canAct(p) || p.chargeCd > 0 || p.parryT > 0 || p.dashT > 0 || this.inSafe(p)) return;
+    if (p.energy < R.CHARGE.cost) return p.send({ t: 'note', m: "Pas assez d'\u00e9nergie pour charger." });
+    p.charging = true; p.chargeT = 0; p.chargeHold = 0;
+  }
+
+  releaseCharge(p) {
+    if (!p.charging) return;
+    const K = R.CHARGE;
+    const held = p.chargeT;
+    this.cancelCharge(p);
+    if (held < K.min || !this.canAct(p) || this.inSafe(p) || p.energy < K.cost) return;
+    const frac = clamp(held / K.max, 0, 1);
+    const full = frac >= 0.97;
+    p.energy -= K.cost;
+    p.chargeCd = K.cd;
+    p.atkCd = Math.max(p.atkCd, 0.35);
+    const w = R.WEAPONS[p.st.weapon];
+    const att = this.attOf(p);
+    if (p.riposteT > 0) { att.atk *= R.PARRY.riposteMult; p.riposteT = 0; }
+    const mult = w.mult * (K.base + K.gain * frac);
+    const kind = 2;
+    this.emit({ e: 'atk', id: p.id, x: p.x, y: p.y, a: p.aim, w: WEAPON_IDX.indexOf(p.st.weapon), r: p.vis[1], hv: 1, fr: Math.round(frac * 100) });
+    let hit = false;
+    if (w.kind === 'melee') {
+      const range = w.range * K.range, arc = Math.min(230, w.arc + K.arcAdd);
+      for (const t of this.targetsFor(p)) {
+        if (!this.inCone(p.x, p.y, p.aim, range, arc, t)) continue;
+        const dealt = this.damage(p, att, t, mult, { kb: K.kb, k: kind, heavy: true });
+        if (dealt) {
+          hit = true;
+          if (full && t.hp > 0) { if (t.isMonster) this.stunMonster(t, K.fullStun); else if (t.isPlayer) this.stunPlayer(t, K.fullStun * 0.6); }
+        }
+      }
+    } else {
+      this.spawnProjectile(p, att, {
+        a: p.aim, speed: w.aoe ? w.speed * 0.9 : w.speed * 1.3, range: w.range * 1.2, r: w.r * 1.5,
+        aoe: w.aoe ? w.aoe * 1.8 : 0, mult, pr: w.pr || 'bolt',
+        pierce: !w.aoe, heavy: true, k: kind, parry: false,
+        stun: full ? K.fullStun : 0, quest: 'charged',
+      });
+      hit = true;                              // (la qu\u00eate \u00ab attaque charg\u00e9e \u00bb n'avance que si le projectile touche)
+    }
+    if (hit && w.kind === 'melee') Quests.progress(p, 'charged');
+    if (!hit) { p.streak = 0; p.combo = 0; }
+    p.comboT = Math.max(p.comboT, R.COMBO.grace + 0.3);
+  }
+
+  applyDamage(src, tgt, dmg, crit, o, att) {
+    const tp = tgt.isPlayer === true;
+    if (tp && tgt.cheats && tgt.cheats.god) return 0;                                  // triche admin : invincible
+    if (src.isPlayer && src.cheats && src.cheats.onehit && !tp) dmg = 1e9;              // triche admin : tue en un coup
+    // barri\u00e8re arcanique : le bouclier absorbe d'abord
+    if (tp && tgt.shield > 0) {
+      const ab = Math.min(dmg, Math.ceil(tgt.shield));
+      tgt.shield -= ab; dmg -= ab;
+      if (tgt.shield <= 0) { tgt.shield = 0; tgt.shieldT = 0; }
+      this.emit({ e: 'abs', x: tgt.x, y: tgt.y, v: ab, id: tgt.id });
+      if (dmg <= 0) {
+        tgt.lastDmgT = this.time;
+        if (src.isPlayer) { src.dmgTotal += ab; src.dirty = true; if (o.basic || o.heavy) this.registerHit(src); }
+        return ab;
+      }
+    }
+    dmg = Math.min(dmg, Math.ceil(tgt.hp));
+    tgt.hp -= dmg;
+    tgt.lastDmgT = this.time;
+    const ev = { e: 'd', x: tgt.x, y: tgt.y, v: dmg, c: crit ? 1 : 0, tp: tp ? 1 : 0, id: tgt.id };
+    if (o.k) ev.k = o.k;
+    this.emit(ev);
+    if (tp) { tgt.combo = 0; tgt.streak = 0; tgt.comboT = 0; this.cancelCharge(tgt); }
+    if (src.isPlayer) {
+      src.dmgTotal += dmg;
+      src.dirty = true;
+      if (o.basic || o.heavy) this.registerHit(src);
+      if (att && att.lifesteal && src.alive) src.hp = Math.min(src.maxHp, src.hp + dmg * att.lifesteal / 100);
+    }
+    if (!tp) {
+      // m\u00e9morise les contributions pour partager la r\u00e9compense
+      if (src.isPlayer) tgt.dmgBy[src.id] = (tgt.dmgBy[src.id] || 0) + dmg;
+      if (!tgt.target && src.isPlayer && src.alive) tgt.target = src;
+      if (o.kb && tgt.d.tier !== 'boss') {
+        const dx = tgt.x - src.x, dy = tgt.y - src.y, l = hyp(dx, dy) || 1;
+        tgt.kx += (dx / l) * o.kb; tgt.ky += (dy / l) * o.kb;
+      }
+    } else if (!o.noReflect) {
+      // \u00e9pines du porteur
+      const th = tgt.st.sp.thorns;
+      if (th && src && src.hp > 0 && !src.dead) {
+        const back = Math.max(1, Math.floor(dmg * th / 100));
+        this.applyDamage(tgt, src, back, false, { noReflect: true }, null);
+      }
+    }
+    if (tgt.hp <= 0) {
+      if (tp) this.killPlayer(tgt, src);
+      else this.killMonster(tgt, src);
+    }
+    return dmg;
+  }
+
+  // ---------------------------------------------------------------
+  //  Attaques et comp\u00e9tences des joueurs
+  // ---------------------------------------------------------------
+  /** Munitions : envoie au joueur ses balles restantes (petit message, pas tout le profil). */
+  sendAmmo(p) { p.send({ t: 'ammo', a: p.ammo, m: p.wst.mag, r: p.reloadT > 0 ? Math.round(p.reloadT * 100) / 100 : 0, rt: Math.round(p.wst.reload * 100) / 100 }); }
+  startReload(p) {
+    if (p.reloadT > 0 || p.ammo >= p.wst.mag || !p.alive) return;
+    this.cancelCharge(p);
+    p.reloadT = p.wst.reload;
+    this.emit({ e: 'rld', id: p.id });
+    this.sendAmmo(p);
+  }
+
+  playerAttack(p) {
+    const w = R.WEAPONS[p.st.weapon];
+    const ws = p.wst;
+    if (p.ammo <= 0) return this.startReload(p);
+    const K = R.COMBO;
+    const spdBonus = p.st.spd + (p.rageT > 0 ? R.SKILL_DEFS.rage.spd : 0);
+    const interval = Math.max(0.06, ws.interval / (Math.min(2.2, 1 + spdBonus / 100) * (1 + (p.st.rof || 0) / 100)));
+    const step = p.combo + 1;                 // 1, 2 ou 3
+    const fin = step >= K.steps;              // 3e coup = coup final
+    p.atkCd = interval * (fin ? K.finishRecover : 1);
+    p.comboT = p.atkCd + K.grace;
+    const att = this.attOf(p);
+    let kind = fin ? 1 : 0;
+    if (p.riposteT > 0) { att.atk *= R.PARRY.riposteMult; p.riposteT = 0; kind = 3; }
+    const streakMult = 1 + Math.min(K.streakCap, p.streak * K.streakStep);
+    const mult = w.mult * streakMult * (fin ? K.finishMult : 1 + (step - 1) * K.stepBonus);
+    this.emit({ e: 'atk', id: p.id, x: p.x, y: p.y, a: p.aim, w: WEAPON_IDX.indexOf(p.st.weapon), r: p.vis[1], c: step });
+    if (w.kind === 'melee') {
+      const range = w.range * (fin ? K.finishRange : 1), arc = Math.min(230, w.arc * (fin ? 1.25 : 1));
+      let hit = false;
+      for (const t of this.targetsFor(p)) {
+        if (!this.inCone(p.x, p.y, p.aim, range, arc, t)) continue;
+        if (this.damage(p, att, t, mult, { kb: fin ? K.kbFinish : 120, k: kind, basic: true, parry: true })) hit = true;
+      }
+      if (hit) { p.combo = fin ? 0 : step; if (fin) Quests.progress(p, 'finisher'); }
+      else { p.combo = 0; p.streak = 0; }      // coup dans le vide : la s\u00e9rie est bris\u00e9e
+    } else {
+      const n = w.count || 1;
+      const jit = (Math.random() - 0.5) * p.bloom;   // le recul fait d\u00e9vier le tir quand on tire en rafale
+      for (let i = 0; i < n; i++) {
+        this.spawnProjectile(p, att, {
+          a: p.aim + jit + (n > 1 ? (i - (n - 1) / 2) * (w.spread || 0.06) : 0), speed: w.speed * (fin ? 1.15 : 1), range: w.range * ws.rangeMul, r: w.r * (fin ? 1.4 : 1),
+          aoe: fin ? (w.aoe || (w.pierce ? 0 : 55)) * 1.4 : w.aoe || 0, mult,
+          pr: w.pr || 'bolt', basic: true, k: kind, parry: true, pierce: !!w.pierce, quest: fin ? 'finisher' : null,
+        });
+      }
+      p.combo = fin ? 0 : step;                // (la qu\u00eate \u00ab coup final \u00bb n'avance que si le projectile touche)
+    }
+    if (w.kind !== 'melee') {
+      p.bloom = Math.min(ws.bloomMax, p.bloom + ws.bloomPerShot);
+      p.ammo--;
+      if (p.ammo <= 0) this.startReload(p); else if (p.ammo % 5 === 0 || p.ammo <= 3) this.sendAmmo(p);
+    }
+  }
+
+  castSkill(p, idx, dist) {
+    const sk = p.kit[idx];
+    if (!sk || !this.canAct(p) || p.parryT > 0) return;
+    const rank = p.skills[sk.id] | 0;
+    if (!rank || p.level < R.SLOT_UNLOCK[idx]) return p.send({ t: 'note', m: 'Comp\u00e9tence non apprise.' });
+    if (p.cds[idx] > 0) return;
+    const pass = p.pas;
+    const sm = p.cl.skillMods[sk.id] || {};
+    const cost = Math.ceil(sk.cost * (pass.skillCost || 1));
+    if (p.energy < cost) return p.send({ t: 'note', m: "Pas assez d'\u00e9nergie." });
+    const offensive = !['heal', 'buff', 'warcry', 'barrier', 'blink'].includes(sk.kind);
+    if (offensive && this.inSafe(p)) return p.send({ t: 'note', m: 'Combat interdit dans la Base.' });
+    p.energy -= cost;
+    this.cancelCharge(p);
+    const tier = R.skillTier(rank), tb = tier - 1;          // palier d'\u00e9volution du pouvoir (1 \u00e0 5)
+    const rs = 1 + 0.08 * tb;                               // port\u00e9e des zones : +8 % par palier
+    p.cds[idx] = sk.cd * (sm.cd || 1) * (1 - 0.04 * tb) * (1 - p.st.sp.haste / 100);   // recharge : -4 % par palier
+    Quests.progress(p, 'skill');
+    const att = this.attOf(p);
+    const rm = R.skillRankMult(rank) * (sm.dmg || 1);
+    const a = p.aim;
+    switch (sk.kind) {
+      case 'cone':
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: sk.range, arc: sk.arc, tr: tier });
+        for (const t of this.targetsFor(p)) if (this.inCone(p.x, p.y, a, sk.range, sk.arc, t)) this.damage(p, att, t, sk.mult * rm, { kb: 260, parry: true });
+        break;
+      case 'circle':
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: sk.radius * rs, tr: tier });
+        for (const t of this.targetsFor(p)) {
+          if (hyp(t.x - p.x, t.y - p.y) <= sk.radius * rs + t.r) {
+            const dealt = this.damage(p, att, t, sk.mult * rm, { kb: sk.kb || 200 });
+            if (dealt && t.hp > 0) {
+              if (sk.slow) { t.slowT = sk.slowT; t.slowAmt = sk.slow; }
+              if (sk.stun) { if (t.isMonster) this.stunMonster(t, sk.stun); else if (t.isPlayer) this.stunPlayer(t, sk.stun * 0.6); }
+            }
+          }
+        }
+        break;
+      case 'proj': {
+        // une ou plusieurs fl\u00e8ches / projectiles en \u00e9ventail
+        const n = (sk.count || 1) + (sk.count > 1 && tier >= 4 ? 1 : 0), spread = sk.spread || 0;   // palier Ma\u00eetre : une salve de plus
+        const a2 = sk.crit ? { ...att, crit: 100 } : att; // \u00ab Tir pr\u00e9cis \u00bb : critique garanti
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: 0, tr: tier });
+        for (let i = 0; i < n; i++) {
+          this.spawnProjectile(p, a2, {
+            a: a + (i - (n - 1) / 2) * spread, speed: sk.speed, range: sk.range, r: sk.r, aoe: sk.aoe ? sk.aoe * rs : sk.aoe, mult: sk.mult * rm, tier,
+            pr: sk.pr || 'fireball', parry: true, pierce: !!sk.pierce, stun: sk.stun || 0,
+          });
+        }
+        break;
+      }
+      case 'heal': {
+        const pct = Math.min(0.85, (sk.pct + (rank - 1) * 0.005) * (1 + 0.05 * tb));
+        p.hp = Math.min(p.maxHp, p.hp + p.maxHp * pct);
+        this.emit({ e: 'heal', id: p.id, x: p.x, y: p.y, tr: tier });
+        break;
+      }
+      case 'buff':
+        p.rageT = sk.dur * (1 + 0.05 * tb);
+        p.rageAtk = sk.atk * (1 + 0.02 * (rank - 1));
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: 90, tr: tier });
+        break;
+      case 'warcry':
+        p.warT = sk.dur * (1 + 0.05 * tb);
+        p.warRed = Math.min(0.6, sk.red + 0.004 * (rank - 1));
+        p.warAtk = sk.atk * (1 + 0.02 * (rank - 1));
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: 130, tr: tier });
+        break;
+      case 'barrier':
+        p.shield = p.maxHp * Math.min(0.8, sk.pct + (rank - 1) * 0.006);
+        p.shieldT = sk.dur * (1 + 0.05 * tb);
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: 70, tr: tier });
+        break;
+      case 'meteor': {
+        const d = clamp(Number(dist) || sk.range * 0.6, 60, sk.range);
+        const tx = p.x + Math.cos(a) * d, ty = p.y + Math.sin(a) * d;
+        this.zones.push({ x: tx, y: ty, r: sk.radius * rs, t: sk.delay, att, src: p, mult: sk.mult * rm, fx: sk.fx || 'meteor', tr: tier });
+        this.emit({ e: 'tele', s: 'circle', x: tx, y: ty, a: 0, r: sk.radius * rs, d: sk.delay, c: sk.fx || 'meteor', tr: tier });
+        break;
+      }
+      case 'blink': {
+        // d\u00e9placement instantan\u00e9 (Translation vers la vis\u00e9e, Saut arri\u00e8re dans le dos)
+        const maxD = sk.dist;
+        const d = sk.back ? maxD : clamp(Number(dist) || maxD, 80, maxD);
+        const dir = sk.back ? a + Math.PI : a;
+        const sx = p.x, sy = p.y;
+        let nx = sx + Math.cos(dir) * d, ny = sy + Math.sin(dir) * d;
+        const lim = this.R - p.r - 6, dc = hyp(nx, ny);
+        if (dc > lim) { nx *= lim / dc; ny *= lim / dc; }
+        this.walkLine(p, nx, ny); nx = p.x; ny = p.y;
+        p.invuln = Math.max(p.invuln, sk.invuln || 0);
+        this.emit({ e: 'blink', id: p.id, x: sx, y: sy, x2: nx, y2: ny, k: sk.id, tr: tier });
+        if (sk.blast && hyp(sx, sy) >= C.SAFE_RADIUS) {           // \u00ab Saut de recul \u00bb : explosion au point de d\u00e9part
+          this.emit({ e: 'boom', x: sx, y: sy, r: sk.blast, k: 'shell' });
+          for (const t of this.targetsFor(p)) {
+            if (hyp(t.x - sx, t.y - sy) > sk.blast + t.r) continue;
+            const dealt = this.damage(p, att, t, sk.mult * rm, { kb: 260 });
+            if (dealt && sk.stun && t.hp > 0) { if (t.isMonster) this.stunMonster(t, sk.stun); else if (t.isPlayer) this.stunPlayer(t, sk.stun * 0.6); }
+          }
+        }
+        if (sk.slow) {
+          for (const t of this.targetsFor(p)) {
+            if (!this.inSafe(t) && hyp(t.x - sx, t.y - sy) <= sk.slowR + t.r) { t.slowT = Math.max(t.slowT || 0, sk.slowT); t.slowAmt = sk.slow; }
+          }
+        }
+        break;
+      }
+      case 'lunge': {
+        // charge en ligne droite : frappe et \u00e9tourdit tout ce qui se trouve sur le trajet
+        const sx = p.x, sy = p.y;
+        let nx = sx + Math.cos(a) * sk.dist, ny = sy + Math.sin(a) * sk.dist;
+        const lim = this.R - p.r - 6, dc = hyp(nx, ny);
+        if (dc > lim) { nx *= lim / dc; ny *= lim / dc; }
+        for (const t of this.targetsFor(p)) {
+          if (distToSegment(t.x, t.y, sx, sy, nx, ny) > sk.width + t.r) continue;
+          const dealt = this.damage(p, att, t, sk.mult * rm, { kb: 220 });
+          if (dealt && t.hp > 0) { if (t.isMonster) this.stunMonster(t, sk.stun); else if (t.isPlayer) this.stunPlayer(t, sk.stun * 0.6); }
+        }
+        this.walkLine(p, nx, ny);
+        p.invuln = Math.max(p.invuln, sk.invuln || 0);
+        this.emit({ e: 'blink', id: p.id, x: sx, y: sy, x2: p.x, y2: p.y, k: sk.id });
+        break;
+      }
+      default: break;
+    }
+  }
+
+  dodge(p) {
+    if (!this.canAct(p) || p.dashCd > 0 || p.dashT > 0 || p.energy < R.DODGE.cost) return;
+    this.cancelCharge(p);
+    p.parryT = 0;
+    let dx = p.input.mx, dy = p.input.my;
+    if (hyp(dx, dy) < 0.1) { dx = Math.cos(p.aim); dy = Math.sin(p.aim); }
+    const l = hyp(dx, dy) || 1;
+    p.dashDx = dx / l; p.dashDy = dy / l;
+    p.dashT = R.DODGE.dur;
+    p.invuln = Math.max(p.invuln, R.DODGE.invuln);
+    p.dodgeT = R.DODGE.invuln;
+    p.dashCd = R.DODGE.cd * (1 - p.st.sp.haste / 100);
+    p.energy -= R.DODGE.cost;
+    this.emit({ e: 'dash', id: p.id, x: p.x, y: p.y, a: Math.atan2(p.dashDy, p.dashDx) });
+  }
+
+  usePotion(p) {
+    if (!p.alive || p.potCd > 0) return;
+    if (p.potions <= 0) return p.send({ t: 'note', m: 'Plus de trousse de soins ! Achetez-en \u00e0 l\'intendance (touche B).' });
+    if (p.hp >= p.maxHp) return;
+    p.potions--;
+    p.potCd = R.POTION.cd;
+    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * R.POTION.pct);
+    p.meDirty = true; p.dirty = true;
+    this.emit({ e: 'heal', id: p.id, x: p.x, y: p.y });
+  }
+
+  /** Objets consommables (adr\u00e9naline, plaque de blindage, ration, boisson) : un exemplaire, un effet, un temps de recharge propre. */
+  useConsumable(p, id) {
+    const c = R.CONSUMABLES[id];
+    if (!c || !p.alive) return;
+    if (p.level < (R.CONSUMABLE_UNLOCK[id] || 1)) return p.send({ t: 'note', m: `\u00ab ${c.name} \u00bb se d\u00e9bloque au niveau ${R.CONSUMABLE_UNLOCK[id]}.` });
+    if ((p.consCd[id] || 0) > 0) return;
+    if ((p[c.col] | 0) <= 0) return p.send({ t: 'note', m: `Plus de \u00ab ${c.name} \u00bb ! Ach\u00e8tes-en \u00e0 l'intendance (touche B).` });
+    if (id === 'drink' && p.energy >= p.maxEnergy - 1) return;
+    if (id === 'ration' && p.hp >= p.maxHp) return;
+    p[c.col]--;
+    p.consCd[id] = c.cd;
+    if (id === 'adren') { p.rageT = c.dur; p.rageAtk = c.atk; this.emit({ e: 'sk', k: 'rage', id: p.id, x: p.x, y: p.y, a: p.aim, r: 90 }); }
+    else if (id === 'plate') { p.shield = p.maxHp * c.pct; p.shieldT = c.dur; this.emit({ e: 'sk', k: 'barrier', id: p.id, x: p.x, y: p.y, a: p.aim, r: 70 }); }
+    else if (id === 'ration') { p.regenT = c.dur; p.regenPct = c.regen; this.emit({ e: 'heal', id: p.id, x: p.x, y: p.y }); }
+    else if (id === 'drink') { p.energy = p.maxEnergy; this.emit({ e: 'heal', id: p.id, x: p.x, y: p.y }); }
+    p.meDirty = true; p.dirty = true;
+  }
+
+  // ---------------------------------------------------------------
+  //  Projectiles
+  // ---------------------------------------------------------------
+  spawnProjectile(src, att, o) {
+    // Syst\u00e8me de vis\u00e9e : le tir part exactement l\u00e0 o\u00f9 pointe le viseur ; s'il y a une cible dans l'axe (petite tol\u00e9rance),
+    // le tir est l\u00e9g\u00e8rement guid\u00e9 vers elle : on corrige l'angle, on anticipe son mouvement et on vise le torse (haut/bas).
+    const isP = src.isPlayer === true;
+    const pitchTilt = isP ? Math.tan(clamp(src.pitch || 0, -1.2, 1.2)) : 0;
+    let tilt = pitchTilt;
+    if (isP && o.assist !== false) {
+      const base = o.a - src.aim;                          // \u00e9ventail (plusieurs balles) : on le garde
+      let best = null, bs = Infinity;
+      // 1) la cible que le client dit avoir sous le viseur : on la valide (vivante, \u00e0 port\u00e9e, pas trop de travers, info r\u00e9cente)
+      if (src.tgId && Date.now() - (src.tgAt || 0) < 400) {
+        const t = src.tgKind === 'm' ? this.monsters.get(src.tgId) : (this.mode === 'pvp' ? this.players.get(src.tgId) : null);
+        if (t && t !== src && !t.dead && (t.isMonster || t.alive)) {
+          const dx = t.x - src.x, dy = t.y - src.y, d = hyp(dx, dy);
+          if (d >= 20 && d <= o.range * 1.05 && Math.abs(angDiff(Math.atan2(dy, dx), src.aim)) < 0.3) best = t;
+        }
+      }
+      for (const t of (best ? [] : this.targetsFor(src))) {
+        const dx = t.x - src.x, dy = t.y - src.y, d = hyp(dx, dy);
+        if (d < 40 || d > o.range) continue;
+        const da = angDiff(Math.atan2(dy, dx), src.aim);   // \u00e9cart entre le viseur et la cible
+        const tol = Math.atan2(t.r + 26, d) + 0.035;       // la taille de la cible + ~2\u00b0 de tol\u00e9rance
+        if (Math.abs(da) > tol) continue;
+        // la cible doit aussi \u00eatre \u00e0 peu pr\u00e8s \u00e0 la hauteur vis\u00e9e (sinon on tire vraiment au-dessus / en dessous)
+        const zAim = (src.h || 0) + 70 + d * pitchTilt, th = t.h || 0;
+        const lo = th - 20, hi = th + 2 * Math.max(40, t.r * 1.7) + 30;
+        if (zAim < lo - 40 || zAim > hi + 40) continue;
+        const sc = Math.abs(da) / tol + d / 4000;          // la plus proche du centre du viseur gagne
+        if (sc < bs) { bs = sc; best = t; }
+      }
+      if (best) {
+        let tx = best.x, ty = best.y;
+        const tf = Math.min(0.6, hyp(tx - src.x, ty - src.y) / Math.max(1, o.speed));    // temps de vol : on vise l\u00e0 o\u00f9 elle sera
+        tx += (best.mvx || 0) * tf; ty += (best.mvy || 0) * tf;
+        const dd = Math.max(1, hyp(tx - src.x, ty - src.y));
+        o.a = Math.atan2(ty - src.y, tx - src.x) + base;
+        tilt = ((best.h || 0) + Math.max(30, best.r * 0.9) - (src.h || 0) - 70) / dd;
+      }
+    }
+    this.projectiles.push({
+      z: (src.h || 0) + (isP ? 70 : 45), vz: o.speed * tilt,
+      id: this.nextId++, src, att, x: src.x + Math.cos(o.a) * (src.r || 18), y: src.y + Math.sin(o.a) * (src.r || 18),
+      vx: Math.cos(o.a) * o.speed, vy: Math.sin(o.a) * o.speed, a: o.a, speed: o.speed,
+      range: o.range, r: o.r, aoe: o.aoe || 0, mult: o.mult, pr: o.pr || 'bolt', pl: src.isPlayer === true,
+      parry: !!o.parry, basic: !!o.basic, heavy: !!o.heavy, k: o.k | 0, pierce: !!o.pierce, hit: o.pierce ? new Set() : null, stun: o.stun || 0, quest: o.quest || null,
+    });
+  }
+
+  /** Qu\u00eate li\u00e9e \u00e0 un projectile (coup final, attaque charg\u00e9e) : compt\u00e9e une seule fois, au premier ennemi touch\u00e9. */
+  projQuest(pr) {
+    pr.didHit = true;
+    if (pr.quest && pr.src && pr.src.isPlayer) { Quests.progress(pr.src, pr.quest); pr.quest = null; }
+  }
+
+  explode(pr) {
+    this.emit({ e: 'boom', x: pr.x, y: pr.y, r: pr.aoe, k: pr.pr });
+    for (const t of this.targetsFor(pr.src)) {
+      if (hyp(t.x - pr.x, t.y - pr.y) <= pr.aoe + t.r && this.damage(pr.src, pr.att, t, pr.mult, { kb: 160, parry: pr.parry, proj: pr, basic: pr.basic, heavy: pr.heavy, k: pr.k })) this.projQuest(pr);
+    }
+  }
+
+  updateProjectiles(dt) {
+    const keep = [];
+    for (const pr of this.projectiles) {
+      const step = pr.speed * dt;
+      const ox = pr.x, oy = pr.y;           // position pr\u00e9c\u00e9dente : on teste tout le segment parcouru (fl\u00e8ches tr\u00e8s rapides)
+      const zo = pr.z;
+      pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.z += pr.vz * dt;
+      pr.range -= step;
+      let done = false;
+      if (pr.x * pr.x + pr.y * pr.y > this.R * this.R) done = true;
+      if (!done) {
+        for (const t of this.targetsFor(pr.src)) {
+          if (distToSegment(t.x, t.y, ox, oy, pr.x, pr.y) <= t.r + pr.r) {
+            // hauteur : le tir doit passer dans le corps de la cible (marge large pour qu'un tir \u00e0 l'horizontale touche toujours)
+            const th = t.h || 0, top = th + 2 * Math.max(40, t.r * 1.7) + 20;
+            if (Math.max(zo, pr.z) < th - 5 || Math.min(zo, pr.z) > top) continue;
+            if (pr.pierce && pr.hit.has(t)) continue;
+            if (t.isPlayer && (t.invuln > 0 || this.inSafe(t))) { if (t.invuln > 0 && t.dodgeT > 0) this.damage(pr.src, pr.att, t, 0); continue; }
+            if (pr.pierce) {                 // fl\u00e8che perforante : traverse les cibles
+              pr.hit.add(t);
+              const dealt = this.damage(pr.src, pr.att, t, pr.mult, { kb: 140, heavy: pr.heavy, k: pr.k, basic: pr.basic });
+              if (dealt) this.projQuest(pr);
+              if (dealt && pr.stun && t.hp > 0) { if (t.isMonster) this.stunMonster(t, pr.stun); else if (t.isPlayer) this.stunPlayer(t, pr.stun * 0.6); }
+              continue;
+            }
+            if (pr.aoe) this.explode(pr);
+            else if (this.damage(pr.src, pr.att, t, pr.mult, { kb: 100, parry: pr.parry, proj: pr, basic: pr.basic, heavy: pr.heavy, k: pr.k })) this.projQuest(pr);
+            done = true;
+            pr.exploded = true;
+            break;
+          }
+        }
+      }
+      if (!done) for (const o of this.obs) { const dx = pr.x - o.x, dy = pr.y - o.y; if (dx * dx + dy * dy < o.r * o.r && pr.z - this.groundAt(pr.x, pr.y) < o.h) { done = true; break; } }
+      if (!done && (pr.range <= 0 || pr.z <= this.groundAt(pr.x, pr.y) || pr.z > 900)) done = true;   // fin de port\u00e9e, sol ou ciel
+      if (done) {
+        if (pr.aoe && !pr.exploded) this.explode(pr);
+        // tir de base qui ne touche personne : la s\u00e9rie de coups est bris\u00e9e (le combo en 3 coups, lui, continue)
+        if (pr.basic && pr.pl && !pr.didHit && pr.src && pr.src.isPlayer) pr.src.streak = 0;
+        continue;
+      }
+      keep.push(pr);
+    }
+    this.projectiles = keep;
+  }
+
+  updateZones(dt) {
+    const keep = [];
+    for (const z of this.zones) {
+      z.t -= dt;
+      if (z.t > 0) { keep.push(z); continue; }
+      this.emit({ e: 'boom', x: z.x, y: z.y, r: z.r, k: z.fx || 'meteor', tr: z.tr || 1 });
+      for (const t of this.targetsFor(z.src)) {
+        if (hyp(t.x - z.x, t.y - z.y) <= z.r + t.r) this.damage(z.src, z.att, t, z.mult, { kb: 300 });
+      }
+    }
+    this.zones = keep;
+  }
+
+  // ---------------------------------------------------------------
+  //  Monstres
+  // ---------------------------------------------------------------
+  spawnMonster(typeId, level, x, y, o = {}) {
+    const d = R.MONSTERS[typeId];
+    const champion = !!o.champion;
+    const s = R.monsterStats(level, d, champion);
+    const m = {
+      id: this.nextId++, type: typeId, d, level, x, y, hx: x, hy: y,
+      zone: (this.mode === 'pve' && !o.minion && d.tier !== 'boss') ? R.zoneIndex(hyp(x, y)) : undefined, // zone d'origine : le monstre n'en sort pas
+      r: d.r * (champion ? 1.15 : 1), hp: s.hp, maxHp: s.hp, atk: s.atk, def: s.def, speed: d.speed,
+      champion, minion: !!o.minion, ang: rnd(0, TAU), state: 'idle', acd: {}, windT: 0, windMax: 1, recT: 0,
+      cur: null, target: null, scanT: rnd(0, 0.3), age: 0, dmgBy: {}, kx: 0, ky: 0, slowT: 0, slowAmt: 0,
+      enraged: false, wanderT: rnd(1, 4), wx: x, wy: y, noTargetT: 0, dead: false, isMonster: true, dash: null, zones: null,
+      stunT: 0, stunImm: 0,
+    };
+    this.monsters.set(m.id, m);
+    return m;
+  }
+
+  spawnNearPlayer(p) {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const a = rnd(0, TAU), d = rnd(520, 950);
+      const x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
+      const dc = hyp(x, y);
+      if (dc > this.R - 80 || dc < C.SAFE_RADIUS + 140) continue;
+      // le niveau et le type d\u00e9pendent de la zone (de plus en plus dur en s'\u00e9loignant du centre)
+      const zone = R.PVE_ZONES[R.zoneIndex(dc)];
+      const level = Math.max(1, Math.round(R.zoneLevel(dc) * rnd(0.92, 1.08)));
+      const ids = zone.types.filter((id) => R.MONSTERS[id]);
+      let total = 0;
+      for (const id of ids) total += R.MONSTERS[id].weight;
+      let t = Math.random() * total, typeId = ids[0];
+      for (const id of ids) { t -= R.MONSTERS[id].weight; if (t <= 0) { typeId = id; break; } }
+      this.spawnMonster(typeId, level, x, y, { champion: Math.random() < zone.champ });
+      return true;
+    }
+    return false;
+  }
+
+  updateSpawner(dt) {
+    this.spawnT -= dt;
+    if (this.spawnT > 0 || this.players.size === 0) return;
+    this.spawnT = 0.35;
+    if (this.monsters.size >= C.MAX_MONSTERS) return;
+    const list = [...this.players.values()];
+    const p = list[this.spawnIdx++ % list.length];
+    if (!p.alive) return;
+    let near = 0;
+    for (const m of this.monsters.values()) {
+      if (!m.minion && m.d.tier !== 'boss' && hyp(m.x - p.x, m.y - p.y) < 1050) near++;
+    }
+    if (near < C.MONSTERS_PER_PLAYER) this.spawnNearPlayer(p);
+  }
+
+  cleanup(dt) {
+    this.cleanT -= dt;
+    if (this.cleanT > 0) return;
+    this.cleanT = 2;
+    for (const m of this.monsters.values()) {
+      if (m.d.tier === 'boss') continue;
+      if (m.age < 20) continue;
+      let close = false;
+      for (const p of this.players.values()) if (hyp(m.x - p.x, m.y - p.y) < 1700) { close = true; break; }
+      if (!close) this.monsters.delete(m.id);
+    }
+  }
+
+  // --- Boss ---
+  updateBoss(dt) {
+    if (this.boss && !this.monsters.has(this.boss.id)) this.boss = null;
+    if (this.boss) {
+      if (this.players.size === 0 || this.time - this.boss.born > C.BOSS_LIFETIME) {
+        this.monsters.delete(this.boss.id);
+        if (this.players.size) this.system(`${this.boss.d.name} a quitt\u00e9 l'ar\u00e8ne...`);
+        this.boss = null;
+        this.bossT = C.BOSS_INTERVAL;
+      }
+      return;
+    }
+    if (this.players.size === 0) return;
+    this.bossT -= dt;
+    if (this.bossT > 0) return;
+    this.spawnBoss();
+  }
+
+  /** Boss de zone : un par zone (2 \u00e0 6), toujours au m\u00eame endroit, il r\u00e9appara\u00eet quelque temps apr\u00e8s sa d\u00e9faite. */
+  zoneBossPos(def) {
+    const z = R.PVE_ZONES[def.zone];
+    const r1 = Math.min(z.r1, C.PVE_RADIUS - 300);
+    const d = (z.r0 + r1) / 2;
+    const a = (def.zone * 1.9 + 0.6) % TAU;       // angle fixe, diff\u00e9rent pour chaque zone
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d };
+  }
+
+  updateZoneBosses() {
+    if (this.players.size === 0) return;
+    for (const id of R.ZONE_BOSS_IDS) {
+      const def = R.MONSTERS[id];
+      let alive = false;
+      for (const m of this.monsters.values()) if (m.type === id) { alive = true; break; }
+      if (alive) continue;
+      if (this.time < (this.zoneBossAt[id] || 0)) continue;
+      const z = R.PVE_ZONES[def.zone];
+      const pos = this.zoneBossPos(def);
+      const lvl = Math.round(z.lmin + (z.lmax - z.lmin) * 0.7);
+      const m = this.spawnMonster(id, lvl, pos.x, pos.y);
+      m.zone = def.zone;               // il ne quitte pas sa zone
+      m.zb = def.zone;
+      this.system(`\u2694 ${def.name} (niv. ${lvl}) garde la zone ${def.zone + 1} : ${z.name}. Un coffre l'attend !`);
+      this.emit({ e: 'bossSpawn', x: m.x, y: m.y });
+    }
+  }
+
+  spawnBoss(typeId) {
+    let top = 1;
+    for (const p of this.players.values()) top = Math.max(top, p.level);
+    const id = typeId || R.BOSS_IDS[this.bossRotation++ % R.BOSS_IDS.length];
+    const a = rnd(0, TAU);
+    const m = this.spawnMonster(id, Math.ceil(top * 1.1), Math.cos(a) * this.R * 0.8, Math.sin(a) * this.R * 0.8);
+    m.born = this.time;
+    this.boss = m;
+    this.bossT = C.BOSS_INTERVAL;
+    this.system(`\u2694 ${m.d.name} (niv. ${m.level}) est apparu dans l'ar\u00e8ne ! R\u00e9compenses l\u00e9gendaires pour ceux qui l'affrontent.`);
+    this.emit({ e: 'bossSpawn', x: m.x, y: m.y });
+    return m;
+  }
+
+  // --- Intelligence artificielle ---
+  acquireTarget(m, dt) {
+    let t = m.target;
+    const boss = m.d.tier === 'boss';
+    if (t && (!this.players.has(t.id) || !t.alive || this.inSafe(t) || !this.inMonsterZone(m, t) || (this.mode === 'story' && (t.h || 0) > 160) || (!boss && hyp(t.x - m.x, t.y - m.y) > m.d.aggro * 2.2))) t = null;
+    m.scanT -= dt;
+    if (!t && m.scanT <= 0) {
+      m.scanT = 0.3;
+      let best = Infinity;
+      for (const p of this.players.values()) {
+        if (!p.alive || this.inSafe(p) || !this.inMonsterZone(m, p) || (this.mode === 'story' && (p.h || 0) > 160)) continue;   // histoire : un joueur sur un toit est hors de port\u00e9e
+        const d = hyp(p.x - m.x, p.y - m.y);
+        if (d < m.d.aggro && d < best) { best = d; t = p; }
+      }
+    }
+    m.target = t;
+  }
+
+  /** Le joueur est-il dans la zone d'origine du monstre ? (les monstres ne suivent pas d'une zone \u00e0 l'autre) */
+  inMonsterZone(m, p) {
+    return m.zone === undefined || R.zoneIndex(hyp(p.x, p.y)) === m.zone;
+  }
+
+  moveMonster(m, tx, ty, factor, dt) {
+    const dx = tx - m.x, dy = ty - m.y, l = hyp(dx, dy);
+    if (l < 1) return;
+    const slow = m.slowT > 0 ? 1 - m.slowAmt : 1;
+    const sp = m.speed * factor * slow * dt;
+    const k = Math.min(sp, l) / l;
+    const nx = m.x + dx * k, ny = m.y + dy * k;
+    // fronti\u00e8re de zone : le monstre s'arr\u00eate au bord (sauf s'il est d\u00e9j\u00e0 dehors, pour pouvoir rentrer)
+    if (m.zone !== undefined && R.zoneIndex(hyp(nx, ny)) !== m.zone && R.zoneIndex(hyp(m.x, m.y)) === m.zone) return;
+    m.x = nx; m.y = ny;
+  }
+
+  startWindup(m, ab, t) {
+    const enr = m.enraged ? 0.85 : 1;
+    m.state = 'wind';
+    m.cur = ab;
+    m.windMax = ab.wind * enr;
+    m.windT = m.windMax;
+    m.wAng = Math.atan2(t.y - m.y, t.x - m.x);
+    m.acd[ab.id] = ab.cd * (m.enraged ? 0.7 : 1) * (m.cdK || 1);
+    m.ang = m.wAng;
+    const d = m.windMax;
+    const pa = R.parryable(ab) ? 1 : 0;
+    if (ab.danger) this.emit({ e: 'danger', x: m.x, y: m.y, id: m.id, d });   // attaque rouge : \u00e0 esquiver au bon moment
+    const BX = this.bxOf(m);   // le client habille les attaques (boss, \u00e9lites et ennemis de l'histoire : animations styl\u00e9es)
+    switch (ab.shape) {
+      case 'cone':   this.emit({ e: 'tele', id: m.id, ab: ab.id, s: 'cone', x: m.x, y: m.y, a: m.wAng, r: ab.range, arc: ab.arc, d, pa, ...BX }); break;
+      case 'circle': this.emit({ e: 'tele', id: m.id, ab: ab.id, s: 'circle', x: m.x, y: m.y, a: 0, r: ab.radius, d, pa, ...BX }); break;
+      case 'lunge':  this.emit({ e: 'tele', id: m.id, ab: ab.id, s: 'line', x: m.x, y: m.y, a: m.wAng, r: ab.dist, w: m.r * 2, d, pa, ...BX }); break;
+      case 'proj':   this.emit({ e: 'tele', id: m.id, ab: ab.id, s: 'aim', x: m.x, y: m.y, a: m.wAng, r: Math.min(ab.range, 360), d, pa, ...BX }); break;
+      case 'summon': this.emit({ e: 'tele', id: m.id, ab: ab.id, s: 'circle', x: m.x, y: m.y, a: 0, r: m.r + 80, d, c: 'summon', ...BX }); break;
+      case 'zone': {
+        m.zones = [];
+        for (let i = 0; i < ab.count; i++) {
+          const z = i === 0 ? { x: t.x, y: t.y } : { x: t.x + rnd(-ab.scatter, ab.scatter), y: t.y + rnd(-ab.scatter, ab.scatter) };
+          if (hyp(z.x, z.y) > this.R - 40) { const s = (this.R - 40) / hyp(z.x, z.y); z.x *= s; z.y *= s; }
+          m.zones.push(z);
+          this.emit({ e: 'tele', id: m.id, ab: ab.id, s: 'circle', x: z.x, y: z.y, a: 0, r: ab.radius, d, c: 'zone', ...BX });
+        }
+        break;
+      }
+    }
+  }
+
+  /** Habillage des attaques pour le client : bs = 1 boss, 2 \u00e9lite de l'histoire, 3 ennemi normal de l'histoire (bk = type). */
+  bxOf(m) {
+    if (m.d.tier === 'boss') return { bs: 1, bk: m.type };
+    if (m.d.story) return { bs: m.d.tier === 'elite' ? 2 : 3, bk: m.type };
+    return {};
+  }
+
+  execAbility(m, ab) {
+    const att = { atk: m.atk, crit: 5, cdmg: 150, src: m };
+    const players = [...this.players.values()].filter((q) => q.alive);
+    if (m.d.tier === 'boss') {
+      this.emit({ e: 'bx', id: m.id, bk: m.type, ab: ab.id, s: ab.shape, x: m.x, y: m.y, a: m.wAng, r: ab.range || 0, rr: ab.radius || 0, arc: ab.arc || 0, dist: ab.dist || 0, n: ab.count || 0, z: (m.zones || []).map((z) => [Math.round(z.x), Math.round(z.y)]) });
+    }
+    switch (ab.shape) {
+      case 'cone':
+        for (const q of players) if (this.inCone(m.x, m.y, m.wAng, ab.range, ab.arc, q)) this.damage(m, att, q, ab.mult, { parry: true });
+        this.emit({ e: 'mhit', s: 'cone', x: m.x, y: m.y, a: m.wAng, r: ab.range, arc: ab.arc, ...this.bxOf(m) });
+        break;
+      case 'circle':
+        for (const q of players) if (hyp(q.x - m.x, q.y - m.y) <= ab.radius + q.r) this.damage(m, att, q, ab.mult, { parry: R.parryable(ab) });
+        this.emit({ e: 'mhit', s: 'circle', x: m.x, y: m.y, a: 0, r: ab.radius, ...this.bxOf(m) });
+        break;
+      case 'proj': {
+        const n = ab.count || 1, spread = ((ab.spread || 0) * Math.PI) / 180;
+        for (let i = 0; i < n; i++) {
+          const a = m.wAng + (n > 1 ? -spread / 2 + (spread * i) / (n - 1) : 0);
+          this.spawnProjectile(m, att, { a, speed: ab.speed, range: ab.range, r: 12, aoe: ab.aoe || 0, mult: ab.mult, pr: ab.pr, parry: true });
+        }
+        break;
+      }
+      case 'lunge':
+        m.dash = { vx: (Math.cos(m.wAng) * ab.dist) / ab.dur, vy: (Math.sin(m.wAng) * ab.dist) / ab.dur, t: ab.dur, hit: new Set(), mult: ab.mult, rec: ab.rec };
+        m.state = 'dash';
+        return;
+      case 'zone':
+        for (const z of m.zones || []) {
+          this.emit({ e: 'boom', x: z.x, y: z.y, r: ab.radius, k: 'meteor', ...this.bxOf(m) });
+          for (const q of players) if (hyp(q.x - z.x, q.y - z.y) <= ab.radius + q.r) this.damage(m, att, q, ab.mult);
+        }
+        break;
+      case 'summon': {
+        let minions = 0;
+        for (const x of this.monsters.values()) if (x.minion) minions++;
+        for (let i = 0; i < ab.count && minions < 12; i++, minions++) {
+          const a = rnd(0, TAU), d = m.r + 50;
+          this.spawnMonster(ab.minion, Math.max(1, Math.floor(m.level * 0.6)), m.x + Math.cos(a) * d, m.y + Math.sin(a) * d, { minion: true });
+        }
+        break;
+      }
+    }
+  }
+
+  /** Effet de l'\u00e9l\u00e9ment choisi par le joueur, d\u00e9clench\u00e9 \u00e0 chaque coup qui touche un monstre. */
+  applyElement(src, tgt, dmg, att) {
+    if (!R.ELEMENTS[src.element]) return;
+    const E = R.elementStats(src.element, src.elRanks[src.element]);
+    if (tgt.hp <= 0) {
+      if (E.killHeal && src.alive) src.hp = Math.min(src.maxHp, src.hp + src.maxHp * E.killHeal);
+      return;
+    }
+    if (E.lifesteal && src.alive) src.hp = Math.min(src.maxHp, src.hp + dmg * E.lifesteal);
+    if (E.burn) {
+      const dps = dmg * E.burn;
+      const fresh = !tgt.burn;
+      if (!tgt.burn || dps >= tgt.burn.dps) tgt.burn = { dps, t: E.burnT, tick: 1, src };
+      else tgt.burn.t = E.burnT;
+      if (E.spread && fresh) {
+        for (const m of this.monsters.values()) {
+          if (m === tgt || m.dead || m.hp <= 0 || m.burn) continue;
+          if (hyp(m.x - tgt.x, m.y - tgt.y) <= E.spreadR) m.burn = { dps: dps * E.spread, t: E.burnT, tick: 1, src };
+        }
+      }
+    }
+    if (E.slow && (tgt.d.tier !== 'boss' || E.bossSlow)) {
+      const amt = tgt.d.tier === 'boss' ? E.slow * 0.5 : E.slow;
+      tgt.slowT = Math.max(tgt.slowT || 0, E.slowT); tgt.slowAmt = Math.max(tgt.slowAmt || 0, amt);
+    }
+    if (E.freeze && tgt.d.tier !== 'boss' && Math.random() < E.freeze) this.stunMonster(tgt, 1.0);
+    if (E.chain && Math.random() < E.chain) {
+      const used = new Set([tgt]);
+      let from = tgt;
+      for (let c = 0; c < E.chains; c++) {
+        let best = null, bd = E.chainR;
+        for (const m of this.monsters.values()) {
+          if (used.has(m) || m.dead || m.hp <= 0) continue;
+          const d = hyp(m.x - from.x, m.y - from.y);
+          if (d < bd) { bd = d; best = m; }
+        }
+        if (!best) break;
+        used.add(best);
+        this.emit({ e: 'zap', x: from.x, y: from.y, x2: best.x, y2: best.y });
+        this.applyDamage(src, best, Math.max(1, Math.floor(dmg * E.chainMult)), false, { noElem: true }, att);
+        from = best;
+      }
+    }
+  }
+
+  updateMonster(m, dt) {
+    m.age += dt;
+    if (m.burn) {                                // br\u00fblure (\u00e9l\u00e9ment Feu)
+      const b = m.burn;
+      b.t -= dt; b.tick -= dt;
+      if (b.tick <= 0) {
+        b.tick += 1;
+        if (b.src && this.players.get(b.src.id) === b.src) this.applyDamage(b.src, m, Math.max(1, Math.floor(b.dps)), false, { noElem: true }, this.attOf(b.src));
+        if (m.hp <= 0 || m.dead) return;
+      }
+      if (b.t <= 0) m.burn = null;
+    }
+    for (const k in m.acd) if (m.acd[k] > 0) m.acd[k] -= dt;
+    if (m.slowT > 0) m.slowT -= dt;
+    if (m.kx || m.ky) {
+      m.x += m.kx * dt; m.y += m.ky * dt;
+      const f = Math.pow(0.0005, dt);
+      m.kx *= f; m.ky *= f;
+      if (Math.abs(m.kx) < 2) m.kx = 0;
+      if (Math.abs(m.ky) < 2) m.ky = 0;
+    }
+    if (m.stunImm > 0) m.stunImm -= dt;
+    if (m.stunT > 0) {                       // \u00e9tourdi : ne bouge pas, n'attaque pas
+      m.stunT -= dt;
+      m.state = 'idle'; m.dash = null;
+      return;
+    }
+    if (!m.enraged && m.d.tier === 'boss' && m.hp < m.maxHp * 0.5) {
+      m.enraged = true;
+      m.atk *= 1.2; m.speed *= 1.25;
+      this.emit({ e: 'boom', x: m.x, y: m.y, r: 300, k: 'enrage' });
+      this.system(`${m.d.name} entre en rage !`);
+    }
+    if (m.state === 'dash') {
+      const ds = m.dash;
+      const step = Math.min(dt, ds.t);
+      m.x += ds.vx * step; m.y += ds.vy * step;
+      ds.t -= dt;
+      const att = { atk: m.atk, crit: 5, cdmg: 150, src: m };
+      for (const q of this.players.values()) {
+        if (q.alive && !ds.hit.has(q.id) && hyp(q.x - m.x, q.y - m.y) <= m.r + q.r + 6) {
+          ds.hit.add(q.id);
+          this.damage(m, att, q, ds.mult, { parry: true });
+          if (m.stunT > 0) break;            // parade r\u00e9ussie : la charge est interrompue
+        }
+      }
+      if (m.stunT > 0) { m.state = 'idle'; m.dash = null; return; }
+      if (ds.t <= 0) { m.state = 'rec'; m.recT = ds.rec || 0.6; m.dash = null; }
+      return;
+    }
+    if (m.state === 'wind') {
+      m.windT -= dt;
+      if (m.windT <= 0) {
+        const ab = m.cur;
+        m.state = 'rec';
+        m.recT = (ab.rec || 0.4) + (m.extraRec || 0);
+        m.extraRec = 0;
+        this.execAbility(m, ab);
+        if (m.comboNext && m.state === 'rec') { m.combo = { ab: m.comboNext }; m.recT = Math.min(m.recT, 0.18); }
+        m.comboNext = null;
+        if (ab.then) {                                   // encha\u00eenement \u00e9crit \u00e0 l'avance : les coups se suivent toujours dans le m\u00eame ordre
+          const nx = m.d.abilities.find((a) => a.id === ab.then);
+          if (nx) { m.combo = { ab: nx, fixed: true }; if (m.state === 'rec') m.recT = Math.min(m.recT, 0.12); }
+        }
+      }
+      return;
+    }
+    if (m.state === 'rec') {
+      m.recT -= dt;
+      if (m.recT <= 0) m.state = 'idle';
+      return;
+    }
+    this.acquireTarget(m, dt);
+    const t = m.target;
+    if (!t) {
+      m.noTargetT += dt;
+      if (m.noTargetT > 6 && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.08 * dt);
+      m.wanderT -= dt;
+      if (m.wanderT <= 0) {
+        m.wanderT = rnd(2.5, 6);
+        const a = rnd(0, TAU), d = rnd(40, 160);
+        m.wx = clamp(m.hx + Math.cos(a) * d, -this.R, this.R);
+        m.wy = clamp(m.hy + Math.sin(a) * d, -this.R, this.R);
+      }
+      if (hyp(m.wx - m.x, m.wy - m.y) > 8) {
+        m.ang = Math.atan2(m.wy - m.y, m.wx - m.x);
+        this.moveMonster(m, m.wx, m.wy, 0.35, dt);
+      }
+      return;
+    }
+    m.noTargetT = 0;
+    const dx = t.x - m.x, dy = t.y - m.y, d = hyp(dx, dy);
+    m.ang = Math.atan2(dy, dx);
+    // --- Combat plus vivant : jeton d'attaque, contournement, esquive lat\u00e9rale, encha\u00eenements ---
+    const boss = m.d.tier === 'boss';
+    if (m.strafeDir === undefined) { m.strafeDir = Math.random() < 0.5 ? -1 : 1; m.strafeT = rnd(1, 2.5); m.slot = rnd(0, TAU); }
+    m.strafeT -= dt;
+    if (m.strafeT <= 0) { m.strafeT = rnd(1.2, 3); if (Math.random() < 0.6) m.strafeDir = -m.strafeDir; }
+    // encha\u00eenement : juste apr\u00e8s un coup, une seconde attaque rapide (30 %, jamais deux fois de suite)
+    if (m.combo) {
+      const cb = m.combo; m.combo = null;
+      if (cb.ab && d - t.r <= cb.ab.range + 60) { const sc = cb.fixed ? 0.85 : 0.65; m.comboChain = true; this.startWindup(m, cb.ab, t); m.windT *= sc; m.windMax *= sc; m.acd[cb.ab.id] = cb.ab.cd; return; }
+    }
+    // jeton d'attaque : au plus 2 monstres normaux attaquent le m\u00eame joueur en m\u00eame temps, les autres tournent autour
+    let busy = 0;
+    if (!boss) for (const x of this.monsters.values()) if (x !== m && x.target === t && (x.state === 'wind' || x.state === 'dash')) busy++;
+    const mayAttack = boss || busy < 2;
+    // choix d'une capacit\u00e9 : on pr\u00e9f\u00e8re les attaques sp\u00e9ciales quand elles sont pr\u00eates
+    let ab = null;
+    const ready = [];
+    for (const a of m.d.abilities) {
+      if (m.acd[a.id] > 0 || a.chainOnly) continue;
+      if (d - t.r <= a.range && d >= (a.minRange || 0)) ready.push(a);
+    }
+    if (ready.length && mayAttack) ab = this.pickAbility(m, t, d, ready);
+    if (ab) {
+      this.startWindup(m, ab, t);
+      m.windT *= rnd(0.85, 1.2);                  // rythme variable : plus facile de feinter \u00e0 l'oreille, plus dur de tout minuter
+      m.windMax = Math.max(m.windMax, m.windT);
+      m.comboNext = !m.comboChain && !boss && (ab.shape === 'cone' || ab.shape === 'circle') && Math.random() < 0.3 ? ab : null;
+      m.comboChain = false;
+      return;
+    }
+    // d\u00e9placement
+    if (this.roleMove && this.roleMove(m, t, dx, dy, d, dt, mayAttack)) return;
+    const keep = m.d.keep;
+    const tang = (f) => {                           // pas de c\u00f4t\u00e9 autour du joueur
+      const nx = -dy / (d || 1), ny = dx / (d || 1);
+      this.moveMonster(m, m.x + nx * m.strafeDir * 100, m.y + ny * m.strafeDir * 100, f, dt);
+    };
+    if (keep) {
+      if (d < keep[0]) this.moveMonster(m, m.x - dx, m.y - dy, 0.9, dt);
+      else if (d > keep[1]) this.moveMonster(m, t.x, t.y, 1, dt);
+      else tang(0.45);                              // les tireurs bougent au lieu de rester plant\u00e9s
+    } else if (!mayAttack) {
+      // attend son tour en r\u00f4dant autour du joueur, \u00e0 port\u00e9e moyenne
+      if (d < m.r + t.r + 130) this.moveMonster(m, m.x - dx, m.y - dy, 0.55, dt);
+      else tang(0.7);
+    } else if (d > m.r + t.r + 10) {
+      // approche en arc vers sa place autour du joueur (\u00e9vite l'empilement sur une seule ligne)
+      const sx = t.x + Math.cos(m.slot) * (m.r + t.r + 30), sy = t.y + Math.sin(m.slot) * (m.r + t.r + 30);
+      this.moveMonster(m, d > 260 ? t.x : sx, d > 260 ? t.y : sy, 1, dt);
+    } else if (Object.values(m.acd).some((c) => c > 0.3)) {
+      tang(0.5);                                    // au contact mais en recharge : contourne au lieu de rester immobile
+    }
+  }
+
+  /** Choix de l'attaque parmi celles qui sont pr\u00eates (le mode histoire le remplace). */
+  pickAbility(m, t, d, ready) {
+    return ready.length > 1 && Math.random() < 0.65 ? ready[1 + Math.floor(Math.random() * (ready.length - 1))] : ready[0];
+  }
+
+  separateMonsters() {
+    const list = [...this.monsters.values()];
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j];
+        const dx = b.x - a.x;
+        if (dx > 160 || dx < -160) continue;
+        const dy = b.y - a.y;
+        const min = (a.r + b.r) * 0.8;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= min * min || d2 === 0) continue;
+        const d = Math.sqrt(d2), push = (min - d) * 0.5;
+        const ax = (dx / d) * push, ay = (dy / d) * push;
+        const wa = a.d.tier === 'boss' ? 0 : 1, wb = b.d.tier === 'boss' ? 0 : 1;
+        if (wa) { a.x -= ax * (wb ? 1 : 2); a.y -= ay * (wb ? 1 : 2); }
+        if (wb) { b.x += ax * (wa ? 1 : 2); b.y += ay * (wa ? 1 : 2); }
+      }
+    }
+    // fronti\u00e8res : ar\u00e8ne + Sanctuaire
+    const lim = this.R - 30, safe = C.SAFE_RADIUS;
+    for (const m of list) {
+      const dc = hyp(m.x, m.y) || 1;
+      if (dc > lim - m.r) { const s = (lim - m.r) / dc; m.x *= s; m.y *= s; }
+      else if (dc < safe + m.r) { const s = (safe + m.r) / dc; m.x *= s; m.y *= s; }
+    }
+  }
+
+  // ---------------------------------------------------------------
+  //  Morts et r\u00e9compenses
+  // ---------------------------------------------------------------
+  killMonster(m, src) {
+    if (m.dead) return;
+    m.dead = true;
+    this.monsters.delete(m.id);
+    this.emit({ e: 'die', x: m.x, y: m.y, t: MONSTER_KEYS.indexOf(m.type), r: m.r, boss: m.d.tier === 'boss' ? 1 : 0 });
+    // r\u00e9compense : le tueur + tous ceux qui ont inflig\u00e9 au moins 8% des PV
+    const winners = new Set();
+    if (src && src.isPlayer) winners.add(src.id);
+    for (const [pid, dmg] of Object.entries(m.dmgBy)) {
+      if (dmg >= m.maxHp * 0.08) winners.add(Number(pid));
+    }
+    if (m.d.zoneBoss) {
+      this.zoneBossAt[m.type] = this.time + C.ZONE_BOSS_RESPAWN;
+      this.emit({ e: 'chest', x: m.x, y: m.y, z: m.zb });
+    }
+    if (m.d.tier === 'boss' && !m.d.zoneBoss) {
+      const names = [];
+      for (const pid of winners) { const p = this.players.get(pid); if (p) names.push(p.name); }
+      this.system(`\ud83c\udfc6 ${m.d.name} a \u00e9t\u00e9 vaincu par ${names.join(', ') || 'un h\u00e9ros'} !`);
+      this.boss = null;
+      this.bossT = C.BOSS_INTERVAL;
+    } else if (m.d.zoneBoss) {
+      const names = [];
+      for (const pid of winners) { const p = this.players.get(pid); if (p) names.push(p.name); }
+      this.system(`\ud83c\udfc6 ${m.d.name} est tomb\u00e9 ! ${names.join(', ') || 'Un h\u00e9ros'} ouvre le coffre de la zone ${m.zb + 1}.`);
+    }
+    const wp = [];
+    for (const pid of winners) {
+      const p = this.players.get(pid);
+      if (p) { this.awardMonster(p, m); wp.push(p); }
+    }
+    if (wp.length && !m.minion) Social.shareXp(wp, m, this, () => [...this.players.values()]);
+  }
+
+  awardMonster(p, m) {
+    const d = m.d;
+    const boss = d.tier === 'boss';
+    const rw = R.monsterRewards(m.level, d, m.champion);
+    if (m.minion) { rw.xp = Math.floor(rw.xp * 0.2); rw.gold = Math.floor(rw.gold * 0.2); }
+    const lf = R.levelFactor(m.level - p.level);      // monstre bien plus faible que toi : r\u00e9compense r\u00e9duite
+    rw.xp = Math.max(1, Math.floor(rw.xp * lf * (p.pas.xp || 1) * Social.xpBonus(p, m.x, m.y, () => [...this.players.values()])));      // Aventurier : D\u00e9brouillard
+    rw.gold = Math.max(1, Math.floor(rw.gold * lf * (p.pas.gold || 1)));
+    const loot = { t: 'loot', xp: rw.xp, gold: rw.gold, mat: 0, stones: 0, crystals: 0, relics: 0, items: [], sold: 0, from: d.zoneBoss ? 'Coffre : ' + d.name : d.name };
+    p.gold += rw.gold;
+    p.pveKills++;
+    if (boss) p.bossKills++;
+    if (!m.minion) {
+      Quests.progress(p, 'kill');
+      if (d.tier === 'elite' || m.champion) Quests.progress(p, 'elite');
+      if (boss) Quests.progress(p, 'boss');
+    }
+    p.addKill(m.type);
+    if (!m.minion) {
+      // ressources
+      const matChance = boss ? 1 : d.tier === 'elite' ? 0.8 : 0.35;
+      if (Math.random() < matChance) loot.mat = 1 + Math.floor(Math.random() * (2 + m.level / 30)) * (boss ? 6 : d.tier === 'elite' ? 3 : 1);
+      if (Math.random() < (d.stone !== undefined ? d.stone : 0.06)) loot.stones = boss ? 3 + Math.floor(Math.random() * 4) : 1;
+      if (Math.random() < (d.crystal || 0)) loot.crystals = boss ? 5 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * 2);
+      if (boss && Math.random() < (d.relic || 0)) loot.relics = 1 + (Math.random() < 0.3 ? 1 : 0);
+      p.materials += loot.mat; p.stones += loot.stones; p.crystals += loot.crystals; p.relics += loot.relics;
+      // objets
+      const rolls = [];
+      if (boss) {
+        rolls.push({ min: 2, max: d.maxRar, bias: 1 });
+        if (Math.random() < 0.2) rolls.push({ min: 1, max: Math.min(5, d.maxRar), bias: 1 });
+        if (d.zoneBoss) { for (let i = 0; i < 2; i++) rolls.push({ min: 3, max: d.maxRar, bias: 1.1 }); }   // le coffre de zone
+      } else if (Math.random() < d.drop * 0.3 * Math.min(1, lf) * (m.champion ? 1.5 : 1)) {
+        rolls.push({ min: 0, max: Math.min(7, d.maxRar), bias: 1 });
+      }
+      for (const rr of rolls) {
+        const item = Items.generateItem({ ilvl: m.level, rarity: Items.rollRarity(rr) });
+        if (p.inventoryCount() >= C.INVENTORY_SIZE) {
+          const v = Items.sellValue(item); // inventaire plein : vente automatique
+          p.gold += v; loot.sold += v;
+        } else {
+          const id = p.addItem(item);
+          loot.items.push(p.clientItem(id));
+          if (item.r >= 5) this.system(`\u2728 ${p.name} a obtenu ${item.nm} (${R.RARITIES[item.r].name}) !`);
+        }
+      }
+    }
+    const lv = p.gainXp(rw.xp);
+    if (lv) {
+      loot.lvl = p.level;
+      this.emit({ e: 'lvl', x: p.x, y: p.y, id: p.id });
+    }
+    p.meDirty = true; p.dirty = true;
+    if (loot.items.length || boss) { try { p.save(); } catch (e) { console.error(e); } }
+    p.send(loot);
+  }
+
+  killPlayer(p, src) {
+    if (!p.alive) return;
+    p.alive = false;
+    p.hp = 0;
+    // v1.37 : la mort co\u00fbte cher. Attente plus longue (monte avec le niveau et les morts rapproch\u00e9es),
+    // perte de cr\u00e9dits et d'XP, et on revient affaibli.
+    const nowT = this.time;
+    p.recentDeaths = (p.recentDeaths || []).filter((t) => nowT - t < 120);
+    p.recentDeaths.push(nowT);
+    p.respawnT = Math.min(25, 6 + Math.min(8, p.level * 0.1) + 3 * (p.recentDeaths.length - 1));
+    p.killStreak = 0;
+    this.resetSkillState(p);
+    p.deaths++;
+    p.input.atk = false;
+    p.dirty = true; p.meDirty = true;
+    this.emit({ e: 'die', x: p.x, y: p.y, t: -1, r: p.r, boss: 0 });
+    let killer = '';
+    if (src && src.isPlayer) {
+      killer = src.name;
+      this.pvpKill(src, p);
+    } else if (src) {
+      killer = src.d ? src.d.name : '???';
+    }
+    const goldLoss = Math.floor(p.gold * (src && src.isPlayer ? 0.05 : 0.1));
+    p.gold -= goldLoss;
+    const xpLoss = Math.floor(p.xp * 0.25);   // 25 % de l'XP du niveau en cours (on ne perd jamais de niveau)
+    p.xp -= xpLoss;
+    p.send({ t: 'dead', by: killer, wait: p.respawnT });
+    p.send({ t: 'note', m: `Mort : -${goldLoss} cr\u00e9dits, -${xpLoss} XP. Tu reviens affaibli.` });
+  }
+
+  pvpKill(k, v) {
+    k.pvpKills++;
+    v.pvpDeaths++;
+    const key = k.id + ':' + v.id;
+    const last = this.pvpLast.get(key) || -999;
+    this.pvpLast.set(key, this.time);
+    let note;
+    if (this.time - last < 120) {
+      note = 'M\u00eame adversaire vaincu r\u00e9cemment : pas de r\u00e9compense.';
+    } else {
+      const exp = 1 / (1 + Math.pow(10, (v.rating - k.rating) / 400));
+      const delta = Math.round(32 * (1 - exp));
+      k.rating += delta;
+      v.rating = Math.max(0, v.rating - Math.round(delta * 0.6));
+      // v1.29 : r\u00e9compenses d'ar\u00e8ne nettement plus g\u00e9n\u00e9reuses + s\u00e9rie de victoires
+      k.killStreak = (k.killStreak || 0) + 1;
+      const ks = Math.min(k.killStreak - 1, 10);
+      const lvRatio = clamp(v.level / k.level, 0.3, 2.5);
+      let gold = Math.floor((40 + 14 * v.level) * (1 + 0.15 * ks) * lvRatio);
+      const xp = Math.floor(R.xpToNext(k.level) * 0.06 * clamp(v.level / k.level, 0.2, 3) * (1 + 0.1 * ks));
+      let bonus = '';
+      const vs = v.killStreak || 0;
+      if (vs >= 3) { const b = vs * 60; gold += b; bonus += ` Prime pour la s\u00e9rie bris\u00e9e de ${v.name} : +${b} cr\u00e9dits.`; }
+      let cr = 0;
+      if (Math.random() < 0.25 + 0.05 * ks) { cr = 1 + (ks >= 4 ? 1 : 0); k.crystals += cr; bonus += ` +${cr} cristal${cr > 1 ? 'ux' : ''}.`; }
+      k.gold += gold;
+      const lv = k.gainXp(xp);
+      if (lv) this.emit({ e: 'lvl', x: k.x, y: k.y, id: k.id });
+      note = `Victoire : +${gold} cr\u00e9dits, +${xp} XP, ${delta >= 0 ? '+' : ''}${delta} points de classement.${k.killStreak >= 2 ? ` S\u00e9rie : ${k.killStreak} !` : ''}${bonus}`;
+      if (k.killStreak >= 3) this.broadcast({ t: 'feed', m: `\ud83d\udd25 ${k.name} est en s\u00e9rie de ${k.killStreak} victoires !` });
+    }
+    v.killStreak = 0;
+    k.send({ t: 'note', m: note });
+    this.broadcast({ t: 'feed', m: `\u2694 ${k.name} a vaincu ${v.name}` });
+    k.meDirty = true; k.dirty = true;
+    v.meDirty = true; v.dirty = true;
+  }
+
+  // ---------------------------------------------------------------
+  //  Boucle principale
+  // ---------------------------------------------------------------
+  tick(dt) {
+    this.time += dt;
+    this.tickNo++;
+    for (const p of this.players.values()) this.updatePlayer(p, dt);
+    if (this.mode === 'pve') { this.updateSpawner(dt); this.updateBoss(dt); this.updateZoneBosses(); }
+    const mdt = dt * (this.monsterTimeScale ?? 1);
+    for (const m of [...this.monsters.values()]) if (!m.dead) this.updateMonster(m, mdt);
+    this.separateMonsters();
+    // vitesse r\u00e9elle des cibles (sert \u00e0 anticiper leur mouvement quand on les vise)
+    const sm = Math.min(1, dt * 12);
+    for (const e of [...this.monsters.values(), ...this.players.values()]) {
+      if (e.lx === undefined) { e.lx = e.x; e.ly = e.y; e.mvx = 0; e.mvy = 0; }
+      e.mvx += ((e.x - e.lx) / dt - e.mvx) * sm; e.mvy += ((e.y - e.ly) / dt - e.mvy) * sm;
+      e.lx = e.x; e.ly = e.y;
+    }
+    this.updateProjectiles(dt);
+    this.updateZones(dt);
+    this.cleanup(dt);
+    this.sendSnapshots();
+    this.events.length = 0;
+    this.autosave(dt);
+  }
+
+  updatePlayer(p, dt) {
+    p.playtime += dt;
+    if (this.mode === 'pve' && p.alive) {
+      const zi = R.zoneIndex(hyp(p.x, p.y));
+      if (zi !== p.zoneIdx) {
+        const first = p.zoneIdx === undefined;
+        p.zoneIdx = zi;
+        const z = R.PVE_ZONES[zi];
+        if (!first || zi > 0) p.send({ t: 'note', m: `Zone ${zi + 1} : ${z.name} (monstres niv. ${z.lmin}-${z.lmax})${zi >= 2 ? ' - attention, \u00e7a devient dangereux !' : ''}` });
+      }
+    }
+    if (!p.alive) {
+      p.respawnT -= dt;
+      if (p.respawnT <= 0) this.respawn(p, false);
+      return;
+    }
+    p.atkCd = Math.max(0, p.atkCd - dt);
+    p.bloom = Math.max(0, p.bloom - 0.45 * dt);
+    if (p.reloadT > 0) { p.reloadT -= dt; if (p.reloadT <= 0) { p.reloadT = 0; p.ammo = p.wst.mag; this.sendAmmo(p); } }
+    p.potCd = Math.max(0, p.potCd - dt);
+    for (const k in p.consCd) if (p.consCd[k] > 0) p.consCd[k] = Math.max(0, p.consCd[k] - dt);
+    if (p.regenT > 0) { p.regenT -= dt; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.regenPct * dt); }
+    p.dashCd = Math.max(0, p.dashCd - dt);
+    p.invuln = Math.max(0, p.invuln - dt);
+    p.dodgeT = Math.max(0, (p.dodgeT || 0) - dt);
+    p.parryT = Math.max(0, p.parryT - dt);
+    p.parryCd = Math.max(0, p.parryCd - dt);
+    p.chargeCd = Math.max(0, p.chargeCd - dt);
+    p.riposteT = Math.max(0, p.riposteT - dt);
+    p.stunT = Math.max(0, p.stunT - dt);
+    if (p.comboT > 0) { p.comboT -= dt; if (p.comboT <= 0) { p.combo = 0; p.streak = 0; } }
+    if (p.charging) {
+      p.chargeT = Math.min(R.CHARGE.max, p.chargeT + dt);
+      p.chargeHold += dt;
+      if (p.chargeHold > R.CHARGE.holdLimit || p.stunT > 0) this.cancelCharge(p);
+    }
+    for (let i = 0; i < p.cds.length; i++) if (p.cds[i] > 0) p.cds[i] = Math.max(0, p.cds[i] - dt);
+    if (p.cheats) {                           // options de triche de l'admin
+      if (p.cheats.god) p.hp = p.maxHp;
+      if (p.cheats.energy) p.energy = p.maxEnergy;
+      if (p.cheats.nocd) { p.cds.fill(0); p.atkCd = 0; p.dashCd = 0; p.parryCd = 0; p.potCd = 0; }
+    }
+    if (p.rageT > 0) p.rageT -= dt;
+    if (p.warT > 0) p.warT -= dt;
+    if (p.shieldT > 0) { p.shieldT -= dt; if (p.shieldT <= 0) p.shield = 0; }
+    if (p.slowT > 0) p.slowT -= dt;
+    // mouvement
+    if (p.lgT > 0) {
+      const step = Math.min(dt, p.lgT);
+      const d = p.lgDist * step / 0.16;
+      this.walk(p, p.x + Math.cos(p.lgA) * d, p.y + Math.sin(p.lgA) * d);
+      p.lgT -= dt;
+    } else if (p.sdT > 0 && this.shadowMove) {
+      this.shadowMove(p, dt);   // mode histoire : bond de l'assassin
+    } else if (p.dashT > 0) {
+      const sp = R.DODGE.dist / R.DODGE.dur;
+      const step = Math.min(dt, p.dashT);
+      this.walk(p, p.x + p.dashDx * sp * step, p.y + p.dashDy * sp * step);
+      p.dashT -= dt;
+    } else {
+      const bonus = p.st.spd + (p.rageT > 0 ? R.SKILL_DEFS.rage.spd : 0);
+      const slow = p.slowT > 0 ? 1 - p.slowAmt : 1;
+      const act = p.stunT > 0 ? 0 : p.charging ? R.CHARGE.moveMult : p.parryT > 0 ? R.PARRY.moveMult : 1;
+      const speed = R.PLAYER_SPEED * (1 + bonus / 100) * slow * act * (p.riding ? ({ wolf: 1.6, golem: 1.35 }[p.rideKind] || 1.85) : 1) * (p.cheats && p.cheats.speed ? 2.2 : 1);
+      this.walk(p, p.x + p.input.mx * speed * dt, p.y + p.input.my * speed * dt);
+    }
+    const dc = hyp(p.x, p.y), lim = this.R - p.r - 6;
+    if (dc > lim) { p.x *= lim / dc; p.y *= lim / dc; }
+    this.vertical(p, dt);
+    // attaque automatique tant que le clic est maintenu
+    const safe = this.inSafe(p);
+    if (p.input.atk && p.atkCd <= 0 && !safe && p.stunT <= 0 && p.parryT <= 0 && !p.charging && p.reloadT <= 0) this.playerAttack(p);
+    // r\u00e9g\u00e9n\u00e9ration
+    p.energy = Math.min(p.maxEnergy, p.energy + 14 * (p.pas.energyRegen || 1) * dt);
+    if (p.pas.regen && !safe) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.pas.regen * dt);   // arbre : Trousse de secours
+    if (safe) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.1 * dt);
+    else if (this.time - p.lastDmgT > 5) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.012 * dt);
+  }
+
+  sendSnapshots() {
+    const vr = C.VIEW_RADIUS;
+    const mmNow = this.tickNo % 10 === 0;
+    let mmPlayers = null;
+    if (mmNow) {
+      mmPlayers = [];
+      for (const q of this.players.values()) if (q.alive) mmPlayers.push([Math.round(q.x), Math.round(q.y), q.id]);
+    }
+    const bs = this.boss && this.monsters.has(this.boss.id)
+      ? { n: this.boss.d.name, k: MONSTER_KEYS.indexOf(this.boss.type), h: Math.ceil(this.boss.hp), H: this.boss.maxHp, x: Math.round(this.boss.x), y: Math.round(this.boss.y), l: this.boss.level }
+      : null;
+    for (const p of this.players.values()) {
+      const pl = [], mo = [], pr = [], ev = [];
+      const seen = new Set();
+      for (const q of this.players.values()) {
+        if (q === p) continue;
+        if (hyp(q.x - p.x, q.y - p.y) > vr) continue;
+        seen.add(q.id);
+        const e = {
+          i: q.id, x: Math.round(q.x), y: Math.round(q.y), z: Math.round(q.h || 0), a: Math.round(q.aim * 100) / 100, h: Math.ceil(q.hp), H: q.maxHp, l: q.level, v: q.vis,
+          f: (q.alive ? 0 : 1) | (q.invuln > 0 ? 2 : 0) | (q.rageT > 0 ? 4 : 0) | (q.slowT > 0 ? 8 : 0) | (q.parryT > 0 ? 16 : 0) | (q.stunT > 0 ? 32 : 0) | (q.shield > 0 ? 64 : 0) | (q.warT > 0 ? 128 : 0),
+          cl: R.CLASS_IDS.indexOf(q.cls), sk: q.skin | 0, sc: q.skinColor | 0,
+        };
+        if (this.mode === 'story' && q.story && q.story.cls) { e.sy = q.story.cls; e.sw = q.story.wpn; }   // histoire \u00e0 plusieurs : mod\u00e8le et arme de la classe
+        if (q.smHash) e.sm = q.smHash;
+        if (q.charging) e.ch = Math.round((q.chargeT / R.CHARGE.max) * 100);
+        if (!p.knownPl.has(q.id)) { e.n = q.name; p.knownPl.add(q.id); }
+        pl.push(e);
+      }
+      for (const id of p.knownPl) if (!seen.has(id)) p.knownPl.delete(id);
+      for (const m of this.monsters.values()) {
+        if (hyp(m.x - p.x, m.y - p.y) > vr + m.r) continue;
+        mo.push({
+          i: m.id, t: MONSTER_KEYS.indexOf(m.type), x: Math.round(m.x), y: Math.round(m.y), a: Math.round(m.ang * 100) / 100,
+          h: Math.ceil(m.hp), H: m.maxHp, l: m.level,
+          s: m.state === 'wind' ? 2 : m.state === 'rec' || m.state === 'dash' ? 3 : m.target ? 1 : 0,
+          w: m.state === 'wind' ? Math.round((1 - m.windT / m.windMax) * 100) / 100 : 0,
+          c: (m.champion ? 1 : 0) | (m.d.tier === 'boss' ? 2 : 0) | (m.enraged ? 4 : 0) | (m.slowT > 0 ? 8 : 0) | (m.minion ? 16 : 0) | (m.d.tier === 'elite' ? 32 : 0) | (m.stunT > 0 ? 64 : 0),
+        });
+      }
+      for (const b of this.projectiles) {
+        if (hyp(b.x - p.x, b.y - p.y) > vr) continue;
+        pr.push({ i: b.id, x: Math.round(b.x), y: Math.round(b.y), a: Math.round(b.a * 100) / 100, k: b.pr, r: b.r, z: Math.round(b.z), e: Math.round(Math.atan2(b.vz, b.speed) * 100) / 100 });
+      }
+      for (const e of this.events) {
+        if (hyp(e.x - p.x, e.y - p.y) <= vr + 300) ev.push(e);
+      }
+      const snap = {
+        t: 's', k: this.tickNo,
+        you: {
+          x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, z: Math.round(p.h || 0), jm: p.jm | 0, ca: p.climb ? Math.round(p.climb.ang * 100) / 100 : undefined, h: Math.ceil(p.hp), H: p.maxHp,
+          en: Math.floor(p.energy), E: p.maxEnergy,
+          cd: p.cds.map((c) => Math.round(c * 10) / 10), pot: Math.round(p.potCd * 10) / 10, cc: [p.consCd.adren || 0, p.consCd.plate || 0, p.consCd.ration || 0, p.consCd.drink || 0].map((x) => Math.round(x)), dash: Math.round(p.dashCd * 10) / 10,
+          rd: p.riding ? 1 : 0, rk: p.riding ? (p.rideKind || 'kitsune') : undefined, dead: p.alive ? 0 : 1, rt: Math.round(p.respawnT * 10) / 10, inv: p.invuln > 0 ? 1 : 0,
+          rage: p.rageT > 0 ? Math.round(p.rageT * 10) / 10 : 0, slow: p.slowT > 0 ? 1 : 0,
+          gd: Math.round(p.parryT * 100) / 100, pcd: Math.round(p.parryCd * 10) / 10, rip: Math.round(p.riposteT * 10) / 10,
+          cmb: p.combo, str: p.streak, cmt: Math.round(Math.max(0, p.comboT) * 10) / 10,
+          chg: p.charging ? Math.round((p.chargeT / R.CHARGE.max) * 100) : -1, ccd: Math.round(p.chargeCd * 10) / 10, stn: Math.round(p.stunT * 10) / 10,
+          v: p.vis,
+          shd: p.shield > 0 ? Math.ceil(p.shield) : 0, war: p.warT > 0 ? Math.round(p.warT * 10) / 10 : 0,
+        },
+        pl, mo, pr, ev, bs,
+      };
+      if (mmNow) snap.mm = mmPlayers;
+      if (this.decorateSnap) this.decorateSnap(p, snap);
+      p.send(snap);
+      if (p.meDirty && this.tickNo % 5 === 0) {
+        p.meDirty = false;
+        p.send({ t: 'me', me: p.me() });
+      }
+      if (p.questDirty && this.tickNo % 10 === 0) {
+        p.questDirty = false;
+        p.send(Quests.view(p));
+      }
+    }
+  }
+
+  autosave(dt) {
+    this.saveT += dt;
+    if (this.saveT < 2) return;
+    this.saveT = 0;
+    const now = Date.now();
+    const every = C.AUTOSAVE_SEC * 1000;
+    for (const p of this.players.values()) {
+      // enregistrement imm\u00e9diat apr\u00e8s un gain de niveau, sinon toutes les AUTOSAVE_SEC secondes
+      if (p.dirty && (p.urgent || now - p.lastSave > every)) {
+        try { p.save(); if (this.mode === 'story') p.send({ t: 'saved' }); } catch (e) { console.error('Erreur de sauvegarde automatique', e); }
+      }
+    }
+  }
+
+  saveAll() {
+    for (const p of this.players.values()) {
+      try { p.save(); } catch (e) { console.error('Erreur de sauvegarde', e); }
+    }
+  }
+}
+
+Jo.exports = { World, MONSTER_KEYS };
+
+})();});var cl=$((yp,ll)=>{"use strict";x();y();var mh=(Nt(),de(Ot)),re=Me(),Rn=we(),Fe=Qe(),{note:ye,sync:Qr}=Bt(),Zo=(r,e,t)=>{let s=Math.floor(Number(r));return Number.isFinite(s)&&s>=e&&s<=t?s:null},ur={potion:{name:"Trousse de soins",res:"potions",per:1,price:re.potionPrice,cap:99,packs:[[1,0],[10,.1],[25,.15]],desc:"Rend 40% de vos PV (touche E). 99 maximum."},cons_adren:{name:re.CONSUMABLES.adren.name,res:"adren",per:1,price:re.CONSUMABLES.adren.price,cap:99,packs:[[1,0],[5,.05],[10,.1]],desc:re.CONSUMABLES.adren.desc},cons_plate:{name:re.CONSUMABLES.plate.name,res:"plates",per:1,price:re.CONSUMABLES.plate.price,cap:99,packs:[[1,0],[5,.05],[10,.1]],desc:re.CONSUMABLES.plate.desc},cons_ration:{name:re.CONSUMABLES.ration.name,res:"rations",per:1,price:re.CONSUMABLES.ration.price,cap:99,packs:[[1,0],[5,.05],[10,.1]],desc:re.CONSUMABLES.ration.desc},cons_drink:{name:re.CONSUMABLES.drink.name,res:"drinks",per:1,price:re.CONSUMABLES.drink.price,cap:99,packs:[[1,0],[5,.05],[10,.1]],desc:re.CONSUMABLES.drink.desc},stone:{name:"Pierre d'am\xE9lioration",res:"stones",per:1,price:re.stonePrice,cap:9999,packs:[[1,0],[10,.1],[25,.15]],desc:"Indispensable \xE0 la forge pour am\xE9liorer un objet."},mat:{name:"Lot de 10 mat\xE9riaux",res:"materials",per:10,price:re.materialsPrice10,cap:99999,packs:[[1,0],[5,.1],[10,.15]],desc:"Pour fabriquer des objets \xE0 la forge."},crystal:{name:"Cristal",res:"crystals",per:1,price:r=>250+40*r,cap:99999,daily:10,packs:[[1,0],[5,.05]],desc:"Sert \xE0 reforger et \xE0 la fabrication avanc\xE9e. Limit\xE9 chaque jour."},relic:{name:"Relique",res:"relics",per:1,price:r=>4e3+600*r,cap:9999,daily:2,packs:[[1,0]],desc:"N\xE9cessaire \xE0 la fabrication mythique. Tr\xE8s limit\xE9 chaque jour."}},ph=Object.keys(ur),Ln=(r,e,t,s)=>Math.max(1,Math.floor(r.price(e)*t*(1-s))),Qo=()=>Math.floor(Date.now()/864e5);function el(r){return(!r.shopData||r.shopData.day!==Qo()||typeof r.shopData.bought!="object"||!r.shopData.bought)&&(r.shopData={day:Qo(),bought:{}}),r.shopData}var _n=(r,e)=>{let t=el(r).bought;return Object.hasOwn(t,e)?t[e]|0:0},tl=["armor","helmet","boots","ring","amulet"],rl=10,Jr=5,sl=12,nl=()=>Math.max(1,Rn.SHOP_ROTATION_MIN)*6e4,il=()=>Math.floor(Date.now()/nl()),gh=()=>Math.max(0,Math.ceil(((il()+1)*nl()-Date.now())/1e3)),yh=r=>mh.createHash("sha256").update(r).digest().readUInt32BE(0),On=r=>Math.ceil(Fe.sellValue(r)*rl),Nn=(r,e)=>Math.floor(re.potionPrice(r.level)*4*(e+1));function al(r,e,t){let s=r.level,n=Fe.withSeed(yh(`${r.id}:${e}:${t}`),()=>{let i=[Fe.pick(["armor","helmet","boots","amulet"]),...tl],a=i.map(()=>Fe.rollRarity({min:1,max:4,bias:2}));return Math.max(...a)<3&&(a[0]=3),i.map((o,l)=>Fe.generateItem({type:o,ilvl:s,rarity:a[l]}))});return{rot:e,rr:t,level:s,items:n,sold:new Set}}function In(r){let e=il();return(!r.stock||r.stock.rot!==e||r.stock.items.some(t=>re.ITEM_TYPES[t.ty]&&re.ITEM_TYPES[t.ty].slot==="weapon"))&&(r.stock=al(r,e,0)),r.stock}function xh(r,e){let t=Fe.slotOf(e),s=t==="ring"?["ring1","ring2"]:[t],n=null;for(let o of s){let l=r.equipped[o],c=l&&r.items.get(l);if(!c)return{empty:!0,cmp:null};let u=Fe.score(c);(n===null||u<n)&&(n=u)}let i=Fe.score(e),a=n>0?Math.round((i/n-1)*100):999;return{empty:!1,cmp:Math.max(-99,Math.min(999,a))}}function bh(r,e){for(let t of e)r.buyback.push({bid:++r.bbSeq,data:t.data,price:t.price});for(;r.buyback.length>sl;)r.buyback.shift()}function ol(r){let e=r.level,t=In(r);return{t:"shop",goods:ph.map(s=>{let n=ur[s];return{id:s,name:n.name,desc:n.desc,res:n.res,per:n.per,unit:n.price(e),have:r[n.res],cap:n.cap,packs:n.packs.map(([i,a])=>({q:i,d:a,cost:Ln(n,e,i,a),n:i*n.per})),daily:n.daily?{max:n.daily,left:Math.max(0,n.daily-_n(r,s))}:null}}),stock:{left:gh(),rr:t.rr,maxRr:Jr,rerollCost:t.rr>=Jr?null:Nn(r,t.rr),items:t.items.map((s,n)=>({i:n,it:Fe.toClient(-(n+1),s,null),price:On(s),sold:t.sold.has(n),...xh(r,s)}))},back:r.buyback.map(s=>({bid:s.bid,it:Fe.toClient(-1e3-s.bid,s.data,null),price:s.price})).reverse()}}var Ft=r=>r.send(ol(r)),wh=r=>{r.stock&&Ft(r)};function Mh(r,e){let t=e.what,s=e.qty;if(t==="mat10"&&(t="mat",s=1),typeof t!="string"||!Object.hasOwn(ur,t))return;let n=ur[t],[i,a]=n.packs.find(([c])=>c===s)||n.packs[0],o=i*n.per;if(r[n.res]+o>n.cap)return ye(r,`Maximum ${n.cap} (${n.name}).`);if(n.daily){let c=n.daily-_n(r,t);if(c<i)return ye(r,c<=0?`Limite du jour atteinte (${n.name} : ${n.daily} par jour).`:`Il ne reste que ${c} ${n.name} \xE0 acheter aujourd'hui.`)}let l=Ln(n,r.level,i,a);if(r.gold<l)return ye(r,`Il vous faut ${l} cr\xE9dits.`);r.gold-=l,r[n.res]+=o,n.daily&&(el(r).bought[t]=_n(r,t)+i),Qr(r),Ft(r)}function Eh(r,e){let t=Zo(e.i,0,tl.length);if(t===null)return;let s=In(r);if(s.sold.has(t))return ye(r,"Cet objet est d\xE9j\xE0 vendu.");if(r.inventoryCount()>=Rn.INVENTORY_SIZE)return ye(r,"Inventaire plein.");let n=s.items[t],i=On(n);if(r.gold<i)return ye(r,`Il vous faut ${i} cr\xE9dits.`);r.gold-=i,s.sold.add(t);let a=r.addItem(JSON.parse(JSON.stringify(n)));ye(r,`Achet\xE9 : ${n.nm}`),r.send({t:"bought",id:a}),Qr(r),Ft(r)}function Th(r){let e=In(r);if(e.rr>=Jr)return ye(r,"Le marchand n'a plus rien d'autre \xE0 proposer pour le moment.");let t=Nn(r,e.rr);if(r.gold<t)return ye(r,`Il vous faut ${t} cr\xE9dits.`);r.gold-=t,r.stock=al(r,e.rot,e.rr+1),Qr(r),Ft(r)}function kh(r,e){let t=Zo(e.bid,1,Number.MAX_SAFE_INTEGER),s=t===null?-1:r.buyback.findIndex(i=>i.bid===t);if(s<0)return ye(r,"Cet objet n'est plus disponible au rachat.");let n=r.buyback[s];if(r.inventoryCount()>=Rn.INVENTORY_SIZE)return ye(r,"Inventaire plein.");if(r.gold<n.price)return ye(r,`Il vous faut ${n.price} cr\xE9dits.`);r.gold-=n.price,r.buyback.splice(s,1),r.addItem(n.data),ye(r,`Rachet\xE9 : ${n.data.nm}`),Qr(r),Ft(r)}function vh(r,e){switch(e.t){case"shop":return Ft(r);case"buy":return Mh(r,e);case"buystock":return Eh(r,e);case"shopreroll":return Th(r);case"buyback":return kh(r,e);default:return}}var Sh=new Set(["shop","buy","buystock","shopreroll","buyback"]);ll.exports={handle:vh,ACTIONS:Sh,rememberSold:bh,refreshIfViewed:wh,view:ol,GOODS:ur,STOCK_MARKUP:rl,MAX_REROLLS:Jr,BUYBACK_MAX:sl,stockPrice:On,rerollCost:Nn,packCost:Ln}});var fl=$((wp,hl)=>{"use strict";x();y();var B=Me(),Ah=we(),le=Qe(),Ee=Je(),$e=cl(),_h=ar(),{note:C,sync:ae}=Bt(),et=(r,e,t)=>{let s=Math.floor(Number(r));return Number.isFinite(s)&&s>=e&&s<=t?s:null},ul=(r,e=100)=>{if(!Array.isArray(r)||r.length===0||r.length>e)return null;let t=[];for(let s of r){let n=et(s,1,Number.MAX_SAFE_INTEGER);if(n===null)return null;t.push(n)}return[...new Set(t)]};function dl(r,e){let t=[];for(let s of e){if(!r.items.has(s)||r.isEquipped(s))return null;t.push(s)}return t}function Rh(r,e){let t=et(e.id,1,Number.MAX_SAFE_INTEGER),s=t&&r.items.get(t);if(!s)return C(r,"Objet introuvable.");if(r.isEquipped(t))return;let n=le.requiredLevel(s);if(r.level<n)return C(r,`Niveau ${n} requis pour \xE9quiper cet objet.`);let i=le.slotOf(s);i==="ring"&&(i=r.equipped.ring1?r.equipped.ring2?e.slot==="ring2"?"ring2":"ring1":"ring2":"ring1");let a=r.equipped[i];Ee.tx(()=>{a&&Ee.setEquipped(r.id,a,null),Ee.setEquipped(r.id,t,i)}),r.equipped[i]=t,r.recompute(),ae(r),$e.refreshIfViewed(r)}function Lh(r){let e={};for(let[i,a]of r.items){if(r.level<le.requiredLevel(a))continue;let o=le.slotOf(a);(e[o]=e[o]||[]).push({id:i,sc:le.score(a)})}let t={};for(let i of["weapon","armor","helmet","boots","amulet"]){let a=(e[i]||[]).sort((o,l)=>l.sc-o.sc);a.length&&(t[i]=a[0].id)}let s=(e.ring||[]).sort((i,a)=>a.sc-i.sc);s[0]&&(t.ring1=s[0].id),s[1]&&(t.ring2=s[1].id);let n=0;Ee.tx(()=>{for(let i of B.EQUIP_SLOTS){let a=t[i],o=r.equipped[i];!a||a===o||r.isEquipped(a)||(o&&Ee.setEquipped(r.id,o,null),Ee.setEquipped(r.id,a,i),r.equipped[i]=a,n++)}}),r.recompute(),ae(r),$e.refreshIfViewed(r),C(r,n?`Meilleur \xE9quipement mis en place (${n} changement${n>1?"s":""}).`:"Tu portes d\xE9j\xE0 le meilleur \xE9quipement.")}function Oh(r,e){let t=e.slot;if(!(!B.EQUIP_SLOTS.includes(t)||!r.equipped[t])){if(r.inventoryCount()>=Ah.INVENTORY_SIZE)return C(r,"Inventaire plein.");Ee.setEquipped(r.id,r.equipped[t],null),delete r.equipped[t],r.recompute(),ae(r),$e.refreshIfViewed(r)}}function Nh(r,e){let t=ul(e.ids),s=t&&dl(r,t);if(!s)return C(r,"S\xE9lection invalide (les objets \xE9quip\xE9s ne peuvent pas \xEAtre vendus).");let n=0,i=[];Ee.tx(()=>{for(let a of s){let o=r.items.get(a),l=le.sellValue(o);n+=l,i.push({data:o,price:l}),r.removeItem(a)}}),r.gold+=n,$e.rememberSold(r,i),C(r,`Vendu ${s.length} objet(s) pour ${n} cr\xE9dits.`),ae(r),$e.refreshIfViewed(r)}function Ih(r,e){let t=et(e.r,0,3);if(t===null)return;let s=[...r.items.keys()].filter(a=>!r.isEquipped(a)&&r.items.get(a).r<=t);if(!s.length)return C(r,"Aucun objet \xE0 vendre.");let n=0,i=[];Ee.tx(()=>{for(let a of s){let o=r.items.get(a),l=le.sellValue(o);n+=l,i.push({data:o,price:l}),r.removeItem(a)}}),r.gold+=n,$e.rememberSold(r,i),C(r,`Vendu ${s.length} objet(s) pour ${n} cr\xE9dits.`),ae(r),$e.refreshIfViewed(r)}function Ch(r,e){let t=ul(e.ids),s=t&&dl(r,t);if(!s)return C(r,"S\xE9lection invalide.");let n=0,i=0;Ee.tx(()=>{for(let a of s){let o=le.salvageYield(r.items.get(a));n+=o.materials,i+=o.crystals,r.removeItem(a)}}),r.materials+=n,r.crystals+=i,C(r,`D\xE9mantel\xE9 : +${n} mat\xE9riaux${i?`, +${i} cristaux`:""}.`),ae(r)}function Dh(r,e){let t=et(e.id,1,Number.MAX_SAFE_INTEGER),s=t&&r.items.get(t);if(!s)return C(r,"Objet introuvable.");if(s.up>=B.MAX_UPGRADE)return C(r,`Niveau d'am\xE9lioration maximal (+${B.MAX_UPGRADE}).`);let n=le.upgradeCost(s);if(r.gold<n.gold)return C(r,`Il vous faut ${n.gold} cr\xE9dits.`);if(r.stones<n.stones)return C(r,`Il vous faut ${n.stones} pierre(s) d'am\xE9lioration.`);r.gold-=n.gold,r.stones-=n.stones,_h.progress(r,"upgrade");let i=Math.random()<n.chance;i&&(s.up++,Ee.updateItem(r.id,t,s),r.isEquipped(t)&&r.recompute()),r.send({t:"forge",kind:"up",ok:i,id:t,up:s.up}),ae(r)}function Ph(r,e){let t=et(e.id,1,Number.MAX_SAFE_INTEGER),s=t&&r.items.get(t);if(!s)return C(r,"Objet introuvable.");if(!s.a.length)return C(r,"Cet objet n'a aucun bonus \xE0 reforger.");let n=le.reforgeCost(s);if(r.gold<n.gold)return C(r,`Il vous faut ${n.gold} cr\xE9dits.`);if(r.crystals<n.crystals)return C(r,`Il vous faut ${n.crystals} cristaux.`);r.gold-=n.gold,r.crystals-=n.crystals,le.reroll(s),Ee.updateItem(r.id,t,s),r.isEquipped(t)&&r.recompute(),r.send({t:"forge",kind:"reforge",ok:!0,id:t}),ae(r)}function Bh(r,e){if(typeof e.k!="string"||!Object.hasOwn(B.WEAPON_MODS,e.k))return;let t=r.wpn.mods[e.k]|0;if(t>=B.WEAPON_MOD_MAX)return C(r,"Ce composant est d\xE9j\xE0 au maximum.");if(t>=B.weaponModCap(r.level))return C(r,`Ton niveau limite ce composant au rang ${B.weaponModCap(r.level)} : monte de niveau pour aller plus loin.`);let s=B.weaponModCost(t,r.level);if(r.gold<s.gold)return C(r,`Il vous faut ${s.gold} cr\xE9dits.`);if(r.materials<s.mat)return C(r,`Il vous faut ${s.mat} mat\xE9riaux.`);r.gold-=s.gold,r.materials-=s.mat,r.wpn.mods[e.k]=t+1,r.dirty=!0,r.recompute(),r.send({t:"forge",kind:"wmod",ok:!0,k:e.k,rank:t+1}),ae(r)}function Uh(r,e){if(!(typeof e.ty!="string"||!Object.hasOwn(B.WEAPONS,e.ty)||e.ty==="none"||e.ty==="sword")){if(r.level<(B.WEAPON_UNLOCK[e.ty]||1))return C(r,`Cette arme se d\xE9bloque au niveau ${B.WEAPON_UNLOCK[e.ty]}.`);r.weaponType()!==e.ty&&(r.wpn.ty=e.ty,r.dirty=!0,r.recompute(),r.ammo=r.wst.mag,r.reloadT=0,C(r,`Arme \xE9quip\xE9e : ${B.ITEM_TYPES[e.ty].name}.`),ae(r))}}function qh(r,e){let t=typeof e.id=="string"?r.kit.findIndex(u=>u.id===e.id):-1;if(t<0)return;let s=r.kit[t],n=B.SLOT_UNLOCK[t];if(r.level<n)return C(r,`Niveau ${n} requis.`);let i=et(e.n,1,1e3)||1,a=r.skills[s.id]|0,o=Math.min(i,r.skillPoints,B.MAX_SKILL_RANK-a);if(o<=0)return C(r,r.skillPoints<=0?"Aucun point de comp\xE9tence disponible.":"Rang maximal atteint.");r.skills[s.id]=a+o,r.skillPoints-=o;let l=B.skillTier(a),c=B.skillTier(a+o);c>l&&C(r,`\xC9volution ! ${s.name||s.id} passe au palier ${B.TIER_NAMES[c-1]}.`),ae(r)}function jh(r,e){if(typeof e.k!="string"||!B.STAT_IDS.includes(e.k))return;let t=et(e.n,1,1e3)||1,s=B.TREE[e.k],n=0,i="";for(;n<t;){if(r.statPointsFree()<s.cost){i="Aucun point de comp\xE9tence disponible.";break}if(i=B.treeBlock(r.alloc,e.k,r.level),i)break;r.alloc[e.k]=(r.alloc[e.k]|0)+1,n++}if(!n)return C(r,i||"Impossible.");r.recompute(),ae(r)}function Fh(r,e){let t=e.id;if(!(typeof t!="string"||!Object.hasOwn(B.ELEMENTS,t))&&r.element!==t){if(r.level<B.ELEMENT_UNLOCKS[t])return C(r,`L'\xE9l\xE9ment ${B.ELEMENTS[t].name} se d\xE9bloque au niveau ${B.ELEMENT_UNLOCKS[t]}.`);if(r.element){let s=B.elementPrice(r.level);if(r.gold<s)return C(r,`Il faut ${s} cr\xE9dits pour changer d'\xE9l\xE9ment.`);r.gold-=s}r.element=t,r.elRanks[t]||(r.elRanks[t]=1),C(r,`\xC9l\xE9ment actif : ${B.ELEMENTS[t].name} (rang ${r.elRanks[t]}).`),ae(r)}}function $h(r,e){let t=e.id;if(typeof t!="string"||!Object.hasOwn(B.ELEMENTS,t))return;let s=Math.max(1,Math.min(10,e.n|0||1)),n=0,i="";if(!r.elRanks[t])return C(r,"Choisis d'abord cet \xE9l\xE9ment.");if(r.elRanks[t]>=r.level)return C(r,"Rang maximum pour ton niveau : monte de niveau pour am\xE9liorer cet \xE9l\xE9ment (rang \u2264 niveau).");for(;n<s&&r.elRanks[t]<B.ELEMENT_MAX_RANK&&r.elRanks[t]<r.level;){let a=B.elementUpCost(r.elRanks[t]);if(r.gold<a.gold){i=`Il faut ${a.gold} cr\xE9dits.`;break}if(r.crystals<a.crystals){i=`Il faut ${a.crystals} cristaux.`;break}if(r.relics<a.relics){i=`Il faut ${a.relics} relique pour franchir ce palier.`;break}r.gold-=a.gold,r.crystals-=a.crystals,r.relics-=a.relics,r.elRanks[t]++,n++,B.ELEMENT_MILESTONES.includes(r.elRanks[t])&&C(r,`\xC9volution ! ${B.ELEMENTS[t].name} atteint le rang ${r.elRanks[t]} : nouveau pouvoir d\xE9bloqu\xE9.`)}if(!n)return C(r,i||"Rang maximum atteint.");n>0&&B.ELEMENT_MILESTONES.includes(r.elRanks[t])||C(r,`${B.ELEMENTS[t].name} : rang ${r.elRanks[t]}.`),r.recompute(),ae(r)}function Hh(r){if(r.statPointsSpent()<=0)return C(r,"Aucun point \xE0 r\xE9initialiser.");let e=B.respecPrice(r.level);if(r.gold<e)return C(r,`Il faut ${e} cr\xE9dits pour r\xE9initialiser tes points.`);r.gold-=e,r.alloc={},r.recompute(),C(r,"Points r\xE9initialis\xE9s : tu peux les r\xE9partir \xE0 nouveau."),ae(r)}function Kh(r,e){let t=e.c;if(typeof t!="string"||!Object.hasOwn(B.CLASSES,t))return;if(t===r.cls)return C(r,"Vous \xEAtes d\xE9j\xE0 de cette classe.");if(!r.world||!r.world.inSafe(r)||!r.alive)return C(r,"Rendez-vous \xE0 la Base (le cercle dor\xE9 au centre) pour changer de classe.");let s=r.classChanges===0?0:B.classChangeCost(r.level);if(r.gold<s)return C(r,`Il vous faut ${s} cr\xE9dits.`);r.gold-=s;let n=B.CLASSES[t],i=0;for(let a of Object.keys(r.skills))n.kit.includes(a)||(i+=r.skills[a]|0,delete r.skills[a]);r.skillPoints+=i,r.cls=t,r.cl=n,r.kit=n.kit.map(a=>B.SKILL_DEFS[a]),r.classChanges++,r.world.resetSkillState(r),r.cds.fill(0),r.rageT=0,r.recompute(),r.hp=Math.min(r.hp,r.maxHp),C(r,`Vous \xEAtes maintenant ${n.name}.`+(i?` ${i} point(s) de comp\xE9tence r\xE9cup\xE9r\xE9(s).`:"")),r.urgent=!0,ae(r)}function zh(r,e){let t=et(e.id,1,Number.MAX_SAFE_INTEGER),s=t&&r.items.get(t);s&&r.send({t:"quote",id:t,up:s.up>=B.MAX_UPGRADE?null:le.upgradeCost(s),rf:s.a.length?le.reforgeCost(s):null,sell:le.sellValue(s),salvage:le.salvageYield(s)})}function Yh(r,e){switch(e.t){case"element":return Fh(r,e);case"elup":return $h(r,e);case"equip":return Rh(r,e);case"unequip":return Oh(r,e);case"equipbest":return Lh(r);case"sell":return Nh(r,e);case"sellall":return Ih(r,e);case"salvage":return Ch(r,e);case"upgrade":return Dh(r,e);case"reforge":return Ph(r,e);case"wmod":return Bh(r,e);case"wpick":return Uh(r,e);case"learn":return qh(r,e);case"stat":return jh(r,e);case"respec":return Hh(r);case"class":return Kh(r,e);case"quote":return zh(r,e);default:return $e.ACTIONS.has(e.t)?$e.handle(r,e):void 0}}var Gh=new Set(["element","elup","equip","unequip","equipbest","sell","sellall","salvage","upgrade","reforge","wmod","wpick","learn","stat","respec","class","quote",...$e.ACTIONS]);hl.exports={handle:Yh,ACTIONS:Gh}});var gl=$((kp,pl)=>{"use strict";x();y();var tt=Je(),Tp=Qe(),Cn=Me(),{note:Dn,sync:Pn}=Bt(),ml=String(w.env.ADMIN_NAME||"zaz").toLowerCase(),Wh=String(w.env.ADMIN_CODE||"123456"),Vh=5,Xh=300*1e3,Bn=r=>({id:r.id,name:r.name,level:r.level,cls:r.cls,gold:r.gold|0,crystals:r.crystals|0,items:r.clientItems()}),Jh=r=>r.isAdmin===!0&&String(r.name).toLowerCase()===ml,rt=(r,e)=>console.log(`[ADMIN ${r.name}] ${e}`);function Qh(r,e,t){let s=i=>r.send({t:"admin",...i});if(e.t==="admin_login")return String(r.name).toLowerCase()!==ml?s({ok:!1,m:"Ce compte n'est pas administrateur."}):r.adminLockUntil&&Date.now()<r.adminLockUntil?s({ok:!1,m:"Trop d'essais : r\xE9essaie dans quelques minutes."}):String(e.code)===Wh?(r.isAdmin=!0,r.adminFails=0,rt(r,"connexion admin"),s({ok:!0,login:!0,cheats:r.cheats||{}})):(r.adminFails=(r.adminFails|0)+1,r.adminFails>=Vh&&(r.adminLockUntil=Date.now()+Xh,r.adminFails=0),s({ok:!1,m:"Code incorrect."}));if(!Jh(r))return s({ok:!1,m:"Acc\xE8s refus\xE9.",denied:!0});r.cheats||(r.cheats={});let n=i=>t().find(a=>a.id===Number(i));switch(e.t){case"admin_list":return s({ok:!0,players:t().map(i=>({id:i.id,name:i.name,level:i.level,cls:i.cls,power:i.power|0,gold:i.gold|0,crystals:i.crystals|0,mode:i.world?i.world.mode:"",items:i.items.size})).sort((i,a)=>i.name.localeCompare(a.name))});case"admin_view":{let i=n(e.pid);return s(i?{ok:!0,view:Bn(i)}:{ok:!1,m:"Joueur introuvable (hors ligne ?)."})}case"admin_del":{let i=n(e.pid),a=Number(e.iid);if(!i||!i.items.has(a))return s({ok:!1,m:"Objet introuvable."});let o=i.items.get(a),l=i.slotOfItem(a);return l&&(tt.setEquipped(i.id,a,null),delete i.equipped[l]),i.removeItem(a),i.recompute(),i.hp=Math.min(i.hp,i.maxHp),Pn(i),Dn(i,"Un administrateur a retir\xE9 un objet de ton \xE9quipement."),rt(r,`supprime \xAB ${o.nm} \xBB (${Cn.RARITIES[o.r]?Cn.RARITIES[o.r].name:o.r}) de ${i.name}`),s({ok:!0,deleted:a,view:Bn(i)})}case"admin_delall":{let i=n(e.pid);if(!i)return s({ok:!1,m:"Joueur introuvable."});let a=e.scope==="bag",o=0;for(let l of[...i.items.keys()]){let c=i.slotOfItem(l);c&&a||(c&&(tt.setEquipped(i.id,l,null),delete i.equipped[c]),i.removeItem(l),o++)}return i.recompute(),i.hp=Math.min(i.hp,i.maxHp),Pn(i),Dn(i,"Un administrateur a retir\xE9 ton \xE9quipement."),rt(r,`supprime ${o} objets de ${i.name} (${a?"sac":"tout"})`),s({ok:!0,view:Bn(i)})}case"admin_kick":case"admin_ban":{let i=n(e.pid);if(!i)return s({ok:!1,m:"Joueur introuvable (hors ligne ?)."});if(i.id===r.id)return s({ok:!1,m:"Tu ne peux pas te faire \xE7a \xE0 toi-m\xEAme."});let a=e.t==="admin_ban",o=String(e.reason||"").slice(0,80);a&&tt.setBan(i.id,!0,o),i.send({t:"kicked",m:a?"Tu as \xE9t\xE9 banni"+(o?" : "+o:"."):"Tu as \xE9t\xE9 expuls\xE9 par un administrateur."}),i.world.removePlayer(i);try{i.ws.close(4002,a?"banni":"expuls\xE9")}catch{}return rt(r,`${a?"BANNIT":"expulse"} ${i.name}${o?" ("+o+")":""}`),s({ok:!0,m:`${i.name} ${a?"banni":"expuls\xE9"}.`,bans:tt.listBans(),refresh:!0})}case"admin_cheat":{let i=String(e.k);return["god","energy","nocd","onehit","speed","aim"].includes(i)?(r.cheats[i]=!!e.v,rt(r,`triche ${i} = ${r.cheats[i]}`),s({ok:!0,cheats:r.cheats,m:`${i} : ${r.cheats[i]?"activ\xE9":"d\xE9sactiv\xE9"}`})):s({ok:!1,m:"Option inconnue."})}case"admin_self":{let i=String(e.a),a=Math.max(1,Math.min(100,Number(e.n)|0||1));if(i==="heal")r.hp=r.maxHp,r.energy=r.maxEnergy,r.meDirty=!0;else if(i==="gold")r.gold+=1e5;else if(i==="crystals")r.crystals+=100,r.relics+=10,r.materials+=500,r.stones+=50;else if(i==="level")for(let o=0;o<a;o++)r.gainXp(Cn.xpToNext(r.level)-r.xp);else if(i==="sp")r.skillPoints+=20;else if(i==="clear"){let o=r.world,l=0;for(let c of[...o.monsters.values()])c.hp>0&&!c.dead&&(o.applyDamage(r,c,c.hp+1,!1,{noElem:!0},o.attOf(r)),l++);Dn(r,`${l} monstre(s) \xE9limin\xE9(s).`)}else return s({ok:!1,m:"Action inconnue."});return r.recompute(),r.dirty=!0,Pn(r),rt(r,`action ${i}`),s({ok:!0,m:"Fait."})}case"admin_bans":return s({ok:!0,bans:tt.listBans()});case"admin_unban":{let i=tt.getAccountByName(String(e.name||""));return i?(tt.setBan(i.id,!1),rt(r,`d\xE9bannit ${i.username}`),s({ok:!0,m:`${i.username} d\xE9banni.`,bans:tt.listBans()})):s({ok:!1,m:"Compte introuvable."})}case"admin_say":{let i=String(e.text||"").replace(/[\r\n]+/g," ").trim().slice(0,140);if(!i)return s({ok:!1,m:"Message vide."});for(let a of t())a.send({t:"chat",n:"",m:"\u{1F4E2} ANNONCE : "+i,sys:1}),a.send({t:"note",m:"\u{1F4E2} "+i});return rt(r,`annonce : ${i}`),s({ok:!0,m:"Annonce envoy\xE9e."})}default:return}}pl.exports={handle:Qh}});var wl=$((_p,bl)=>{"use strict";x();y();var yl=we(),st=Je(),Ap=Qe(),Zh=[{key:"level",label:"Niveau",ok:r=>r.level>=5},{key:"power",label:"Puissance",ok:r=>r.power>=300},{key:"pvp",label:"Meilleur combattant",ok:r=>r.pvpKills>=1},{key:"monsters",label:"Chasseur de monstres",ok:r=>r.monsters>=50}],ef=[{crystals:100,relics:3,stones:30,rarity:6,text:"1re place"},{crystals:60,relics:2,stones:20,rarity:5,text:"2e place"},{crystals:30,relics:1,stones:10,rarity:4,text:"3e place"}];function tf(r,e,t,s){let n=r.players.get(e.id),i=`\u{1F3C5} R\xE9compense \xAB ${s} \xBB (${t.text}) : +${t.crystals} cristaux, +${t.relics} reliques, +${t.stones} pierres !`;n?(n.crystals+=t.crystals,n.relics+=t.relics,n.stones+=t.stones,n.send({t:"loot",xp:0,gold:0,mat:0,stones:t.stones,crystals:t.crystals,relics:t.relics,items:[],sold:0,from:"R\xE9compense du classement"}),n.send({t:"note",m:i}),n.meDirty=!0,n.dirty=!0,n.save()):st.tx(()=>{st.db.prepare("UPDATE players SET crystals = crystals + ?, relics = relics + ?, stones = stones + ? WHERE account_id = ?").run(t.crystals,t.relics,t.stones,e.id),st.addMail(e.id,i)})}function xl(r){let e=[];for(let t of Zh)st.leaderboard(t.key,3).forEach((n,i)=>{t.ok(n)&&(tf(r,n,ef[i],t.label),i===0&&e.push(`${t.label} : ${n.name}`))});e.length&&r.system(`\u{1F3C5} R\xE9compenses des classements distribu\xE9es ! ${e.join(" \xB7 ")}`)}function rf(r){let e=Date.now(),t=Number(st.getMeta("next_reward",0));if(!t){st.setMeta("next_reward",e+yl.REWARD_INTERVAL*1e3);return}e<t||(st.setMeta("next_reward",e+yl.REWARD_INTERVAL*1e3),xl(r))}var sf=()=>Number(st.getMeta("next_reward",0));bl.exports={check:rf,distribute:xl,nextRewardAt:sf}});var zn=$((Op,_l)=>{"use strict";x();y();var __penv=w.env;(()=>{'use strict';
+// ============================================================
+//  MODE HISTOIRE : le village de Yoruzato (monde ouvert), les personnages et les missions.
+//  Unit\u00e9s du serveur : 1 unit\u00e9 = 2 cm. La ville est une grille de blocs de 700x700 s\u00e9par\u00e9s par des rues de 500.
+//  Les rues passent par x = 0 et y = 0 : deux grandes avenues se croisent sur la place centrale.
+// ============================================================
+const K = 1.0;                // \u00e9chelle du plan (1 = taille d'origine ; la ville est agrandie en ajoutant des quartiers, pas en grossissant les objets)
+const CITY_R = Math.round(24000 * K);         // rayon de la zone de jeu (couvre Yoruzato et Shirogane ; tout le reste est mur)
+const GATE = { x: 0, y: Math.round(-2350 * K), r: Math.round(700 * K) };   // esplanade de la Porte de l'Ombre
+
+// Zones praticables (rectangles x0, y0, x1, y1). Tout le reste est mur / immeuble.
+// Une grande avenue nord-sud (10 m), une rue est-ouest, trois petites places (porte, march\u00e9, ruelles) et deux impasses.
+const WALK_RAW = [
+  [-300, -2900, 300, 1700],       // avenue principale (12 m)
+  [-2700, -300, 2700, 300],       // rue transversale
+  [-1000, -2900, 1000, -1900],    // esplanade de la Porte (nord)
+  [1500, -700, 2700, 700],        // March\u00e9 aux lanternes (est)
+  [-2700, -500, -1700, 500],      // Ruelles de la Pluie (ouest)
+  [-500, 1000, 500, 1700],        // d\u00e9part (sud)
+  [300, -1400, 1100, -1100],      // impasse est
+  [-1100, 500, -300, 800],        // impasse ouest
+  // ---- grande extension de la ville (nouveaux quartiers est, ouest et sud) ----
+  [-300, 1700, 300, 4400],        // l'avenue continue vers le sud
+  [2700, -300, 6000, 300],        // la rue transversale continue vers l'est
+  [-6000, -300, -2700, 300],      // ... et vers l'ouest
+  [4200, -2500, 4800, 4400],      // grande rue nord-sud est
+  [-4800, -2500, -4200, 4400],    // grande rue nord-sud ouest
+  [-4800, 3800, 4800, 4400],      // grande rue est-ouest du sud
+  [1800, 1700, 2400, 3800],       // rue secondaire sud-est
+  [-2400, 1700, -1800, 3800],     // rue secondaire sud-ouest
+];
+const sc4 = (r) => r.map((v) => Math.round(v * K));
+// ---------------------------------------------------------------
+//  DEUXI\u00c8ME VILLE : Shirogane, grande ville d'immeubles au sud, reli\u00e9e \u00e0 Yoruzato par une longue route de campagne.
+//  Cinq avenues nord-sud et cinq avenues est-ouest (largeur 12 m), seize \u00eelots d'immeubles, une place centrale.
+// ---------------------------------------------------------------
+const C2_AVX = [-5400, -2700, 0, 2700, 5400];
+const C2_AVY = [10300, 12700, 15100, 17500, 19900];
+const C2_ROAD = [-300, 4400, 300, 10000];                  // la route de campagne : de l'avenue sud de Yoruzato aux portes de Shirogane
+const C2_PLAZA = [300, 13000, 2400, 14800];                // place de la Lune (au centre)
+const C2_WALK = [C2_ROAD, C2_PLAZA];
+for (const cx of C2_AVX) C2_WALK.push([cx - 300, 10000, cx + 300, 20200]);
+for (const cy of C2_AVY) C2_WALK.push([-5700, cy - 300, 5700, cy + 300]);
+const C2_LOTS = [];
+{
+  // seize \u00eelots de 2100 x 1800, d\u00e9coup\u00e9s en 3 x 2 parcelles (700 x 900) : un immeuble par parcelle
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const bx0 = C2_AVX[i] + 300, bx1 = C2_AVX[i + 1] - 300, by0 = C2_AVY[j] + 300, by1 = C2_AVY[j + 1] - 300;
+    if (bx0 === C2_PLAZA[0] && by0 === C2_PLAZA[1]) continue;
+    const w = (bx1 - bx0) / 3, hh = (by1 - by0) / 2;
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) {
+      let m = 0;
+      if (a === 0) m |= 2;
+      if (a === 2) m |= 1;
+      if (b === 0) m |= 8;
+      if (b === 1) m |= 4;
+      C2_LOTS.push([bx0 + a * w, by0 + b * hh, bx0 + (a + 1) * w, by0 + (b + 1) * hh, m]);
+    }
+  }
+  // couronne ext\u00e9rieure : ouest, est, nord (de part et d'autre de la route) et sud
+  for (let k = 0; k < 10; k++) {
+    const y0 = 10000 + k * 1020;
+    C2_LOTS.push([-6600, y0, -5700, y0 + 1020, 1]);
+    C2_LOTS.push([5700, y0, 6600, y0 + 1020, 2]);
+  }
+  for (let k = 0; k < 6; k++) {
+    C2_LOTS.push([-5700 + k * 900, 9100, -5700 + (k + 1) * 900, 10000, 4]);
+    C2_LOTS.push([300 + k * 900, 9100, 300 + (k + 1) * 900, 10000, 4]);
+  }
+  for (let k = 0; k < 12; k++) C2_LOTS.push([-5700 + k * 950, 20200, -5700 + (k + 1) * 950, 21100, 8]);
+}
+// Int\u00e9rieurs (forge et guilde) : deux salles \u00e0 l'\u00e9cart, \u00e0 l'est de Shirogane. On y entre en marchant sur la porte d'un immeuble.
+const ROOMS = {
+  forge: { rect: [7000, 100, 7700, 700], inn: { x: 7350, y: 420 }, exit: { x: 7350, y: 210 }, name: 'Forge de Tetsu' },
+  guild: { rect: [7000, 1000, 7700, 1600], inn: { x: 7350, y: 1320 }, exit: { x: 7350, y: 1110 }, name: 'Guilde des Chasseurs' },
+  shop: { rect: [7000, 1900, 7700, 2500], inn: { x: 7350, y: 2220 }, exit: { x: 7350, y: 2010 }, name: 'Boutique de Yuki' },
+};
+const DOORS = [
+  { id: 'forge', lot: [300, 11500, 1000, 12400], x: 650, y: 12520, back: { x: 650, y: 12720 } },
+  { id: 'guild', lot: [1700, 11500, 2400, 12400], x: 2050, y: 12520, back: { x: 2050, y: 12720 } },
+  { id: 'shop', lot: [1000, 11500, 1700, 12400], x: 1350, y: 12520, back: { x: 1350, y: 12720 } },
+];
+const ROOM_WALK = Object.values(ROOMS).map((r) => r.rect);
+const WALK = WALK_RAW.concat(C2_WALK, ROOM_WALK).map(sc4);
+const CELL = 100;
+const BX0 = Math.round(-7800 * K), BY0 = Math.round(-3300 * K), BX1 = Math.round(7800 * K), BY1 = Math.round(22000 * K);
+const NX = (BX1 - BX0) / CELL, NY = (BY1 - BY0) / CELL;
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/** Grille de cases praticables. */
+function grid() {
+  const g = new Uint8Array(NX * NY);
+  for (const [x0, y0, x1, y1] of WALK) {
+    for (let j = Math.floor((y0 - BY0) / CELL); j < Math.ceil((y1 - BY0) / CELL); j++) {
+      for (let i = Math.floor((x0 - BX0) / CELL); i < Math.ceil((x1 - BX0) / CELL); i++) g[j * NX + i] = 1;
+    }
+  }
+  return g;
+}
+const G = grid();
+const walkAt = (x, y) => { const i = Math.floor((x - BX0) / CELL), j = Math.floor((y - BY0) / CELL); return i >= 0 && j >= 0 && i < NX && j < NY && G[j * NX + i] === 1; };
+
+/** Quartier d'un point : march\u00e9 (est), ruelles (ouest), centre d'affaires (nord), r\u00e9sidentiel (reste). */
+function district(x, y) {
+  if (y > 8800) return 'down';
+  if (y > 1800) return x < 0 ? 'alley' : 'res';
+  if (x > 3300) return 'res';
+  if (x < -3300) return 'alley';
+  if (x > 1300) return 'market';
+  if (x < -1300) return 'alley';
+  if (y < -1500) return 'biz';
+  return 'res';
+}
+const HEIGHTS = { down: [1400, 3200], res: [1800, 3400], market: [900, 1700], alley: [2400, 4200], biz: [3600, 6200] };
+
+/** Murs : des cercles sur les deux premi\u00e8res rang\u00e9es de cases non praticables autour des rues. */
+function buildObstacles() {
+  const out = [];
+  for (let j = 0; j < NY; j++) {
+    for (let i = 0; i < NX; i++) {
+      if (G[j * NX + i]) continue;
+      let near = false;
+      for (let dj = -2; dj <= 2 && !near; dj++) for (let di = -2; di <= 2; di++) {
+        const ii = i + di, jj = j + dj;
+        if (ii >= 0 && jj >= 0 && ii < NX && jj < NY && G[jj * NX + ii]) { near = true; break; }
+      }
+      if (!near) continue;
+      const cx = BX0 + i * CELL + CELL / 2, cy = BY0 + j * CELL + CELL / 2;
+      out.push({ x: cx, y: cy, r: 75, h: 2400, k: 'bld' });
+    }
+  }
+  return out;
+}
+
+/** Parcelles d'immeubles dessin\u00e9es \u00e0 la main : [x0, y0, x1, y1, masque, hauteur, quartier].
+ *  Masque = c\u00f4t\u00e9s qui donnent sur une rue : 1 = +x, 2 = -x, 4 = +y, 8 = -y. */
+const RAW_LOTS = [
+  // nord-est
+  [300, -1100, 1500, -300, 2 | 4], [1500, -1800, 2700, -700, 4], [300, -1900, 1500, -1400, 2 | 4], [1100, -1400, 1500, -1100, 2], [1000, -2900, 2000, -1900, 2],
+  // nord-ouest
+  [-1700, -1100, -300, -300, 1 | 4], [-2700, -1600, -1700, -500, 4], [-1300, -1900, -300, -1100, 1], [-2000, -2900, -1000, -1900, 1],
+  // sud-est
+  [300, 300, 1500, 1000, 2 | 8], [1500, 700, 2700, 1800, 8], [500, 1000, 1500, 1700, 2],
+  // sud-ouest
+  [-1700, 300, -1100, 1700, 8 | 1], [-1100, 300, -300, 500, 8 | 1], [-1100, 800, -300, 1000, 8], [-1100, 1000, -500, 1700, 1],
+  // extr\u00e9mit\u00e9s
+  [-3300, -500, -2700, 500, 1], [-2700, 500, -1700, 1600, 8], [2700, -700, 3300, 700, 2], [-500, 1700, 500, 2500, 8], [-1000, -3600, 1000, -2900, 4],
+  // fa\u00e7ades de fond des places (au-dessus du march\u00e9 et des ruelles)
+  [-1700, -2000, -1300, -1900, 0],
+];
+// Les anciennes fa\u00e7ades qui fermaient les bouts de rues disparaissent : les rues continuent.
+const REMOVED = ['-3300,-500,-2700,500', '2700,-700,3300,700', '-500,1700,500,2500'];
+const BASE_LOTS = RAW_LOTS.filter((l) => !REMOVED.includes(l.slice(0, 4).join(',')));
+const overlap = (a, b, m = 0) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
+/** Remplit automatiquement les bords des nouvelles rues avec des parcelles de maisons (profondeur 900, longueur 1000 \u00e0 1700). */
+function genLots() {
+  const out = [];
+  const r = rng(4242);
+  const all = () => BASE_LOTS.concat(out);
+  const streets = WALK_RAW.slice(8);
+  for (const st of streets) {
+    const [x0, y0, x1, y1] = st;
+    const horiz = (x1 - x0) > (y1 - y0);
+    for (const side of [0, 1]) {
+      let t = horiz ? x0 : y0;
+      const end = horiz ? x1 : y1;
+      while (t < end - 600) {
+        const len = Math.min(end - t, 1000 + Math.floor(r() * 700));
+        const t0 = t;
+        t += len;
+        if (len < 700) continue;
+        for (const D of [900, 700]) {
+          let rect, mask;
+          if (horiz) { rect = side === 0 ? [t0, y0 - D, t0 + len, y0] : [t0, y1, t0 + len, y1 + D]; mask = side === 0 ? 4 : 8; }
+          else { rect = side === 0 ? [x0 - D, t0, x0, t0 + len] : [x1, t0, x1 + D, t0 + len]; mask = side === 0 ? 1 : 2; }
+          if (WALK_RAW.some((w) => overlap(rect, w, 0)) || C2_WALK.some((w) => overlap(rect, w, 0))) continue;
+          if (all().some((l) => overlap(rect, l, 0))) continue;
+          out.push([...rect, mask]);
+          break;
+        }
+      }
+    }
+  }
+  return out;
+}
+const RAW_ALL = BASE_LOTS.concat(genLots(), C2_LOTS);
+const LOTS = RAW_ALL.map(([x0, y0, x1, y1, m], i) => {
+  const rnd = rng(900 + i * 37);
+  const k = district((x0 + x1) / 2, (y0 + y1) / 2);
+  const hr = HEIGHTS[k];
+  return [Math.round(x0 * K), Math.round(y0 * K), Math.round(x1 * K), Math.round(y1 * K), m, Math.round(hr[0] + rnd() * (hr[1] - hr[0])), k];
+}).filter((l) => l[4] !== 0);
+
+const NPCS_RAW = [
+  { id: 'lina', name: 'Haruka', role: 'Gardienne du sanctuaire', x: 120, y: 780, skin: 2, a: 3.9 },
+  { id: 'sam', name: 'Daigo le Vieux', role: 'Marchand ambulant', x: -900, y: 120, skin: 5, a: 0.0 },
+  { id: 'kaito', name: 'Kaito', role: '\u00c9claireur des toits', x: 700, y: -1200, skin: 6, a: 3.1 },
+  { id: 'mira', name: 'Mio', role: 'Gu\u00e9risseuse du sanctuaire', x: 150, y: 2500, skin: 1, a: 3.2 },
+  { id: 'tetsu', name: 'Tetsu', role: 'Forgeron de Shirogane', x: 7350, y: 560, skin: 3, a: 3.14 },
+  { id: 'hayato', name: 'Hayato', role: 'Ma\u00eetre de la guilde', x: 7350, y: 1500, skin: 5, a: 3.14 },
+  { id: 'yuki', name: 'Yuki', role: 'Marchande de Shirogane', x: 7350, y: 2360, skin: 4, a: 3.14 },
+  { id: 'akira', name: 'Akira', role: 'Informateur de Shirogane', x: 1350, y: 13400, skin: 4, a: 3.1 },
+  { id: 'hana', name: 'Hana', role: 'Fleuriste de Shirogane', x: -1500, y: 12900, skin: 4, a: 0.6 },
+  { id: 'goro', name: 'Goro', role: 'Cuisinier de ramen', x: 2800, y: 13200, skin: 3, a: 3.14 },
+  { id: 'setsuna', name: 'Setsuna', role: 'Gardienne du vieux temple', x: 900, y: 14800, skin: 4, a: 1.6 },
+  { id: 'ren', name: 'Ren', role: 'Ancien chasseur d\'ombre', x: 4500, y: 1200, skin: 3, a: 1.6 },
+];
+
+const NPCS = NPCS_RAW.map((n) => ({ ...n, x: Math.round(n.x * K), y: Math.round(n.y * K) }));
+
+// Chaque r\u00e9plique : [qui, texte] ou [qui, texte, cam\u00e9ra]. \u00ab hero \u00bb = le chasseur (toi).
+// Cam\u00e9ra de cin\u00e9matique : [x, y, hauteur, cible x, cible y, hauteur cible] (x et y en unit\u00e9s du serveur, hauteurs en m\u00e8tres).
+const MISSIONS = [
+  {
+    id: 'm1', title: 'Premier contact', giver: 'lina',
+    intro: [
+      ['lina', "Te voil\u00e0 r\u00e9veill\u00e9, enfin. Je suis Haruka, gardienne du sanctuaire des Chasseurs d'ombre. Te souviens-tu de quelque chose ?"],
+      ['hero', "Une lumi\u00e8re violette... et une voix qui m'appelait depuis l'ombre."],
+      ['lina', "La Porte d'Ombre, le grand torii du nord. Elle s'est ouverte il y a trois nuits. Depuis, des Soldats de l'Ombre descendent dans les rues de Yoruzato."],
+      ['lina', "Ton \u00c9veil t'a donn\u00e9 une arme n\u00e9e de l'ombre. Seuls les \u00c9veill\u00e9s peuvent blesser ces cr\u00e9atures. Tu es peut-\u00eatre notre dernier espoir."],
+      ['lina', "Premi\u00e8re \u00e9preuve : le march\u00e9 aux lanternes, \u00e0 l'est. Des soldats y retiennent les marchands. Suis la colonne de lumi\u00e8re violette, chasseur, et chasse-les."],
+    ],
+    obj: "Chasser les Soldats de l'Ombre du march\u00e9 aux lanternes", where: { x: 2050, y: 0, r: 520 },
+    groups: [[['s_grunt', 6]]],
+    outro: [
+      ['lina', "Bien combattu ! Les marchands sont saufs. Mais ces soldats n'agissent pas seuls : un chef les commande, venu de la Porte."],
+      ['lina', "Daigo le Vieux se souvient de ce que le sanctuaire a oubli\u00e9. Il tient son \u00e9tal \u00e0 l'ouest du carrefour. Va le voir."],
+    ],
+    xp: 80,
+  },
+  {
+    id: 'm2', title: 'Lames sous la pluie', giver: 'sam',
+    intro: [
+      ['sam', "Alors c'est toi, le nouvel \u00c9veill\u00e9... Regarde la marque sur leurs armures : c'est le sceau de Kurogane, le Gardien de la Porte."],
+      ['sam', "Kurogane fut le plus grand ma\u00eetre de sabre du sanctuaire. Il a franchi la Porte il y a dix ans pour la sceller de l'int\u00e9rieur, et il n'en est jamais revenu. Aujourd'hui, c'est lui qui m\u00e8ne l'arm\u00e9e de l'ombre."],
+      ['sam', "Ses lieutenants, des assassins et des archers d'ombre, se cachent dans les ruelles de la pluie, \u00e0 l'ouest. Abats-les et la route du nord s'ouvrira."],
+      ['hero', "Compris. Je m'en occupe."],
+    ],
+    obj: 'Abattre les lieutenants de Kurogane dans les ruelles de la pluie', where: { x: -2150, y: 0, r: 420 },
+    groups: [[['s_assassin', 3], ['s_archer', 2]], [['s_assassin', 2], ['s_grunt', 3]]],
+    outro: [
+      ['lina', "Les lieutenants sont tomb\u00e9s. ... \u00c9coute. Kurogane \u00e9tait mon ma\u00eetre. C'est lui qui m'a appris \u00e0 tenir une lame."],
+      ['lina', "L'Ombre l'a corrompu. Je ne te demande pas de le sauver, chasseur. Je te demande de l'arr\u00eater."],
+      ['lina', "Kaito, notre \u00e9claireur, a surveill\u00e9 la Porte depuis les toits. Retrouve-le, il t'attend dans l'impasse \u00e0 l'est de l'avenue."],
+    ],
+    xp: 140,
+  },
+  {
+    id: 'm3', title: "La Porte de l'Ombre", giver: 'kaito',
+    intro: [
+      ['kaito', "Chasseur ! J'ai guett\u00e9 la Porte depuis les toits toute la nuit. Elle se dresse tout au bout de l'avenue."],
+      ['kaito', "Attends-toi \u00e0 des chevaliers d'ombre et \u00e0 des brutes. Et Kurogane ne se bat pas comme les autres : quand son souffle faiblit, l'Ombre le change de forme."],
+      ['kaito', "Un conseil : esquive ses attaques rouges au tout dernier instant. Une esquive parfaite ralentit le temps, et ta riposte frappe bien plus fort."],
+      ['hero', "Merci, Kaito. C'est moi qui le ram\u00e8nerai."],
+    ],
+    obj: "Franchir la Porte de l'Ombre et vaincre Kurogane", where: { x: GATE.x, y: GATE.y, r: 800 },
+    groups: [[['s_knight', 2], ['s_brute', 2]], [['s_boss', 1]]],
+    // cin\u00e9matique : Vargas appara\u00eet (jou\u00e9e quand le boss surgit)
+    bossCine: [
+      ['narr', "Le sol tremble. Les ombres se resserrent autour de la Porte, comme si elle respirait.", [0, -1250, 5, 0, -2350, 7]],
+      ['vargas', "Encore un \u00c9veill\u00e9... Dix ans que j'attends derri\u00e8re cette Porte. Dix ans de silence.", [260, -1750, 2.2, 0, -2350, 3.4]],
+      ['hero', "Kurogane ! Haruka m'envoie. Elle te demande de t'arr\u00eater.", null],
+      ['vargas', "Haruka... Elle a donc surv\u00e9cu. Alors dis-lui que le Gardien ne dort jamais. Viens, chasseur. Montre-moi ce que l'Ombre t'a donn\u00e9.", [-300, -1850, 2.8, 0, -2350, 3.2]],
+    ],
+    outro: [
+      ['narr', "Kurogane s'agenouille. L'ombre quitte son armure, et la Porte se referme dans un grondement sourd.", [0, -1500, 6, 0, -2350, 8]],
+      ['vargas', "...Merci. Je sentais l'Ombre ramper dans mon esprit. Je n'avais plus la force de lui r\u00e9sister seul.", [200, -1950, 2.0, 0, -2350, 2.8]],
+      ['lina', "Kurogane est libre. Yoruzato est sauv\u00e9, chasseur. Tu as accompli ce que le sanctuaire n'a pas su faire en dix ans.", null],
+      ['lina', "Mais d'autres Portes s'ouvriront, j'en suis s\u00fbre. Si tu veux continuer \u00e0 chasser, je te confierai des missions plus dangereuses.", null],
+    ],
+    xp: 320, chapterEnd: true,
+  },
+];
+
+for (const m of MISSIONS) {
+  if (m.id !== 'm3') { m.where.x = Math.round(m.where.x * K); m.where.y = Math.round(m.where.y * K); }   // m3 pointe deja la Porte (GATE est agrandie)
+  m.where.r = Math.round(m.where.r * K);
+}
+
+// Qu\u00eates annexes : facultatives, donn\u00e9es par des habitants de la ville. \u00ab req \u00bb = mission d'histoire \u00e0 avoir termin\u00e9e (mi).
+const SIDE_QUESTS = [
+  {
+    id: 'q_mira', title: 'Le pavillon de soins assi\u00e9g\u00e9', giver: 'mira', req: 1,
+    intro: [
+      ['mira', "Chasseur ! Je suis Mio, gu\u00e9risseuse du sanctuaire. J'ai install\u00e9 un pavillon de soins au bout de l'avenue sud, pour les bless\u00e9s de la Porte."],
+      ['mira', "Des Soldats de l'Ombre r\u00f4dent autour, attir\u00e9s par les \u00c9veill\u00e9s bless\u00e9s. Ils sentent leur \u00e9nergie. Si rien n'est fait, ils entreront."],
+      ['hero', "Je m'en charge. Reste \u00e0 l'abri."],
+    ],
+    obj: "Prot\u00e9ger le pavillon de soins de Mio des Soldats de l'Ombre", where: { x: 0, y: 3500, r: 450 },
+    groups: [[['s_grunt', 5]]],
+    outro: [
+      ['mira', "Merci ! Mes patients dorment enfin tranquilles. Que les esprits du sanctuaire veillent sur toi."],
+    ],
+    xp: 70, tp: 1,
+  },
+  {
+    id: 'q_kaito', title: 'Les feux de signal \u00e9teints', giver: 'kaito', req: 1,
+    intro: [
+      ['kaito', "Chasseur, j'ai un souci. Mon tour de guet, dans la grande rue \u00e0 l'est, ne r\u00e9pond plus. Sans ses feux de signal, le sanctuaire ne voit plus rien du village."],
+      ['kaito', "Des archers d'ombre l'ont investie, et des assassins couvrent leurs arri\u00e8res. Ils veulent nous rendre aveugles avant l'assaut final."],
+      ['hero', "Je rallume les feux."],
+    ],
+    obj: "Reprendre la tour de guet de Kaito aux archers de l'ombre", where: { x: 4500, y: -1100, r: 450 },
+    groups: [[['s_archer', 3]], [['s_assassin', 2], ['s_archer', 1]]],
+    outro: [
+      ['kaito', "Les feux brillent de nouveau ! Je revois tout le village. Tu vaux mieux que dix guetteurs, chasseur."],
+    ],
+    xp: 110, tp: 1,
+  },
+  {
+    id: 'q_ren', title: "L'ancien du sanctuaire", giver: 'ren', req: 2,
+    intro: [
+      ['ren', "Je te reconnais, tu portes l'\u00e9clat de l'\u00c9veil. Moi, c'est Ren. J'\u00e9tais chasseur d'ombre, dans la troupe de Kurogane, il y a dix ans."],
+      ['ren', "Je suis rest\u00e9 de ce c\u00f4t\u00e9 de la Porte. Un l\u00e2che. Depuis, un chevalier d'ombre r\u00f4de dans le quartier ouest. Je crois que c'est un de nos anciens camarades."],
+      ['ren', "Tue-le, chasseur. Rends-lui la paix. C'est le seul adieu que je peux lui offrir."],
+      ['hero', "Je le ferai. Pour lui, et pour toi."],
+    ],
+    obj: "Lib\u00e9rer l'ancien camarade de Ren, devenu chevalier d'ombre", where: { x: -4500, y: 1500, r: 450 },
+    groups: [[['s_knight', 1], ['s_grunt', 3]], [['s_knight', 1], ['s_brute', 1]]],
+    outro: [
+      ['ren', "...C'est fini pour lui. Merci. Kurogane aussi m\u00e9rite cette paix. Va jusqu'au bout, chasseur."],
+    ],
+    xp: 150, tp: 2,
+  },
+  {
+    id: 'q_echo', title: "L'\u00e9cho de Kurogane", giver: 'lina', req: 3,
+    intro: [
+      ['lina', "Chasseur, les pr\u00eatres du sanctuaire sentent une r\u00e9sonance sur l'esplanade de la Porte. Les restes de l'arm\u00e9e de l'ombre y reforment leurs rangs."],
+      ['lina', "Kurogane n'est plus l\u00e0 pour les commander, mais l'Ombre, elle, ne s'\u00e9teint jamais. \u00c9teins cet \u00e9cho avant qu'il ne grandisse."],
+    ],
+    obj: "Dissiper l'\u00e9cho de l'arm\u00e9e de l'ombre devant la Porte", where: { x: GATE.x, y: GATE.y, r: 800 },
+    groups: [[['s_knight', 2], ['s_brute', 2]], [['s_assassin', 3], ['s_archer', 2]]],
+    outro: [
+      ['lina', "L'\u00e9cho s'est tu. Kurogane peut enfin reposer en paix, gr\u00e2ce \u00e0 toi. Le sanctuaire te doit beaucoup, chasseur."],
+    ],
+    xp: 200, tp: 2,
+  },
+];
+SIDE_QUESTS.push({
+  id: 'q_kitsune', title: 'Le Kitsune aux Neuf Queues', giver: 'sam', req: 3,
+  intro: [
+    ['sam', "Chasseur, \u00e9coute un vieux marchand. Dans les collines \u00e0 l'ouest r\u00f4de un kitsune, un renard-esprit \u00e0 neuf queues. Les caravanes n'osent plus passer."],
+    ['sam', "On dit que celui qui le terrasse gagne son respect : il se laisse alors chevaucher, plus vite que le vent. Les anciens l'ont fait, jadis."],
+    ['hero', "Un renard g\u00e9ant comme monture ? Je m'en occupe."],
+  ],
+  obj: "Vaincre le Kitsune aux Neuf Queues pour pouvoir le chevaucher", where: { x: -2600, y: 3300, r: 500 },
+  groups: [[['s_grunt', 3]], [['s_kitsune', 1]]],
+  outro: [
+    ['sam', "Il s'incline devant toi... Il te reconna\u00eet. Appuie sur la touche de monture : il viendra, et tu iras plus vite que n'importe quel cheval. Prends-en soin !"],
+  ],
+  xp: 260, tp: 2,
+});
+SIDE_QUESTS.push({
+  id: 'q_akira', title: 'Les ombres de Shirogane', giver: 'akira', req: 3,
+  intro: [
+    ['akira', "Un chasseur sur la place de la Lune ? Enfin ! Je m'appelle Akira, je vends des nouvelles \u00e0 Shirogane, la ville blanche."],
+    ['akira', "Depuis la chute de Kurogane, des soldats d'ombre errent dans nos grandes avenues. Ils guettent les toits, les ruelles, et les marchands n'osent plus ouvrir."],
+    ['akira', "Le grand carrefour, au sud de la place, est leur repaire. Chasse-les, et les lanternes se rallumeront."],
+    ['hero', "Je m'en occupe."],
+  ],
+  obj: "Chasser les ombres du grand carrefour de Shirogane", where: { x: 0, y: 15100, r: 520 },
+  groups: [[['s_assassin', 3], ['s_archer', 2]], [['s_knight', 2], ['s_brute', 1]]],
+  outro: [
+    ['akira', "Le carrefour est libre ! Les lanternes de Shirogane brillent de nouveau. Les marchands te devront bien des repas, chasseur."],
+  ],
+  xp: 220, tp: 2,
+});
+SIDE_QUESTS.push({
+  id: 'q_hana', title: 'Le march\u00e9 aux fleurs', giver: 'hana', req: 3,
+  intro: [
+    ['hana', "Bonjour, chasseur ! Moi c'est Hana, je vends des fleurs sur la place ouest de Shirogane. Enfin... je vendais."],
+    ['hana', "Des ombres rapides comme des chats esquivent tout ! Elles ont pi\u00e9tin\u00e9 mes \u00e9tals. Des mages les aident, avec leurs sceaux sur le sol."],
+    ['hana', "Fais attention aux cercles lumineux par terre : ils explosent. Et ne frappe pas trop vite, les ombres fuyantes se d\u00e9robent."],
+    ['hero', "Compris. Je nettoie la place."],
+  ],
+  obj: "Nettoyer le march\u00e9 aux fleurs de Hana : ombres fuyantes et mages", where: { x: -800, y: 12700, r: 300 },
+  groups: [[['s_dodger', 3]], [['s_grunt', 2], ['s_mage', 1]]],
+  outro: [['hana', "Mes fleurs ont surv\u00e9cu, presque toutes ! Tiens, elles ne sont pas \u00e0 vendre, mais ma gratitude, elle, est sinc\u00e8re."]],
+  xp: 180, tp: 1,
+});
+SIDE_QUESTS.push({
+  id: 'q_goro', title: 'Le ramen vol\u00e9', giver: 'goro', req: 4,
+  intro: [
+    ['goro', "Chasseur ! Goro, cuisinier de ramen. Mon grand chaudron de bouillon a \u00e9t\u00e9 vol\u00e9 par une bande d'ombres, \u00e0 l'est de la ville."],
+    ['goro', "Des assassins rapides et des archers sur les toits. Rapporte-moi mon bouillon, et je te nourris \u00e0 vie !"],
+    ['hero', "Un chaudron de bouillon... Allons-y."],
+  ],
+  obj: "R\u00e9cup\u00e9rer le chaudron de Goro : assassins, ombres fuyantes et archers", where: { x: 3400, y: 12700, r: 300 },
+  groups: [[['s_assassin', 3]], [['s_dodger', 2], ['s_archer', 2]]],
+  outro: [['goro', "Mon bouillon ! Intact ! Tu es le meilleur chasseur de Shirogane. Ton prochain bol est offert, et le suivant aussi."]],
+  xp: 240, tp: 1,
+});
+SIDE_QUESTS.push({
+  id: 'q_setsuna', title: "L'invocateur du vieux temple", giver: 'setsuna', req: 5,
+  intro: [
+    ['setsuna', "Je suis Setsuna, gardienne du vieux temple de Shirogane. Un invocateur d'ombres s'est install\u00e9 dans les ruines, au nord-ouest."],
+    ['setsuna', "Il appelle sans cesse des soldats. Tue-le en premier, sinon tu seras submerg\u00e9. Des mages le prot\u00e8gent."],
+    ['hero', "Je commence par l'invocateur. Merci du conseil."],
+  ],
+  obj: "Vaincre l'invocateur du vieux temple et ses mages", where: { x: -1500, y: 15100, r: 300 },
+  groups: [[['s_summoner', 1], ['s_grunt', 2]], [['s_mage', 2], ['s_summoner', 1]]],
+  outro: [['setsuna', "Le temple est enfin silencieux. Les anciens esprits te remercient, chasseur. Cette victoire ne sera pas oubli\u00e9e."]],
+  xp: 320, tp: 2,
+});
+for (const q of SIDE_QUESTS) {
+  if (q.where.x !== GATE.x || q.where.y !== GATE.y) { q.where.x = Math.round(q.where.x * K); q.where.y = Math.round(q.where.y * K); }
+  q.where.r = Math.round(q.where.r * K);
+}
+
+// Ce que disent les personnages quand ils n'ont pas de mission pour toi.
+const CHAT = {
+  lina: {
+    done: [["Kurogane est tomb\u00e9, mais l'Ombre ne dort jamais. Parle-moi quand tu seras pr\u00eat pour une mission plus dangereuse, chasseur."]],
+    wait: ["Concentre-toi sur ton objectif, chasseur. La colonne de lumi\u00e8re violette te guide jusqu'aux Soldats de l'Ombre.", "Chaque \u00c9veill\u00e9 compte. Ne te fais pas tuer dans une ruelle, le sanctuaire a d\u00e9j\u00e0 assez de pertes."],
+  },
+  sam: {
+    wait: ["Les affaires vont mal depuis la Porte. Mais les chasseurs ont toujours fait tourner le commerce.", "Garde ton arme pr\u00e8s de toi, \u00c9veill\u00e9. Les rues ne sont plus s\u00fbres depuis que l'ombre y r\u00f4de."],
+    done: ["Tu as chang\u00e9 les choses, chasseur. Les gens recommencent \u00e0 sortir de chez eux, m\u00eame la nuit."],
+  },
+  kaito: {
+    wait: ["Depuis les toits, je vois tout le village. Les Soldats de l'Ombre craignent la lumi\u00e8re des lanternes.", "Si tu cherches une cible, suis la colonne de lumi\u00e8re violette."],
+    done: ["Kurogane \u00e0 terre... j'ai tout vu depuis les toits. M\u00eame le sanctuaire n'a jamais vu \u00e7a."],
+  },
+  mira: {
+    wait: ["Bois de l'eau et repose-toi entre deux combats, chasseur. L'\u00c9veil use le corps plus qu'on ne le croit.", "Le sanctuaire manque de gu\u00e9risseurs. Je fais ce que je peux."],
+    done: ["Merci encore pour le pavillon de soins. Reviens me voir si tu es bless\u00e9."],
+  },
+  yuki: { wait: ["Trousses de secours, adr\u00e9naline, plaques de blindage : tout ce qu'il faut pour revenir en vie, chasseur."] },
+  tetsu: { wait: ["Un bon chasseur, c'est d'abord une bonne lame. Regarde mon \u00e9tabli."] },
+  hayato: { wait: ["Aucune mission annexe disponible pour l'instant. Avance dans l'histoire, de nouveaux contrats arriveront \u00e0 la guilde.", "La guilde de Shirogane tient les registres de tous les contrats des chasseurs."], done: ["Tous les contrats sont remplis pour le moment. Reviens apr\u00e8s ta prochaine mission."] },
+  akira: {
+    wait: ["Shirogane ne dort jamais, chasseur. Les enseignes brillent toute la nuit, mais les ruelles, elles, ne sont pas s\u00fbres.", "Si tu aimes les hauteurs, les petits immeubles ont des toits plats. On y voit toute la ville."],
+    done: ["Les avenues sont plus calmes depuis ton passage. Reviens quand tu veux, la ville t'est ouverte."],
+  },
+  hana: {
+    wait: ["Les fleurs de Shirogane ne se fanent jamais vraiment. Elles attendent juste que la ville se calme.", "Si tu vois un cercle lumineux par terre, \u00e9loigne-toi vite : c'est le sceau d'un mage."],
+    done: ["Ma place est de nouveau fleurie, gr\u00e2ce \u00e0 toi !"],
+  },
+  goro: {
+    wait: ["Un bon bouillon, \u00e7a mijote toute la nuit. Un bon chasseur, \u00e7a se repose avant de repartir.", "Les ramen de Goro r\u00e9chauffent m\u00eame les ombres. Enfin, presque."],
+    done: ["Mon chaudron est revenu. Ton bol est toujours pr\u00eat."],
+  },
+  setsuna: {
+    wait: ["Les ombres craignent le chant du vieux temple. Mais l'invocateur l'a fait taire.", "Le temple est ancien. Chaque pierre se souvient d'un chasseur."],
+    done: ["Le temple chante de nouveau. Merci, chasseur."],
+  },
+  ren: {
+    wait: ["J'ai pos\u00e9 mon arme le jour o\u00f9 j'ai quitt\u00e9 la Porte. Aujourd'hui, c'est \u00e0 toi de porter la lumi\u00e8re.", "Les ombres ont de la m\u00e9moire, chasseur. M\u00e9fie-toi de ce qu'elles te montrent."],
+    done: ["Gr\u00e2ce \u00e0 toi, un ancien ami repose en paix. Je ne l'oublierai pas."],
+  },
+};
+
+// ------------------------------------------------------------
+//  Textes de l'histoire (storytext.js) : pos\u00e9s sur les missions et qu\u00eates ci-dessus.
+//  Seuls les mots changent ; identifiants, lieux, vagues et r\u00e9compenses restent ceux d'ici.
+// ------------------------------------------------------------
+const TEXT = (()=>{const module={exports:{}};'use strict';
 // ============================================================
 //  TEXTES DE L'HISTOIRE (Eternal Story)
 //  Tout ce que disent les personnages est ici. Les identifiants, les vagues d'ennemis, les lieux
@@ -456,8 +2933,8 @@ const CHAT = {
   yuki: { wait: ["Un client mort ne revient jamais acheter. Alors prends une trousse de plus, pour me faire plaisir."] },
   tetsu: { wait: ["Une lame, c'est comme un serment : \u00e7a s'entretient, ou \u00e7a ne vaut rien.", "Ton arme... je n'ai jamais vu un acier pareil. Je l'am\u00e9liorerai quand m\u00eame. Question d'orgueil."] },
   hayato: {
-    wait: ["Aucun contrat \u00e0 ton niveau pour l'instant. Avance dans ton histoire, la guilde suivra.", "La guilde de Shirogane consigne chaque contrat. M\u00eame ceux que le sanctuaire nous demande d'oublier."],
-    done: ["Tous tes contrats sont remplis. La guilde t'en confiera d'autres apr\u00e8s ta prochaine mission."],
+    wait: ["Aucun contrat ouvert pour toi en ce moment. Avance dans ton histoire : de nouvelles demandes arrivent \u00e0 la guilde apr\u00e8s chaque mission.", "La guilde de Shirogane consigne chaque contrat. M\u00eame ceux que le sanctuaire nous demande d'oublier."],
+    done: ["Aucun contrat ouvert pour toi en ce moment. Reviens apr\u00e8s ta prochaine mission."],
   },
   akira: {
     wait: ["Les nouvelles, c'est comme le poisson : \u00e7a se vend frais.", "Les petits immeubles ont des toits plats. On y voit toute la ville, et on y entend tout."],
@@ -476,6 +2953,24 @@ const CHAT = {
     wait: ["Le temple est ancien. Chaque pierre se souvient d'un chasseur.", "Les ombres craignent le chant du temple. Mais l'invocateur l'a fait taire."],
     done: ["Une syllabe sur un mur. C'est peu. Et c'est d\u00e9j\u00e0 trop pour ceux qui l'ont effac\u00e9e."],
   },
+};
+
+// Guilde de Shirogane : c'est l\u00e0 qu'on prend les contrats (qu\u00eates secondaires), un seul \u00e0 la fois.
+// {t} = titre du contrat, {g} = personnage qui l'a demand\u00e9, {r} = son r\u00f4le, {n} = nom du chef de groupe.
+const GUILD = {
+  hello: "Bienvenue \u00e0 la guilde de Shirogane. Voici les contrats ouverts. Un seul \u00e0 la fois : la guilde n'aime pas les chasseurs qui s'\u00e9parpillent.",
+  board: 'Tableau des contrats : lequel prends-tu ?',
+  later: 'Plus tard', laterD: 'Tu reviendras quand tu voudras',
+  accepted: "Contrat sign\u00e9 : \u00ab {t} \u00bb. Va voir {g}, {r}. Reviens me voir quand ce sera fait, ou si tu veux le rendre.",
+  busy: "Tu as d\u00e9j\u00e0 un contrat : \u00ab {t} \u00bb. Termine-le avant d'en prendre un autre. Ou rends-le, si tu n'en veux plus.",
+  busyQ: 'Ton contrat en cours : \u00ab {t} \u00bb',
+  keep: 'Garder ce contrat', keepD: 'Va voir {g} pour le commencer, ou continue-le',
+  drop: 'Rendre ce contrat', dropD: 'Il retourne au tableau : tu pourras le reprendre plus tard',
+  dropped: "Contrat rendu. Il retourne au tableau. \u00c7a arrive aux meilleurs.",
+  hint: "J'ai d\u00e9pos\u00e9 une demande \u00e0 la guilde de Shirogane. Si tu as un moment, va voir Hayato.",
+  waiting: "Tu as sign\u00e9 mon contrat \u00e0 la guilde ? Alors je t'\u00e9coute. Ou plut\u00f4t : \u00e9coute-moi.",
+  leaderOnly: 'Seul le chef du groupe ({n}) peut prendre ou rendre les contrats de la guilde.',
+  journal: '\u00c0 prendre \u00e0 la guilde de Shirogane (Hayato)',
 };
 
 // Accueil des marchands (avant d'ouvrir la boutique ou la forge)
@@ -498,10 +2993,9 @@ const TAUNTS = {
   s_kitsune: ["Le Kitsune hurle... et dans ce cri, tu crois entendre ton nom."],
 };
 
-module.exports = { OPENING, CHAPTER1, CHAPTER2, REPLAY, NEXT_STAGE, CHAPTER_DONE, SIDE, CHAT, SHOP_HELLO, WHISPERS, TAUNTS };
+_l.exports = { OPENING, CHAPTER1, CHAPTER2, REPLAY, NEXT_STAGE, CHAPTER_DONE, SIDE, CHAT, GUILD, SHOP_HELLO, WHISPERS, TAUNTS };
 
-;return module.exports})();
-const TEXT = __TEXT;
+;return _l.exports;})();
 const TEXT_KEYS = ['title', 'intro', 'obj', 'outro', 'bossCine', 'giver', 'dlgx'];
 const pickText = (src) => { const o = {}; if (src) for (const k of TEXT_KEYS) if (src[k] !== undefined) o[k] = src[k]; return o; };
 for (const m of MISSIONS) Object.assign(m, pickText(TEXT.CHAPTER1[m.id]));
@@ -528,8 +3022,1395 @@ const chapterDone = (stage) => byStage(TEXT.CHAPTER_DONE, stage);
 /** Murmure de la Porte selon l'avancement (ou null). */
 function whisper(stage, mi) { const l = byStage(TEXT.WHISPERS, stage); return l[Math.min(mi | 0, l.length - 1)] || null; }
 
+const CITY = { doors: DOORS, rooms: ROOMS, walk: WALK, lots: LOTS, bounds: [BX0, BY0, BX1, BY1], k: K };
+_l.exports = { ROOMS, DOORS, K, CITY_R, GATE, NPCS, MISSIONS, SIDE_QUESTS, CHAT, CITY, buildObstacles, walkAt, TEXT, missionsFor, nextStageLines, chapterDone, whisper };
 
-return { TEXT, missionsFor, nextStageLines, chapterDone, whisper };})(Al,gt,Mf);_l.exports={ROOMS:Kn,DOORS:Ml,K:1,CITY_R:nf,GATE:pt,NPCS:wf,MISSIONS:Al,SIDE_QUESTS:gt,CHAT:Mf,CITY:Ef,buildObstacles:ff,walkAt:uf,...__STORY}});var Cl=$((Cp,Il)=>{"use strict";x();y();var N=Me(),{World:Tf}=An(),G=zn(),ts=en(),W=(r,e)=>Math.sqrt(r*r+e*e),Wn=Math.PI*2,kf=(r,e)=>{let t=r-e;for(;t>Math.PI;)t-=Wn;for(;t<-Math.PI;)t+=Wn;return t},rs=(r,e)=>r+Math.random()*(e-r),Rl={dagger:["Croc d'Acier","Croc \xC9carlate","Croc de l'\xC9clipse"],staff:["B\xE2ton d'Azur","B\xE2ton des Astres","B\xE2ton du Grand Vide"],axe:["Hache de Fer Noir","Hache du Tonnerre","Hache du Titan"],bow:["Arc de Fr\xEAne","Arc Lunaire","Arc du Dragon"],sword:["\xC9p\xE9e d'Acier","\xC9p\xE9e \xC9carlate","\xC9p\xE9e de l'\xC9clipse"]},vf=[200,450,800],Ll={dagger:[{n:"Vol de vie",d:"6 % des d\xE9g\xE2ts inflig\xE9s te soignent"},{n:"Lame vive",d:"+15 % de chances de critique, critiques +25 % plus forts"},{n:"Ex\xE9cution",d:"+40 % de d\xE9g\xE2ts sur les ennemis sous 30 % de vie"}],staff:[{n:"Siphon d'\xE2me",d:"5 % des d\xE9g\xE2ts inflig\xE9s te soignent"},{n:"Puissance arcanique",d:"+15 % de d\xE9g\xE2ts"},{n:"Cataclysme",d:"+10 % de critique, critiques +60 % plus forts"}],axe:[{n:"Peau de pierre",d:"-8 % de d\xE9g\xE2ts subis"},{n:"Sang du guerrier",d:"5 % des d\xE9g\xE2ts inflig\xE9s te soignent"},{n:"Rage de guerre",d:"+30 % de d\xE9g\xE2ts quand tes PV sont sous 50 %"}],bow:[{n:"\u0152il de lynx",d:"+12 % de chances de coup critique"},{n:"Fl\xE8che per\xE7ante",d:"+20 % de d\xE9g\xE2ts"},{n:"Tir mortel",d:"Critiques +40 % plus forts, +50 % de d\xE9g\xE2ts sous 30 % de vie ennemie"}],sword:[{n:"Vol de vie",d:"4 % des d\xE9g\xE2ts inflig\xE9s te soignent"},{n:"Lame ac\xE9r\xE9e",d:"+10 % de critique, critiques +30 % plus forts"},{n:"Ex\xE9cution",d:"+30 % de d\xE9g\xE2ts sur les ennemis sous 30 % de vie"}]},Ol=r=>Ll[r]||Ll.sword,yt=9,Nl=[{id:"potion",col:"potions",n:"Trousse de secours",pr:40,d:"Soigne 40 % de tes PV"},{id:"adren",col:"adren",n:"Injection d'adr\xE9naline",pr:70,d:"+35 % de d\xE9g\xE2ts pendant 12 s"},{id:"plate",col:"plates",n:"Plaque de blindage",pr:60,d:"Bouclier de 30 % de tes PV pendant 15 s"},{id:"ration",col:"rations",n:"Ration de combat",pr:40,d:"R\xE9g\xE9n\xE8re 3 % de tes PV par seconde pendant 10 s"},{id:"wolf",mount:"wolf",n:"Monture : loup des neiges",pr:900,d:"+60 % de vitesse (touche N pour monter)"},{id:"golem",mount:"golem",n:"Monture : golem de pierre",pr:2200,d:"+35 % de vitesse, -25 % de d\xE9g\xE2ts subis"}],Yn=[1,1.2,1.45,1.75],dr={kitsune:{n:"Kitsune",sp:1.85},wolf:{n:"Loup des neiges",sp:1.6,pr:900},golem:{n:"Golem de pierre",sp:1.35,pr:2200,dr:.25}},ss=[[-5380,13520],[5360,12680],[-60,10790],[-160,13320],[-2830,12230],[4260,170],[100,16060],[3870,15120],[-180,8460],[2670,13110],[-4550,-1420],[-3320,14870]].map(([r,e],t)=>({id:"c"+t,x:r,y:e})),Gn=[{id:"sh0",n:"Sanctuaire de Haruka",x:0,y:900},{id:"sh1",n:"March\xE9 aux lanternes",x:2050,y:-300},{id:"sh2",n:"Ruelles de la pluie",x:-2150,y:300},{id:"sh3",n:"Porte de l'Ombre",x:0,y:-1700},{id:"sh4",n:"Tour de Kaito",x:4500,y:-800},{id:"sh5",n:"Shirogane",x:1350,y:12900},{id:"sh6",n:"Shirogane sud",x:-3e3,y:13500},{id:"sh7",n:"Quartier lointain",x:1e3,y:14500}],Sf=600,Kt=()=>Date.now()/1e3/Sf%1>=.6,Af=4,_f=440,Rf=Number(w.env.EA_PK_SLOW)>0?Number(w.env.EA_PK_SLOW):1,He={GRAV:900,JUMP:380,STEP:30,REACH:340,GRAB:130,HIGH:100},Vn=class extends Tf{constructor(e,t={}){super("pve"),this.multi=!!t.multi,this.code=t.code||"",this.mode="story",this.R=G.CITY_R,this.hasTerrain=!1,this.obs=G.buildObstacles(),this.owner=e,this.q={state:"idle",gi:0,spawned:!1,ids:new Set,total:0},this.side=null,this.done=!1,this.slowT=0,this.monsterTimeScale=1}inSafe(){return!1}addRoofs(e,t){if((t||!this.roofs)&&(this.roofs=[]),!Array.isArray(e))return;let s=0;for(let n of e){if(s>=60||this.roofs.length>=1200||!Array.isArray(n))break;let[i,a,o,l,c,u,d,f]=n.map(Number);if(![i,a,o,l,c,u].every(Number.isFinite)||l<30||l>600||c<30||c>600||u<60||u>600||Math.hypot(i,a)>G.CITY_R+3e3)continue;let h=Number.isFinite(d)&&d>=30&&d<u?d:u,m=Number.isFinite(f)&&f>=20?Math.min(f,600):1;this.roofs.push({x:i,y:a,c:Math.cos(o),s:Math.sin(o),hx:l,hy:c,top:u,e:h,run:m}),s++}}roofH(e,t,s){let n=t-e.x,i=s-e.y,a=Math.abs(n*e.c-i*e.s),o=Math.abs(n*e.s+i*e.c);return a>e.hx||o>e.hy?-1:e.e>=e.top?e.top:e.e+(e.top-e.e)*Math.min(1,Math.min(e.hx-a,e.hy-o)/e.run)}supportAt(e,t,s){let n=0;for(let i of this.roofs||[]){let a=this.roofH(i,e,t);a>n&&a<=s&&(n=a)}return n}roofTopAt(e,t){let s=-1;for(let n of this.roofs||[]){let i=this.roofH(n,e,t);i>s&&(s=i)}return s}hitsObstacle(e,t,s){let n=e.h||0,i=e.r||18,a=this.roofTopAt(t,s);if(a>=0&&a>n+He.STEP){let l=this.roofTopAt(e.x,e.y);if(!(l>=0&&l>n+He.STEP))return!0}if(n>5&&!e.air&&!e.climb&&a<0&&!G.walkAt(t,s)){let l=t-e.x,c=s-e.y,u=Math.hypot(l,c)||1;if(!G.walkAt(t+l/u*60,s+c/u*60))return!0}let o=n>=He.HIGH||a>=0&&n>=a-He.STEP;for(let l of this.obs){if(o&&l.k==="bld")continue;let c=l.r+i,u=t-l.x;if(u>c||u<-c)continue;let d=c*c,f=s-l.y,h=u*u+f*f;if(h<d){let m=e.x-l.x,g=e.y-l.y;if(h<m*m+g*g)return!0}}return!1}walk(e,t,s){e.climb||super.walk(e,t,s)}canAct(e){return super.canAct(e)&&!e.climb}tryClimb(e){let t=e.input.mx,s=e.input.my,n=Math.hypot(t,s)>.2;if(!n&&!e.air)return!1;let i=e.h||0,a=null,o=1e9;for(let h of this.roofs||[]){let m=h.e-i;if(m<15||m>He.REACH)continue;let g=e.x-h.x,b=e.y-h.y,E=g*h.c-b*h.s,R=g*h.s+b*h.c,I=Math.max(-h.hx,Math.min(h.hx,E)),q=Math.max(-h.hy,Math.min(h.hy,R)),F=Math.hypot(E-I,R-q);if(F>He.GRAB||F>=o)continue;if(n&&F>4){let me=(I-E)*h.c+(q-R)*h.s,Ne=-(I-E)*h.s+(q-R)*h.c;if((me*t+Ne*s)/(Math.hypot(me,Ne)*Math.hypot(t,s))<.25)continue}let P=Math.min(70,h.hx*.6,h.hy*.6),ee=Math.max(-h.hx+P,Math.min(h.hx-P,I)),oe=Math.max(-h.hy+P,Math.min(h.hy-P,q)),K=h.x+ee*h.c+oe*h.s,_e=h.y-ee*h.s+oe*h.c,ce=E-I,ue=R-q,xe=Math.hypot(ce,ue);if(xe>1)ce/=xe,ue/=xe;else{ce=I-ee,ue=q-oe;let me=Math.hypot(ce,ue)||1;ce/=me,ue/=me}let ke=22,Re=xe>ke?1:0,Le=I+ce*ke,Oe=q+ue*ke,Ke=Re?h.x+Le*h.c+Oe*h.s:e.x,ze=Re?h.y-Le*h.s+Oe*h.c:e.y;a={r:h,tx:K,ty:_e,gx:Ke,gy:ze},o=F}if(!a)return!1;let l=this.roofH(a.r,a.tx,a.ty);if(l<0)return!1;let c=Math.hypot(a.gx-e.x,a.gy-e.y),u=c>1?Math.max(.08,Math.min(.3,c/450)):0,d=.3+Math.max(0,a.r.e-i)/450,f=.32;return e.climb={x0:e.x,y0:e.y,h0:i,gx:a.gx,gy:a.gy,tx:a.tx,ty:a.ty,e:a.r.e,r:a.r,top:l,t:0,t1:u,t2:d,t3:f,dur:u+d+f,ang:Math.atan2(a.ty-a.gy,a.tx-a.gx)},e.air=!1,e.vz=0,!0}unstick(e){if(!(G.walkAt(e.x,e.y)||this.roofTopAt(e.x,e.y)>=0))for(let t=50;t<=1500;t+=50)for(let s=0;s<16;s++){let n=s*Math.PI/8,i=e.x+Math.cos(n)*t,a=e.y+Math.sin(n)*t;if(G.walkAt(i,a)){e.x=i,e.y=a;return}}}vertical(e,t){if(t*=Rf,!e.alive){e.h=0,e.vz=0,e.air=!1,e.climb=null,e.jm=0;return}let s=!!e.input.jmp,n=s&&!e.jmpPrev||e.jmpLatch===!0;if(e.jmpPrev=s,e.jmpLatch=!1,e.h===void 0&&(e.h=0),e.climb){let a=e.climb;a.t+=t;let o=l=>(l=Math.max(0,Math.min(1,l)),l*l*(3-2*l));if(a.t<a.t1){let l=o(a.t/a.t1);e.x=a.x0+(a.gx-a.x0)*l,e.y=a.y0+(a.gy-a.y0)*l}else if(a.t<a.t1+a.t2)e.x=a.gx,e.y=a.gy,e.h=a.h0+(a.e-a.h0)*o((a.t-a.t1)/a.t2);else{let l=o((a.t-a.t1-a.t2)/a.t3);e.x=a.gx+(a.tx-a.gx)*l,e.y=a.gy+(a.ty-a.gy)*l,e.h=Math.max(a.e,this.roofH(a.r,e.x,e.y))}if(a.t>=a.dur){e.x=a.tx,e.y=a.ty,e.h=a.top,e.climb=null,e.jm=0,e.vz=0;return}e.vz=0,e.jm=2;return}if((s||n)&&(n||e.air)&&this.tryClimb(e)){e.jm=2;return}let i=this.supportAt(e.x,e.y,e.h+He.STEP);if(e.air){e.vz-=He.GRAV*t;let a=e.h+e.vz*t;e.vz<=0&&a<=i?(e.h=i,e.vz=0,e.air=!1,i===0&&this.unstick(e)):e.h=a}else e.h>i+He.STEP?(e.air=!0,e.vz=0):(e.h=i,n&&!e.air&&e.stunT<=0&&(e.air=!0,e.vz=He.JUMP));e.jm=e.air?1:0}addPlayer(e){if(e.inStory=!0,e.recompute(),e.ult=0,e.pdT=0,e.pdUsed=!1,e.mStep=-1,e.mLast=-9,e.mCd=0,e.mBuf=null,e.ultT=0,e.sdT=0,e.sdCd=0,super.addPlayer(e),this.multi&&this.owner&&e!==this.owner){e.hp=e.maxHp;let t=this.owner;e.x=t.x+rs(-120,120),e.y=t.y+rs(-120,120),this.sendStoryAll(!0);return}this.resumeFromSave(e)}resumeFromSave(e){e.hp=e.maxHp;let t=e.story;if(t.cls&&t.pos&&Math.hypot(t.pos.x,t.pos.y)<this.R-300&&(e.x=t.pos.x,e.y=t.pos.y),w.env.EA_START){let n=w.env.EA_START.split(",").map(Number);n.length===2&&n.every(Number.isFinite)&&(e.x=n[0],e.y=n[1])}let s=t.qs&&t.qs.sq?G.SIDE_QUESTS.find(n=>n.id===t.qs.sq):null;s&&t.qs.state==="active"&&!(t.sqd||[]).includes(s.id)?(this.side=s,this.q={state:"active",gi:Math.min(t.qs.gi|0,s.groups.length-1),spawned:!1,ids:new Set,total:0}):t.qs&&t.qs.state==="active"&&!t.qs.sq&&t.qs.mi===(t.mi|0)&&this.mission()&&(this.q={state:"active",gi:Math.min(t.qs.gi|0,this.mission().groups.length-1),spawned:!1,ids:new Set,total:0}),this.sendStory(e,!0)}removePlayer(e){if(e.inStory=!1,e.recompute(),super.removePlayer(e),this.multi&&this.owner===e&&this.players.size){this.owner=this.players.values().next().value;for(let t of[...this.monsters.values()])t.dead=!0,this.monsters.delete(t.id);this.q={state:"idle",gi:0,spawned:!1,ids:new Set,total:0},this.side=null,this.boss=null;for(let t of this.players.values())t.send({t:"note",m:`${e.name} a quitt\xE9 la salle. ${this.owner.name} devient chef du groupe (la mission en cours est annul\xE9e).`});this.sendStoryAll(!0)}else this.multi&&this.players.size&&this.sendStoryAll()}takenClasses(e){let t=[];if(this.multi)for(let s of this.players.values())s!==e&&s.story.cls&&t.push(s.story.cls);return t}respawn(e,t){if(e.x=0,e.y=Math.round(1300*G.K),w.env.EA_START){let s=w.env.EA_START.split(",").map(Number);s.length===2&&s.every(Number.isFinite)&&(e.x=s[0],e.y=s[1])}e.h=0,e.vz=0,e.air=!1,e.climb=null,e.jm=0,e.alive=!0,e.hp=e.maxHp,e.energy=e.maxEnergy,e.invuln=t?2:2.5,e.dashT=0,e.slowT=0,e.rageT=0,this.resetSkillState(e),e.input.atk=!1,e.mStep=-1,e.mCd=0,e.mBuf=null,t||e.send({t:"respawn"})}setInput(e,t){let s=!!(e.input&&e.input.jmp);super.setInput(e,t),e.input.jmp&&!s&&(e.jmpLatch=!0),e.input.atk=!1}killPlayer(e,t){if(e.alive){e.alive=!1,e.hp=0,e.respawnT=4,this.resetSkillState(e),e.input.atk=!1,this.emit({e:"die",x:e.x,y:e.y,t:-1,r:e.r,boss:0}),e.send({t:"dead",by:t&&t.d?t.d.name:"",wait:e.respawnT}),e.send({t:"note",m:"Tu es tomb\xE9... retour sur la place. (Aucune perte en mode histoire.)"});for(let s of[...this.monsters.values()])s.dead=!0,this.monsters.delete(s.id);this.boss=null,this.projectiles.length=0,this.q.gi=0,this.q.spawned=!1,this.q.ids=new Set,this.sendStory(e)}}awardMonster(e,t){if(t.minion)return;let s=N.monsterRewards(t.level,t.d,!1),n=Math.max(1,Math.floor(s.xp*1.3)),i=e.gainStoryXp(n),a=Math.max(2,Math.round((2+t.level*1.6)*(t.d.tier==="boss"?6:t.d.tier==="elite"?2:1)));e.story.gold=(e.story.gold|0)+a,e.send({t:"loot",xp:n,gold:a,mat:0,stones:0,crystals:0,relics:0,items:[],sold:0,from:t.d.name,story:1}),i&&(this.emit({e:"lvl",x:e.x,y:e.y,id:e.id}),e.send({t:"note",m:`Niveau d'histoire ${e.story.lvl} !`})),this.sendStory(e)}addProps(e,t){if(!Array.isArray(e))return;t&&(this.obs=this.obs.filter(n=>n.k!=="prop"));let s=0;if(!(this.obs.length>2e4)){for(let n of e){if(s>=150||!Array.isArray(n))break;let i=Number(n[0]),a=Number(n[1]),o=Number(n[2]);!Number.isFinite(i)||!Number.isFinite(a)||!Number.isFinite(o)||o<10||o>600||G.walkAt(i,a)&&(this.obs.push({x:Math.round(i),y:Math.round(a),r:Math.round(o),h:400,k:"prop"}),s++)}w.env.EA_DEBUG&&console.log("PROPS kept",s,"of",e.length)}}mission(){return G.missionsFor(this.owner.story.stage|0)[this.owner.story.mi|0]||null}cur(){return this.side||this.mission()}availSide(e){let t=this.owner.story;return G.SIDE_QUESTS.find(s=>(s.giver===e||e==="hayato")&&(t.stage-1)*3+(t.mi|0)>=s.req&&!(t.sqd||[]).includes(s.id))||null}npc(e){return G.NPCS.find(t=>t.id===e)}sendStory(e,t){let s=e.story,n=this.cur(),i="",a="",o=0,l=0,c=0,u="",d=G.SIDE_QUESTS.filter(h=>(s.stage-1)*3+(s.mi|0)>=h.req&&!(s.sqd||[]).includes(h.id)).map(h=>h.giver);d.length&&d.push("hayato");let f=G.SIDE_QUESTS.map(h=>{let m=this.npc(h.giver)||{},g=(s.sqd||[]).includes(h.id),b=!!(this.side&&this.side.id===h.id),E=g?"done":b?"active":(s.stage-1)*3+(s.mi|0)>=h.req?"avail":"locked";return{id:h.id,t:h.title,g:m.name||"",r:m.role||"",x:m.x|0,y:m.y|0,s:E,req:h.req,xp:Math.floor(h.xp*1*(1+(s.stage-1)*.5)),tp:h.tp|0,o:h.obj||""}});if(n)if(i=(this.side?"Annexe : ":"")+n.title,this.q.state==="active")a=`${n.obj}  (${this.monsters.size>0?this.monsters.size+" ennemis":"rejoins la zone"})`,o=n.where.x,l=n.where.y,c=n.where.r;else{let h=this.npc(n.giver);a=`Parler \xE0 ${h.name}`,o=h.x,l=h.y,c=160,u=h.id}else{[i,a]=G.chapterDone(s.stage);let h=this.npc("lina");o=h.x,l=h.y,c=160,u="lina"}e.send({t:"story",night:Kt()?1:0,mk:this.curMount(e),mo:this.ownedMounts(e).length,ch:ss.filter(h=>!(s.chests||[]).includes(h.id)&&W(e.x-h.x,e.y-h.y)<1500).map(h=>[h.x,h.y]),chn:(s.chests||[]).length,cht:ss.length,fts:Gn.map((h,m)=>({i:m,n:h.n,x:h.x,y:h.y,u:(s.fts||[]).includes(h.id)?1:0})),diff:s.diff==null?1:s.diff|0,mount:s.mount|0,gold:s.gold|0,lvl:s.lvl,xp:Math.floor(s.xp),xpn:N.storyXpToNext(s.lvl),stage:s.stage,wpn:s.wpn,cls:s.cls,mi:s.mi|0,qt:i,qo:a,qx:o,qy:l,qr:c,qn:u,sq:f,sqn:this.side||this.q.state!=="idle"?[]:d,left:this.monsters.size,tr:s.tree||{},tp:ts.free(s.tree||{},s.lvl,s.bonusTp),tpm:ts.pointsTotal(s.lvl,s.bonusTp),tree:t?ts.clientInfo():void 0,npcs:t?G.NPCS.map(h=>({id:h.id,name:h.name,role:h.role,x:h.x,y:h.y,skin:h.skin,a:h.a})):void 0,classes:t?Object.entries(N.STORY_CLASSES).map(([h,m])=>({k:h,n:m.name,d:m.desc,w:m.weapon,c:m.color})):void 0,weapons:t?N.STORY_WEAPON_IDS.map(h=>({k:h,n:N.STORY_WEAPONS[h].name,m:N.STORY_WEAPONS[h].model,l:N.STORY_WEAPONS[h].light.map(m=>({t:m.t,fin:m.fin?1:0,sp:m.spin?1:0})),h:{t:N.STORY_WEAPONS[h].heavy.t,sp:N.STORY_WEAPONS[h].heavy.spin?1:0}})):void 0,cw:N.STORY.comboWindow,taken:this.takenClasses(e),room:this.multi?this.code:void 0,mates:this.multi?[...this.players.values()].map(h=>({n:h.name,c:h.story.cls,o:h===this.owner?1:0})):void 0,slots:[0,1,2].map(h=>{let m=h===e.slotCur?e.story:e.slots[h];return m&&m.cls?{c:m.cls,l:m.lvl|0,s:m.stage|0}:null}),slot:e.slotCur|0})}dlgAll(e,t,s,n={}){if(!this.multi)return this.dlg(e,t,s,n);for(let i of this.players.values())this.dlg(i,t,s,n)}sendStoryAll(e){for(let t of this.players.values())this.sendStory(t,e)}dlg(e,t,s,n={}){e.talkT=Math.min(this.multi?14:40,6*s.length+4),e.send({t:"dlg",npc:t,lines:s.map(([i,a,o])=>o?{who:i,text:a,cam:o}:{who:i,text:a}),...n})}talk(e,t){if(!e.alive)return;let s=this.npc(t);if(!s||W(e.x-s.x,e.y-s.y)>420)return;if(s.id==="yuki"){this.dlg(e,"yuki",[["yuki",G.TEXT.SHOP_HELLO.yuki]]),this.sendMarket(e);return}if(s.id==="tetsu"){this.dlg(e,"tetsu",[["tetsu",G.TEXT.SHOP_HELLO.tetsu]]),this.sendShop(e);return}let n=this.mission();if(this.multi&&e!==this.owner&&(n&&this.q.state==="idle"&&n.giver===s.id||!n&&s.id==="lina"||this.q.state==="idle"&&this.availSide(s.id))){e.send({t:"note",m:`Seul le chef du groupe (${this.owner.name}) peut lancer les missions.`});return}if(n&&this.q.state==="idle"&&n.giver===s.id){this.dlgAll(e,s.id,n.intro),this.q={state:"active",gi:0,spawned:!1,ids:new Set,total:0},this.sendStory(e);return}if(this.q.state==="idle"){let l=this.availSide(s.id);if(l){this.side=l,this.dlgAll(e,s.id,l.intro),this.q={state:"active",gi:0,spawned:!1,ids:new Set,total:0},this.sendStory(e);return}}if(!n&&s.id==="lina"){this.dlgAll(e,"lina",G.nextStageLines(e.story.stage));{let l=e.story.stage+1;for(let c of this.multi?this.players.values():[e])c.story.stage=l,c.story.mi=0,c.dirty=!0}this.q={state:"idle",gi:0,spawned:!1,ids:new Set,total:0},this.sendStory(e);return}let i=G.CHAT[s.id]||G.CHAT.lina,a=(n?((e.story.stage|0)>=2&&i.w2?i.w2:i.wait):i.done)||i.wait,o=Array.isArray(a[0])?a[0]:[a[Math.floor(Math.random()*a.length)]];this.dlg(e,s.id,[[s.id,o[0]]])}nearestAlive(e,t){let s=null,n=1/0;for(let i of this.players.values()){if(!i.alive)continue;let a=W(i.x-e,i.y-t);a<n&&(n=a,s=i)}return s}spawnGroup(){let e=this.owner,t=this.cur();if(!t)return;let s=t.groups[this.q.gi],n=Math.max(1,1+2*(e.story.mi|0)+(e.story.stage-1)*4),i=0,a=s.reduce((l,[,c])=>l+c,0),o=s.some(([l])=>N.MONSTERS[l].tier==="boss");for(let[l,c]of s)for(let u=0;u<c;u++,i++){let d=i/a*Wn+rs(-.3,.3),f=o?0:rs(250,t.where.r*.85),h=this.spawnMonster(this.variant(l,e.story.stage|0),n,t.where.x+Math.cos(d)*f,t.where.y+Math.sin(d)*f);h.target=this.nearestAlive(t.where.x,t.where.y)||e,h.phase=0,this.q.ids.add(h.id),h.d.tier==="boss"&&(this.boss=h)}this.q.spawned=!0,this.emit({e:"wave",x:t.where.x,y:t.where.y,n:this.q.gi+1,boss:o?1:0,nm:o&&this.boss?this.boss.d.name:""}),o&&t.bossCine&&!this.side&&this.dlgAll(e,"vargas",t.bossCine,{cine:1});for(let l of this.multi?this.players.values():[e])l.send({t:"note",m:o?`\u26A0 ${N.MONSTERS[s[0][0]].name} !`:"Des ennemis surgissent !"});this.sendStoryAll()}completeSide(){let e=this.owner,t=this.side;for(let s of this.multi?[...this.players.values()]:[e]){let n=s.story,i=Math.floor(t.xp*1*(1+(n.stage-1)*.5)*(Kt()?1.3:1)),a=t.tp|0;n.bonusTp=Math.min(60,(n.bonusTp|0)+a);let o=Math.round((60+30*(n.stage-1)+20*(n.mi|0))*(Kt()?1.3:1));n.gold=(n.gold|0)+o;let l=s.gainStoryXp(i);s.send({t:"note",m:`Qu\xEAte annexe termin\xE9e : ${t.title}  (+${i} XP, +${a} point${a>1?"s":""} de progression)`}),s.send({t:"qdone2",title:t.title,xp:i,tp:a,gold:o}),l&&this.emit({e:"lvl",x:s.x,y:s.y,id:s.id}),this.emit({e:"victory",x:s.x,y:s.y}),this.dlg(s,t.giver,t.outro,t.cine?{cine:1}:{}),n.sqd=[...n.sqd||[],t.id],t.id==="q_kitsune"&&(n.mount=1,s.send({t:"note",m:"Le Kitsune te reconna\xEEt : tu peux maintenant le chevaucher ! (touche de monture)"})),s.dirty=!0,s.urgent=!0;try{s.save()}catch(c){console.error(c)}}this.side=null,this.q={state:"idle",gi:0,spawned:!1,ids:new Set,total:0},this.boss=null,this.sendStoryAll()}completeMission(){if(this.side)return this.completeSide();let e=this.owner,t=this.mission();if(!t)return;let s=e.story.mi|0,n=e.story.stage|0;for(let i of this.multi?[...this.players.values()]:[e]){let a=i.story,o=Math.floor(t.xp*1*(1+(n-1)*.5)*(Kt()?1.3:1)),l=t.id==="m3"&&n>=2,c=Math.round((100+60*s+80*(n-1))*(Kt()?1.3:1)*(l?2.5:1));l&&(a.bonusTp=Math.min(60,(a.bonusTp|0)+2),i.send({t:"note",m:"Butin du boss : or x2,5 et +2 points de progression !"})),a.gold=(a.gold|0)+c;let u=i.gainStoryXp(o);i.send({t:"note",m:`Mission accomplie : ${t.title}  (+${o} XP d'histoire)`}),i.send({t:"qdone2",title:t.title,xp:o,tp:0,main:1,gold:c}),u&&this.emit({e:"lvl",x:i.x,y:i.y,id:i.id}),this.emit({e:"victory",x:i.x,y:i.y}),this.dlg(i,"lina",t.outro,t.dlgx||(t.id==="m3"?{cine:1,radio:1}:{radio:1})),i.pendChoice={gm:c,mxp:o,title:t.title},(i===e||(a.mi|0)===s&&(a.stage|0)===n)&&(a.mi=(a.mi|0)+1),t.chapterEnd&&(a.clears++,a.best=Math.max(a.best,a.stage)),i.urgent=!0;try{i.save()}catch(d){console.error(d)}}this.q={state:"idle",gi:0,spawned:!1,ids:new Set,total:0},this.boss=null,this.sendStoryAll()}updateMission(e){let t=this.cur();if(!this.owner||!t||this.q.state!=="active")return;if(!this.q.spawned){for(let n of this.players.values())if(n.alive&&W(n.x-t.where.x,n.y-t.where.y)<t.where.r+1300){this.spawnGroup();break}return}let s=0;for(let n of this.q.ids){let i=this.monsters.get(n);i&&!i.dead&&i.hp>0&&s++}s===0&&(this.q.gi++,this.q.ids=new Set,this.q.spawned=!1,this.q.gi>=t.groups.length?this.completeMission():this.spawnGroup())}melee(e,t){if(!e.story.cls||(e.riding&&(e.riding=!1,e.meDirty=!0),!this.canAct(e)||e.dashT>0||e.ultT>0||e.sdT>0))return;if(e.mCd>0){e.mCd<=N.STORY.buffer&&(e.mBuf=t?"h":"l");return}let s=N.STORY_WEAPONS[e.story.wpn]||N.STORY_WEAPONS.sword,n,i;t?(i=s.heavy,n=-1):(n=this.time-e.mLast<=N.STORY.comboWindow&&e.mStep>=0&&e.mStep<s.light.length-1?e.mStep+1:0,i=s.light[n]);let a=null;if(e.tgKind==="m"){let f=this.monsters.get(e.tgId);f&&!f.dead&&W(f.x-e.x,f.y-e.y)<=i.range*N.STORY.assistRange+f.r+(i.lunge||0)&&(a=f)}if(!a){let f=i.range*1.5;for(let h of this.monsters.values()){if(h.dead)continue;let m=W(h.x-e.x,h.y-e.y)-h.r;m<f&&Math.abs(kf(Math.atan2(h.y-e.y,h.x-e.x),e.aim))<1.2&&(f=m,a=h)}}a&&(e.aim=Math.atan2(a.y-e.y,a.x-e.x));let o=i.lunge||0;a&&(o=Math.min(o,Math.max(0,W(a.x-e.x,a.y-e.y)-a.r-e.r-20))),a||(o=Math.min(o,20)),o=Math.min(o,190),o>0&&(e.lgDist=o,e.lgT=.16,e.lgA=e.aim);let l=this.attOf(e),c=i.m,u=e.pdT>0;u&&(c*=N.STORY.counterMult,l.crit+=40),i.critBonus&&(l.crit+=i.critBonus),t&&e.mStep>=1&&this.time-e.mLast<=N.STORY.comboWindow&&(c*=1.25);let d=0;for(let f of this.targetsFor(e)){if(!(i.spin?W(f.x-e.x,f.y-e.y)<=i.range+f.r:this.inCone(e.x,e.y,e.aim,i.range,i.arc,f)))continue;this.damage(e,l,f,c,{kb:i.kb,k:i.fin||t?1:u?3:0})&&(d++,i.stun&&f.hp>0&&f.isMonster&&f.d.tier!=="boss"&&this.stunMonster(f,i.stun))}d&&(e.ult=Math.min(100,e.ult+d*(t||i.fin?N.STORY.ultHeavy:N.STORY.ultHit))),u&&d&&(e.pdT=0),e.mStep=t||i.fin?-1:n,e.mLast=this.time,e.mCd=i.t,e.mBuf=null,this.emit({e:"mel",id:e.id,x:e.x,y:e.y,a:e.aim,bo:i.bolt?i.range:0,c:t?9:n,w:N.STORY_WEAPON_IDS.indexOf(e.story.wpn),f:i.fin?1:0,sp:i.spin?1:0,ar:i.arrow?1:0,n:d,ct:u?1:0})}onDodged(e,t){e.pdUsed||e.dodgeT<N.DODGE.invuln-N.STORY.perfect||(e.pdUsed=!0,e.pdT=N.STORY.counter,e.ult=Math.min(100,e.ult+N.STORY.ultPerfect),e.energy=Math.min(e.maxEnergy,e.energy+20),this.slowT=N.STORY.perfectSlow,this.emit({e:"pdodge",id:e.id,x:e.x,y:e.y}),t&&t.isMonster&&!t.dead&&t.d.story&&(t.d.tier==="boss"?t.openUntil=Date.now()+1400:this.stunMonster(t,t.d.tier==="elite"?.9:1.2)))}shadowStep(e){if(e.story.cls==="support")return this.healWave(e);if(e.story.cls!=="assassin"||!this.canAct(e)||e.dashT>0||e.ultT>0||e.climb||e.air||e.sdT>0||e.sdCd>0)return;let t=e.input.mx,s=e.input.my;W(t,s)<.1&&(t=Math.cos(e.aim),s=Math.sin(e.aim));let n=W(t,s)||1;e.sdDx=t/n,e.sdDy=s/n,e.sdT=.2,e.sdHit=new Set,e.sdCd=Af*(1-Math.min(60,e.st.sp.haste)/100),e.invuln=Math.max(e.invuln,.32),e.mStep=-1,e.mCd=0,e.mBuf=null,this.emit({e:"dash",id:e.id,x:e.x,y:e.y,a:Math.atan2(e.sdDy,e.sdDx),tr:3})}healPlayer(e,t,s){if(!t||!t.alive||s<=0)return 0;let n=t.hp;t.hp=Math.min(t.maxHp,t.hp+s);let i=t.hp-n;return i>0&&(t.dirty=!0,t.meDirty=!0),i}healWave(e){if(!(!this.canAct(e)||e.sdT>0||e.ultT>0||e.sdCd>0)){e.sdCd=8*(1-Math.min(60,e.st.sp.haste)/100);for(let t of this.players.values())t.alive&&W(t.x-e.x,t.y-e.y)<=800&&this.healPlayer(e,t,t.maxHp*.28);this.emit({e:"boom",x:e.x,y:e.y,r:800,k:"meteor"}),e.ult=Math.min(100,e.ult+8)}}shadowMove(e,t){let s=Math.min(t,e.sdT),n=_f/.2*s,i=Math.max(1,Math.ceil(n/30)),a=this.attOf(e);for(let o=0;o<i;o++){let l=e.x,c=e.y;this.walk(e,l+e.sdDx*n/i,c+e.sdDy*n/i);for(let u of this.targetsFor(e)){if(e.sdHit.has(u.id)||u.dead||W(u.x-e.x,u.y-e.y)>e.r+u.r+50)continue;e.sdHit.add(u.id),this.damage(e,a,u,1.3,{kb:160,k:1})&&(e.ult=Math.min(100,e.ult+N.STORY.ultHit))}if(W(e.x-l,e.y-c)<n/i*.4){e.sdT=0;return}}e.sdT-=t,e.sdT<=0&&(e.sdT=0,this.emit({e:"dash",id:e.id,x:e.x,y:e.y,a:Math.atan2(e.sdDy,e.sdDx),tr:3}))}dodge(e){if(e.sdT>0)return;let t=e.dashT;super.dodge(e),e.dashT>0&&t<=0&&(e.pdUsed=!1,e.mStep=-1,e.mCd=0)}castSkill(e,t,s){let n=e.cds[t];super.castSkill(e,t,s),e.cds[t]>n&&(e.ult=Math.min(100,e.ult+N.STORY.ultSkill))}ultimate(e){!this.canAct(e)||e.ult<100||e.ultT>0||(e.ult=0,e.ultT=N.STORY.ult.delay,e.invuln=Math.max(e.invuln,N.STORY.ult.invuln),this.slowT=Math.max(this.slowT,N.STORY.ult.delay),this.emit({e:"ult",id:e.id,x:e.x,y:e.y,a:e.aim,w:N.STORY_WEAPON_IDS.indexOf(e.story.wpn)}))}ultimateHit(e){let t=N.STORY.ult,s=this.attOf(e);s.crit+=30;for(let n of this.targetsFor(e))W(n.x-e.x,n.y-e.y)>t.radius+n.r||(this.damage(e,s,n,t.mult,{kb:t.kb,k:1}),n.hp>0&&n.isMonster&&n.d.tier!=="boss"&&this.stunMonster(n,t.stun));if(this.emit({e:"ultboom",id:e.id,x:e.x,y:e.y,r:t.radius}),e.story.cls==="support")for(let n of this.players.values())n.alive&&W(n.x-e.x,n.y-e.y)<=1100&&this.healPlayer(e,n,n.maxHp*.55)}buyTree(e,t,s){if(!e||typeof t!="string")return;let n=e.story;n.tree=n.tree||{};let i=0,a=Math.max(1,Math.min(1e3,s|0||1));for(let o=0;o<a&&!ts.block(n.tree,t,n.lvl,n.bonusTp);o++)n.tree[t]=(n.tree[t]|0)+1,i++;i&&(e.recompute(),e.dirty=!0,e.meDirty=!0,e.urgent=!0),this.sendStory(e,!1)}respecTree(e){e&&(e.story.tree={},e.recompute(),e.dirty=!0,e.meDirty=!0,e.urgent=!0,this.sendStory(e,!1))}switchSlot(e,t){if(t=t|0,!e||t<0||t>2||t===e.slotCur)return;if(this.q.state==="active"&&this.monsters.size>0){e.send({t:"note",m:"Termine d'abord le combat en cours avant de changer de sauvegarde."});return}let s=e.slots[t];if(s&&s.cls&&this.takenClasses(e).includes(s.cls)){e.send({t:"note",m:`Cette sauvegarde est une classe (${N.STORY_CLASSES[s.cls].name}) d\xE9j\xE0 prise dans la salle.`});return}e.slots[e.slotCur]=e.story,e.story.cls&&sn().write(e.id,e.story,e.slotCur),e.story.pos={x:Math.round(e.x),y:Math.round(e.y)},e.slotCur=t,e.loadStory(e.slots[t]||{}),e.slots[t]=e.story,e.riding=!1,e.mStep=-1,e.mBuf=null,e.ult=0,e.talkT=0,e.sdT=0,e.sdCd=0;for(let n of[...this.monsters.values()])n.dead=!0,this.monsters.delete(n.id);this.q={state:"idle",gi:0,spawned:!1,ids:new Set,total:0},this.side=null,e.recompute(),this.respawn(e,!1),this.resumeFromSave(e),e.dirty=!0,e.meDirty=!0,e.urgent=!0,this.sendStory(e,!0),e.send({t:"note",m:e.story.cls?`Sauvegarde ${t+1} charg\xE9e (${N.STORY_CLASSES[e.story.cls].name}, niveau ${e.story.lvl}).`:`Sauvegarde ${t+1} : nouvelle partie. Choisis ta classe.`})}resetStory(e){if(e){e.story.tree={},e.story.bonusTp=0,e.story.gold=0,e.story.wt=0,e.story.mount=0,e.story.mo=[],e.story.mk="",e.story.chests=[],e.story.fts=[],e.riding=!1,e.story.lvl=1,e.story.xp=0,e.story.stage=1,e.story.mi=0,e.story.cls="",e.story.wpn="dagger",e.story.pos=null,e.story.qs=null,e.story.sqd=[],this.side=null,e.mStep=-1,e.mBuf=null,e.ult=0,e.talkT=0;for(let t of[...this.monsters.values()])t.dead=!0,this.monsters.delete(t.id);this.q={state:"idle",gi:0,spawned:!1,ids:new Set,total:0},e.recompute(),this.respawn(e,!1),e.dirty=!0,e.meDirty=!0,this.sendStory(e,!0),e.send({t:"note",m:"L'histoire recommence depuis le d\xE9but. Choisis ta classe."})}}chooseClass(e,t){if(!(e.story.cls||!N.STORY_CLASSES[t])){if(this.takenClasses(e).includes(t)){e.send({t:"note",m:`La classe ${N.STORY_CLASSES[t].name} est d\xE9j\xE0 prise par un autre joueur de la salle.`});return}e.story.cls=t,e.story.wpn=N.STORY_CLASSES[t].weapon,e.mStep=-1,e.recompute(),e.hp=e.maxHp,e.dirty=!0,e.meDirty=!0,e.send({t:"note",m:`Classe choisie : ${N.STORY_CLASSES[t].name}. Ton arme : ${N.STORY_WEAPONS[e.story.wpn].name}.`}),this.sendStory(e),e.story.stage<=1&&(e.story.mi|0)===0&&(e.story.lvl|0)<=1&&this.dlg(e,"narr",G.TEXT.OPENING,{cine:1})}}updatePhases(e){for(let t of this.monsters.values()){t.phaseInvuln>0&&(t.phaseInvuln-=e);let s=t.d.phases;if(!s||t.dead)continue;let n=t.hp/t.maxHp,i=s[t.phase|0];if(i&&n<=i.at){t.phase=(t.phase|0)+1,t.d={...t.d,abilities:i.abilities},t.speed=t.d.speed*(i.speed||1),t.enraged=!!i.enrage||t.enraged,t.state="idle",t.cur=null,t.dash=null,t.zones=null,t.acd={},t.phaseInvuln=1.6,t.stunT=0;for(let a of this.players.values()){let o=a.x-t.x,l=a.y-t.y,c=W(o,l)||1;c<380&&a.alive&&this.walkLine(a,a.x+o/c*220,a.y+l/c*220)}this.emit({e:"phase",id:t.id,x:t.x,y:t.y,n:t.phase+1,r:380,nm:i.name,bk:t.type});for(let a of this.players.values())a.send({t:"note",m:`\u26A0 ${i.name}`});let __tt=(G.TEXT.TAUNTS[t.type]||[])[t.phase-1];__tt&&setTimeout(()=>{for(let a of this.players.values())a.send({t:"note",m:__tt})},1800)}}}shopList(e){let t=e.story,s=Rl[t.wpn]||Rl.sword,n=Math.min(3,t.wt|0);return s.map((i,a)=>({k:a+1,n:i,pr:vf[a],own:n>=a+1?1:0,eq:n===a+1?1:0,lock:n<a?1:0,mu:Math.round((Yn[a+1]-1)*100),pn:Ol(t.wpn)[a].n,pd:Ol(t.wpn)[a].d}))}sendShop(e){e.send({t:"sshop",gold:e.story.gold|0,x:7350,y:560,base:(N.STORY_WEAPONS[e.story.wpn]||{}).name||"",bm:Math.round((Yn[Math.min(3,e.story.wt|0)]-1)*100),l:this.shopList(e)})}attOf(e){let t=super.attOf(e),s=Math.min(3,e.story.wt|0),n=e.story.wpn;t.atk*=Yn[s];let i=(a,o)=>{t[a]=(t[a]||0)+o};return n==="dagger"?(s>=1&&i("lifesteal",6),s>=2&&(i("crit",15),i("cdmg",25)),s>=3&&i("execute",40)):n==="staff"?(s>=1&&i("lifesteal",5),s>=2&&(t.atk*=1.15),s>=3&&(i("crit",10),i("cdmg",60))):n==="axe"?(s>=2&&i("lifesteal",5),s>=3&&e.hp<e.maxHp*.5&&(t.atk*=1.3)):n==="bow"?(s>=1&&i("crit",12),s>=2&&(t.atk*=1.2),s>=3&&(i("cdmg",40),i("execute",50))):(s>=1&&i("lifesteal",4),s>=2&&(i("crit",10),i("cdmg",30)),s>=3&&i("execute",30)),t}spawnMonster(e,t,s,n,i={}){let a=super.spawnMonster(e,t,s,n,i),o=this.owner&&this.players.has(this.owner.id)?this.owner:null;if(!o)for(let u of this.players.values()){o=u;break}let l=o&&o.story?o.story.diff==null?1:o.story.diff|0:1,c=l===0?[.7,.7]:l===2?[1.5,1.35]:[1,1];if(Kt()&&(c[0]*=1.25,c[1]*=1.2,a.night=!0),this.multi){let u=Math.max(1,this.players.size);c[0]*=1+.7*(u-1),c[1]*=1+.12*(u-1)}if(a.hp=a.maxHp=Math.max(1,Math.round(a.maxHp*c[0])),a.atk=a.atk*c[1],a.d.story){let u=a.d.tier==="boss";a.atk*=u?1.1:1.15,a.hp=a.maxHp=Math.round(a.maxHp*(u?1.25:1.1)),a.cdK=u?.9:.8,a.seqN=0,a.light=0}return a}variant(e,t){let s=Math.random(),n=t>=2;return e==="s_boss"&&t>=2?"s_boss2":e==="s_archer"&&s<(n?.5:.3)?"s_mage":e==="s_grunt"&&s<(n?.3:.15)||e==="s_assassin"&&s<(n?.25:0)?"s_dodger":e==="s_brute"&&s<(n?.45:.25)?"s_summoner":e}damage(e,t,s,n,i={}){if(s&&s.isMonster&&s.d&&s.d.dodger&&!s.dead&&Date.now()>(s.dodgeCd||0)&&s.state!=="dash"&&Math.random()<s.d.dodger){s.dodgeCd=Date.now()+2200;let o=Math.atan2(s.y-e.y,s.x-e.x)+(Math.random()<.5?1:-1)*Math.PI/2,l=s.x+Math.cos(o)*130,c=s.y+Math.sin(o)*130;return G.walkAt(l,c)&&(s.x=l,s.y=c),this.emit({e:"dodge",x:s.x,y:s.y,id:s.id}),0}s&&s.isMonster&&s.d&&s.d.story&&e&&e.isPlayer&&(s.state==="rec"&&s.recT>.35&&(n*=1.3),s.openUntil>Date.now()&&(n*=1.5));let a=super.damage(e,t,s,n,i);if(a>0&&e&&e.isPlayer&&e.story&&e.story.cls==="support"&&s&&s.isMonster){let o=null,l=2;for(let c of this.players.values()){if(!c.alive||W(c.x-e.x,c.y-e.y)>900)continue;let u=c.hp/c.maxHp;u<l&&(l=u,o=c)}o&&l<1&&(o.hp=Math.min(o.maxHp,o.hp+Math.max(1,a*.4)),o.dirty=!0,o.meDirty=!0)}return a}pickAbility(e,t,s,n){let i=a=>!(a.shape==="cone"||a.shape==="circle"&&a.radius<=200);if(e.d.tier==="boss"){let a=n.filter(i),o=n.filter(l=>!i(l));if(a.length&&(e.light>=2||!o.length)){let l=e.d.abilities.filter(u=>i(u)&&!u.chainOnly),c=null;for(let u=0;u<l.length&&!c;u++){let d=l[((e.seqN|0)+u)%l.length];a.includes(d)&&(c=d,e.seqN=((e.seqN|0)+u+1)%l.length)}if(e.light=0,c)return e.extraRec=c.shape==="summon"?.2:.5,c}return o.length?(e.light++,o[0]):null}return super.pickAbility(e,t,s,n)}roleMove(e,t,s,n,i,a,o){if(e.d.story&&e.d.tier==="boss")return(e.light|0)>=2&&i<280&&e.d.abilities.some(c=>!c.chainOnly&&!(c.shape==="cone"||c.shape==="circle"&&c.radius<=200)&&!(e.acd[c.id]>0))?(this.moveMonster(e,e.x-s,e.y-n,.95,a),e.retreatT=(e.retreatT||0)+a,e.retreatT>1.6&&(e.retreatT=0,e.light=0),!0):(e.retreatT=0,!1);if(!e.d.story||e.d.keep)return!1;let l=e.type;if(l==="s_assassin"||l==="s_dodger"){if(i>e.r+t.r+70){let c=(t.aim===void 0?e.ang:t.aim)+Math.PI,u=t.x+Math.cos(c)*90,d=t.y+Math.sin(c)*90,f=i<330;return this.moveMonster(e,f?u:t.x,f?d:t.y,1.05,a),!0}return!1}if(e.slotT=(e.slotT||0)-a,e.slotT<=0){e.slotT=1.2;let c=[];for(let d of this.monsters.values())d.target===t&&d.d.story&&!d.d.keep&&d.d.tier!=="boss"&&c.push(d);let u=c.indexOf(e);u>=0&&(e.slot=(t.id*.7+u*Math.PI*2/c.length+(Math.floor(this.time/4)|0)*.4)%(Math.PI*2))}return!1}offerChoice(e){let t=e.pendChoice||this.pendingChoice;!t||e.choiceOpen||(e.choiceOpen=t,e.pendChoice=null,t===this.pendingChoice&&(this.pendingChoice=null),e.send({t:"schoice",q:`Haruka : \xAB ${t.title} est termin\xE9e. Que veux-tu en plus pour ta peine ? \xBB`,o:[{k:1,n:`La bourse : +${t.gm} or`,d:"Pour la forge et la boutique"},{k:2,n:`L'entra\xEEnement : +${t.mxp} XP`,d:"Pour monter de niveau plus vite"},{k:3,n:"Les fournitures",d:"+2 trousses de secours, +1 adr\xE9naline, +1 plaque"}]}))}takeChoice(e,t){let s=e.choiceOpen;if(s){if(e.choiceOpen=null,t=t|0,t===1)e.story.gold=(e.story.gold|0)+s.gm,e.send({t:"note",m:`Tu prends la bourse : +${s.gm} or`});else if(t===2)e.gainStoryXp(s.mxp),e.send({t:"note",m:`Tu t'entra\xEEnes : +${s.mxp} XP`});else if(t===3)e.potions=Math.min(yt,(e.potions|0)+2),e.adren=Math.min(yt,(e.adren|0)+1),e.plates=Math.min(yt,(e.plates|0)+1),e.meDirty=!0,e.send({t:"note",m:"Tu prends les fournitures : +2 trousses, +1 adr\xE9naline, +1 plaque"});else{e.choiceOpen=s;return}e.dirty=!0,e.urgent=!0,this.sendStory(e)}}setDifficulty(e,t){t=Math.max(0,Math.min(2,t|0)),e.story.diff=t;try{e.save()}catch{}e.send({t:"note",m:`Difficult\xE9 : ${["Facile","Normal","Difficile"][t]} (les prochains ennemis seront ${["plus faibles","normaux","plus forts"][t]})`}),this.sendStory(e)}applyDamage(e,t,s,n,i,a){return t.isPlayer===!0&&t.story&&t.story.wpn==="axe"&&(t.story.wt|0)>=1&&(s=Math.max(1,Math.round(s*.92))),t.isPlayer===!0&&t.riding&&t.rideKind==="golem"&&(s=Math.max(1,Math.round(s*(1-dr.golem.dr)))),super.applyDamage(e,t,s,n,i,a)}marketList(e){return Nl.map((t,s)=>({k:s+1,id:t.id,n:t.n,pr:t.pr,d:t.d,have:t.mount?(e.story.mo||[]).includes(t.mount)?1:0:e[t.col]|0,max:t.mount?1:yt}))}sendMarket(e){e.send({t:"sshop",kind:"shop",gold:e.story.gold|0,x:7350,y:2360,l:this.marketList(e)})}marketBuy(e,t){let s=this.npc("yuki"),n=Nl.find(i=>i.id===t);if(!(!e.alive||!s||!n||W(e.x-s.x,e.y-s.y)>700)){if(n.mount){let i=e.story;if(i.mo=i.mo||[],i.mo.includes(n.mount)){e.send({t:"note",m:"Tu poss\xE8des d\xE9j\xE0 cette monture."});return}if((i.gold|0)<n.pr){e.send({t:"note",m:"Pas assez d'or."});return}i.gold-=n.pr,i.mo.push(n.mount),i.mk=n.mount,e.dirty=!0,e.urgent=!0,e.send({t:"note",m:`Monture achet\xE9e : ${dr[n.mount].n} (-${n.pr} or). Touche N pour monter, touche U pour changer de monture.`}),this.sendStory(e),this.sendMarket(e);return}if((e[n.col]|0)>=yt){e.send({t:"note",m:`Tu portes d\xE9j\xE0 ${yt} \xAB ${n.n} \xBB.`});return}if((e.story.gold|0)<n.pr){e.send({t:"note",m:"Pas assez d'or."});return}e.story.gold-=n.pr,e[n.col]=(e[n.col]|0)+1,e.dirty=!0,e.meDirty=!0,e.urgent=!0,e.send({t:"note",m:`Achet\xE9 : ${n.n} (-${n.pr} or)`}),this.sendStory(e),this.sendMarket(e)}}usePotion(e){if(!(!e.alive||e.potCd>0)){if((e.potions|0)<=0)return e.send({t:"note",m:"Plus de trousse de secours ! Ach\xE8tes-en \xE0 la boutique de Yuki."});e.hp>=e.maxHp||(e.potions--,e.potCd=N.POTION.cd,e.hp=Math.min(e.maxHp,e.hp+e.maxHp*N.POTION.pct),e.meDirty=!0,e.dirty=!0,this.emit({e:"heal",id:e.id,x:e.x,y:e.y}))}}useConsumable(e,t){let s=N.CONSUMABLES[t];if(!(!s||!e.alive||t==="drink"||(e.consCd[t]||0)>0)){if((e[s.col]|0)<=0)return e.send({t:"note",m:`Plus de \xAB ${s.name} \xBB ! Ach\xE8tes-en \xE0 la boutique de Yuki.`});t==="ration"&&e.hp>=e.maxHp||(e[s.col]--,e.consCd[t]=s.cd,t==="adren"?(e.rageT=s.dur,e.rageAtk=s.atk,this.emit({e:"sk",k:"rage",id:e.id,x:e.x,y:e.y,a:e.aim,r:90})):t==="plate"?(e.shield=e.maxHp*s.pct,e.shieldT=s.dur,this.emit({e:"sk",k:"barrier",id:e.id,x:e.x,y:e.y,a:e.aim,r:70})):t==="ration"&&(e.regenT=s.dur,e.regenPct=s.regen,this.emit({e:"heal",id:e.id,x:e.x,y:e.y})),e.meDirty=!0,e.dirty=!0)}}shopBuy(e,t){let s=this.npc("tetsu");if(t=Number(t)|0,!e.alive||!s||W(e.x-s.x,e.y-s.y)>700||t<1||t>3)return;let n=e.story,i=this.shopList(e).find(a=>a.k===t);if(!(!i||i.own)){if(i.lock){e.send({t:"note",m:"Ach\xE8te d'abord l'am\xE9lioration pr\xE9c\xE9dente."});return}if((n.gold|0)<i.pr){e.send({t:"note",m:"Pas assez d'or pour cette am\xE9lioration."});return}n.gold-=i.pr,n.wt=t,e.dirty=!0,e.urgent=!0,e.send({t:"note",m:`Arme am\xE9lior\xE9e : ${i.n}  (+${i.mu} % de d\xE9g\xE2ts, -${i.pr} or)`}),this.sendStory(e),this.sendShop(e)}}ownedMounts(e){return(e.story.mount|0?["kitsune"]:[]).concat(e.story.mo||[])}curMount(e){let t=this.ownedMounts(e);return t.includes(e.story.mk)?e.story.mk:t[0]||"kitsune"}cycleMount(e){let t=this.ownedMounts(e);if(!e.alive||t.length<2){e.alive&&e.send({t:"note",m:"Tu n'as qu'une seule monture."});return}e.story.mk=t[(t.indexOf(this.curMount(e))+1)%t.length],e.riding&&(e.rideKind=e.story.mk),e.dirty=!0,e.send({t:"note",m:`Monture choisie : ${dr[e.story.mk].n}`})}toggleMount(e){if(!e.alive||this.ownedMounts(e).length===0){e.alive&&e.send({t:"note",m:"Tu n'as pas de monture : vaincs le Kitsune (qu\xEAte de Daigo) ou ach\xE8te-en une chez Yuki."});return}if(e.climb||e.air||e.sdT>0)return;if(e.x>6500){e.send({t:"note",m:"Pas de monture \xE0 l'int\xE9rieur des b\xE2timents."});return}e.riding=!e.riding;let t=this.curMount(e);e.rideKind=t,e.send({t:"note",m:e.riding?`Tu montes : ${dr[t].n} (+${Math.round((dr[t].sp-1)*100)} % de vitesse).`:"Tu descends de ta monture."}),this.emit({e:"tp",x:e.x,y:e.y,id:e.id})}secrets(e){let t=e.story;if(t.chests=t.chests||[],t.fts=t.fts||[],!(!e.alive||e.x>6500)){for(let s of ss){if(t.chests.includes(s.id)||W(e.x-s.x,e.y-s.y)>110)continue;t.chests.push(s.id);let n=Math.round((120+Math.random()*180)*(1+(t.stage-1)*.6)),i=Math.round((30+Math.random()*30)*(1+(t.stage-1)*.5));t.gold=(t.gold|0)+n;let a="";Math.random()<.5&&(e.potions=Math.min(yt,(e.potions|0)+1),a=" + 1 trousse de secours",e.meDirty=!0),e.gainStoryXp(i),e.dirty=!0,e.urgent=!0,this.emit({e:"heal",id:e.id,x:e.x,y:e.y}),e.send({t:"note",m:`Coffre secret ouvert ! +${n} or, +${i} XP${a}  (${t.chests.length}/${ss.length})`}),this.sendStory(e)}for(let s of Gn)t.fts.includes(s.id)||W(e.x-s.x,e.y-s.y)>160||(t.fts.push(s.id),e.dirty=!0,e.urgent=!0,e.send({t:"note",m:`Sanctuaire activ\xE9 : ${s.n}. Ouvre la carte (P) puis choisis-le (touches 1-9) pour t'y rendre.`}),this.sendStory(e))}}fastTravel(e,t){let s=e.story;t=t|0;let n=Gn[t];if(!(!e.alive||!n||!(s.fts||[]).includes(n.id))){if(this.q.state==="active"||this.monsters.size>0||e.x>6500||e.climb||e.air){e.send({t:"note",m:"Impossible de voyager pendant un combat ou \xE0 l'int\xE9rieur."});return}e.riding=!1,e.x=n.x+60,e.y=n.y,e.doorCd=1.6,this.emit({e:"tp",x:e.x,y:e.y,id:e.id}),e.send({t:"note",m:`Voyage rapide : ${n.n}`}),e.dirty=!0}}doors(e,t){if(e.riding&&(!e.alive||e.x>6500)&&(e.riding=!1),e.doorCd=Math.max(0,(e.doorCd||0)-t),!(e.doorCd>0||!e.alive||e.climb||e.air)){for(let s of G.DOORS)if(W(e.x-s.x,e.y-s.y)<110){let n=G.ROOMS[s.id];e.x=n.inn.x,e.y=n.inn.y,e.doorCd=1.6,e.send({t:"note",m:n.name}),this.emit({e:"tp",x:e.x,y:e.y,id:e.id});return}for(let s of G.DOORS){let n=G.ROOMS[s.id];if(W(e.x-n.exit.x,e.y-n.exit.y)<100){e.x=s.back.x,e.y=s.back.y,e.doorCd=1.6,this.emit({e:"tp",x:e.x,y:e.y,id:e.id});return}}}}tick(e){this.slowT>0?(this.slowT-=e,this.monsterTimeScale=N.STORY.slowFactor):this.monsterTimeScale=1;for(let t of this.players.values())t.talkT>0&&(t.talkT-=e,t.invuln=Math.max(t.invuln||0,.3),this.monsterTimeScale=0);for(let t of this.players.values())t.mCd=Math.max(0,(t.mCd||0)-e),t.sdCd=Math.max(0,(t.sdCd||0)-e),this.doors(t,e),this.secrets(t),this.whispers(t),t.climb&&(t.input.mx=0,t.input.my=0),t.pdT>0&&(t.pdT-=e),t.mBuf&&t.mCd<=0&&t.alive&&this.melee(t,t.mBuf==="h"),t.ultT>0&&(t.ultT-=e,t.ultT<=0&&t.alive&&this.ultimateHit(t));if(this.updatePhases(e),super.tick(e),this.updateMission(e),this.sendT=(this.sendT||0)-e,this.sendT<=0){this.sendT=1;for(let t of this.players.values())this.sendStory(t),this.trackSave(t)}}whispers(e){if(!e.alive||!e.story||W(e.x-G.GATE.x,e.y-G.GATE.y)>1800)return;let k=(e.story.stage|0)+":"+(e.story.mi|0);if(e.whisKey===k)return;e.whisKey=k;let w=G.whisper(e.story.stage|0,e.story.mi|0);w&&e.send({t:"note",m:w})}trackSave(e){let t=e.story;if(!t.cls)return;if(e.alive&&(e.h||0)<1){let n={x:Math.round(e.x),y:Math.round(e.y)};(!t.pos||Math.hypot(t.pos.x-n.x,t.pos.y-n.y)>120)&&(t.pos=n,e.dirty=!0)}let s=this.q.state==="active"?{mi:t.mi|0,state:"active",gi:this.q.gi|0,...this.side?{sq:this.side.id}:{}}:null;JSON.stringify(t.qs||null)!==JSON.stringify(s)&&(t.qs=s,e.dirty=!0,e.urgent=!0)}decorateSnap(e,t){t.you.ult=Math.floor(e.ult||0),t.you.pd=e.pdT>0?Math.round(e.pdT*10)/10:0,t.you.ms=e.mStep,t.you.sl=this.slowT>0?1:0,t.you.sd=Math.round((e.sdCd||0)*10)/10}};Il.exports={StoryWorld:Vn}});var Hl=$((Bp,$l)=>{"use strict";x();y();var Dl=(Nt(),de(Ot)),Pl=8*1024*1024,Bl=2e3,Ul=256*1024*1024,Lf=60*1e3,zt=new Map,hr=new Map,ns=0,ql=/^[0-9a-f]{16}$/;function jl(r){return Dl.createHash("sha256").update(r).digest("hex").slice(0,16)}function Fl(r){return!(r.length<Bl||r.length>Pl||r.readUInt32LE(0)!==1179937895||r.readUInt32LE(4)!==2||r.readUInt32LE(8)!==r.length)}function Of(r,e){let t=Number(e.n),s=String(e.h||"");if(!Number.isInteger(t)||t<Bl||t>Pl||!ql.test(s))return{err:"Fichier invalide (8 Mo maximum)."};let n=Date.now();if(r.smLast&&n-r.smLast<5e3)return{err:"Trop de demandes, r\xE9essaie dans quelques secondes."};r.smLast=n;let i=zt.get(s);if(i)return i.last=n,r.smHash=s,r.dirty=!0,{ok:!0};if(ns+t>Ul)return{err:"Le serveur a trop de mod\xE8les en m\xE9moire pour le moment."};let a=Dl.randomBytes(12).toString("hex");return hr.set(a,{pid:r.id,h:s,n:t,exp:n+Lf}),{ticket:a}}function Nf(r,e,t,s){let n=hr.get(t),i=(c,u)=>{e.writeHead(c,{"Content-Type":"text/plain; charset=utf-8"}),e.end(u)};if(!n||n.exp<Date.now())return i(403,"Ticket invalide");hr.delete(t);let a=[],o=0,l=!1;r.on("data",c=>{if(!l){if(o+=c.length,o>n.n){l=!0,i(413,"Trop gros"),r.destroy();return}a.push(c)}}),r.on("end",()=>{if(l)return;let c=A.concat(a);if(c.length!==n.n||!Fl(c)||jl(c)!==n.h)return i(400,"Fichier refus\xE9");if(!zt.has(n.h)){if(ns+c.length>Ul)return i(507,"Serveur plein");zt.set(n.h,{buf:c,last:Date.now()}),ns+=c.length}let u=s(n.pid);u&&(u.smHash=n.h,u.dirty=!0,u.meDirty=!0),e.writeHead(200,{"Content-Type":"text/plain; charset=utf-8"}),e.end("ok")}),r.on("error",()=>{})}function If(r,e){let t=ql.test(e)?zt.get(e):null;if(!t)return r.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"}),r.end("Introuvable");t.last=Date.now(),r.writeHead(200,{"Content-Type":"model/gltf-binary","Content-Length":t.buf.length,"Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff"}),r.end(t.buf)}function Cf(r){let e=Date.now();for(let[t,s]of zt){if(r.has(t)){s.last=e;continue}e-s.last>1800*1e3&&(ns-=s.buf.length,zt.delete(t))}for(let[t,s]of hr)s.exp<e&&hr.delete(t)}$l.exports={request:Of,receive:Nf,serve:If,prune:Cf,hashOf:jl,looksLikeGlb:Fl}});x();y();var[Kl,Df]=w.versions.node.split(".").map(Number);(Kl<22||Kl===22&&Df<13)&&(console.error(`
+})();});var Cl=$((Cp,Il)=>{"use strict";x();y();var __penv=w.env;(()=>{'use strict';
+// ============================================================
+//  MODE HISTOIRE : une instance priv\u00e9e par joueur.
+//  R\u00e9utilise tout le moteur de combat de World (d\u00e9g\u00e2ts, \u00e9l\u00e9ments, comp\u00e9tences, esquive, IA des monstres,
+//  attaques annonc\u00e9es) et ajoute le combat d'action :
+//    - combos d'armes de m\u00eal\u00e9e (coups l\u00e9gers encha\u00een\u00e9s + coup puissant), assistance de vis\u00e9e sur la cible verrouill\u00e9e
+//    - esquive parfaite (ralenti des ennemis + contre-attaque renforc\u00e9e + jauge d'ultime)
+//    - attaque ultime
+//    - vagues d'ennemis vari\u00e9s, \u00e9lites, boss \u00e0 plusieurs phases
+//  Progression s\u00e9par\u00e9e : niveau / XP / \u00e9tape d'histoire (le niveau normal n'est jamais modifi\u00e9).
+// ============================================================
+const R = Me();
+const { World } = An();
+const City = zn();
+const ST = en();
+
+const hyp = (x, y) => Math.sqrt(x * x + y * y);
+const TAU = Math.PI * 2;
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+// Forge : 3 am\u00e9liorations de l'arme de TA classe (plus de d\u00e9g\u00e2ts \u00e0 chaque niveau)
+const WEAPON_TIERS = {
+  dagger: ["Croc d'Acier", 'Croc \u00c9carlate', "Croc de l'\u00c9clipse"],
+  staff: ["B\u00e2ton d'Azur", 'B\u00e2ton des Astres', 'B\u00e2ton du Grand Vide'],
+  axe: ['Hache de Fer Noir', 'Hache du Tonnerre', 'Hache du Titan'],
+  bow: ['Arc de Fr\u00eane', 'Arc Lunaire', 'Arc du Dragon'],
+  sword: ["\u00c9p\u00e9e d'Acier", '\u00c9p\u00e9e \u00c9carlate', "\u00c9p\u00e9e de l'\u00c9clipse"],
+};
+const TIER_PRICE = [200, 450, 800];
+// Pouvoirs passifs d\u00e9bloqu\u00e9s par les am\u00e9liorations de l'arme (cumulatifs)
+const TIER_PASSIVE = {
+  dagger: [
+    { n: 'Vol de vie', d: '6 % des d\u00e9g\u00e2ts inflig\u00e9s te soignent' },
+    { n: 'Lame vive', d: '+15 % de chances de critique, critiques +25 % plus forts' },
+    { n: 'Ex\u00e9cution', d: '+40 % de d\u00e9g\u00e2ts sur les ennemis sous 30 % de vie' },
+  ],
+  staff: [
+    { n: "Siphon d'\u00e2me", d: '5 % des d\u00e9g\u00e2ts inflig\u00e9s te soignent' },
+    { n: 'Puissance arcanique', d: '+15 % de d\u00e9g\u00e2ts' },
+    { n: 'Cataclysme', d: '+10 % de critique, critiques +60 % plus forts' },
+  ],
+  axe: [
+    { n: 'Peau de pierre', d: '-8 % de d\u00e9g\u00e2ts subis' },
+    { n: 'Sang du guerrier', d: '5 % des d\u00e9g\u00e2ts inflig\u00e9s te soignent' },
+    { n: 'Rage de guerre', d: '+30 % de d\u00e9g\u00e2ts quand tes PV sont sous 50 %' },
+  ],
+  bow: [
+    { n: '\u0152il de lynx', d: '+12 % de chances de coup critique' },
+    { n: 'Fl\u00e8che per\u00e7ante', d: '+20 % de d\u00e9g\u00e2ts' },
+    { n: 'Tir mortel', d: 'Critiques +40 % plus forts, +50 % de d\u00e9g\u00e2ts sous 30 % de vie ennemie' },
+  ],
+  sword: [
+    { n: 'Vol de vie', d: '4 % des d\u00e9g\u00e2ts inflig\u00e9s te soignent' },
+    { n: 'Lame ac\u00e9r\u00e9e', d: '+10 % de critique, critiques +30 % plus forts' },
+    { n: 'Ex\u00e9cution', d: '+30 % de d\u00e9g\u00e2ts sur les ennemis sous 30 % de vie' },
+  ],
+};
+const passivesOf = (w) => TIER_PASSIVE[w] || TIER_PASSIVE.sword;
+const MARKET_MAX = 9;
+const MARKET = [
+  { id: 'potion', col: 'potions', n: 'Trousse de secours', pr: 40, d: 'Soigne 40 % de tes PV' },
+  { id: 'adren', col: 'adren', n: "Injection d'adr\u00e9naline", pr: 70, d: '+35 % de d\u00e9g\u00e2ts pendant 12 s' },
+  { id: 'plate', col: 'plates', n: 'Plaque de blindage', pr: 60, d: 'Bouclier de 30 % de tes PV pendant 15 s' },
+  { id: 'ration', col: 'rations', n: 'Ration de combat', pr: 40, d: 'R\u00e9g\u00e9n\u00e8re 3 % de tes PV par seconde pendant 10 s' },
+  { id: 'wolf', mount: 'wolf', n: 'Monture : loup des neiges', pr: 900, d: '+60 % de vitesse (touche N pour monter)' },
+  { id: 'golem', mount: 'golem', n: 'Monture : golem de pierre', pr: 2200, d: '+35 % de vitesse, -25 % de d\u00e9g\u00e2ts subis' },
+];
+const TIER_MULT = [1, 1.2, 1.45, 1.75];
+// Montures : vitesse. Le kitsune se gagne par qu\u00eate ; le loup et le golem s'ach\u00e8tent chez Yuki.
+const MOUNTS = { kitsune: { n: 'Kitsune', sp: 1.85 }, wolf: { n: 'Loup des neiges', sp: 1.6, pr: 900 }, golem: { n: 'Golem de pierre', sp: 1.35, pr: 2200, dr: 0.25 } };
+// Coffres secrets (ruelles et recoins) : on les ouvre en passant dessus.
+const CHESTS = [[-5380, 13520], [5360, 12680], [-60, 10790], [-160, 13320], [-2830, 12230], [4260, 170], [100, 16060], [3870, 15120], [-180, 8460], [2670, 13110], [-4550, -1420], [-3320, 14870]].map(([x, y], i) => ({ id: 'c' + i, x, y }));
+// Sanctuaires (lanternes) : on les active en passant, puis on voyage de l'un \u00e0 l'autre depuis la carte.
+const SHRINES = [
+  { id: 'sh0', n: 'Sanctuaire de Haruka', x: 0, y: 900 },
+  { id: 'sh1', n: 'March\u00e9 aux lanternes', x: 2050, y: -300 },
+  { id: 'sh2', n: 'Ruelles de la pluie', x: -2150, y: 300 },
+  { id: 'sh3', n: 'Porte de l\'Ombre', x: 0, y: -1700 },
+  { id: 'sh4', n: 'Tour de Kaito', x: 4500, y: -800 },
+  { id: 'sh5', n: 'Shirogane', x: 1350, y: 12900 },
+  { id: 'sh6', n: 'Shirogane sud', x: -3000, y: 13500 },
+  { id: 'sh7', n: 'Quartier lointain', x: 1000, y: 14500 },
+];
+const NIGHT_PERIOD = 600;   // secondes : un jour complet (nuit = les 40 % de la fin)
+const isNight = () => ((Date.now() / 1000 / NIGHT_PERIOD) % 1) >= 0.6;
+const SD_CD = 4, SD_DIST = 440;   // bond de l'assassin : recharge (s) et distance (unit\u00e9s, 1 unit\u00e9 = 2 cm)
+
+const PK_SLOW = Number(__penv.EA_PK_SLOW) > 0 ? Number(__penv.EA_PK_SLOW) : 1;   // test : ralentit les sauts pour les photographier
+const PK = { GRAV: 900, JUMP: 380, STEP: 30, REACH: 340, GRAB: 130, HIGH: 100 };   // gravit\u00e9, vitesse de saut (unit\u00e9s/s), marche franchissable, hauteur d'escalade max, port\u00e9e de prise
+
+class StoryWorld extends World {
+  constructor(owner, o = {}) {
+    super('pve');
+    this.multi = !!o.multi;      // salle \u00e0 plusieurs : le chef de groupe (owner) m\u00e8ne l'histoire, les autres l'accompagnent
+    this.code = o.code || '';
+    this.mode = 'story';
+    this.R = City.CITY_R;
+    this.hasTerrain = false;
+    this.obs = City.buildObstacles();   // immeubles de la ville (bloquent d\u00e9placements et tirs)
+    this.owner = owner;
+    this.q = { state: 'idle', gi: 0, spawned: false, ids: new Set(), total: 0 };   // mission en cours
+    this.side = null;   // qu\u00eate annexe en cours
+    this.done = false;
+    this.slowT = 0;           // ralenti des ennemis (esquive parfaite)
+    this.monsterTimeScale = 1;
+  }
+
+  inSafe() { return false; }
+
+  // ---------------------------------------------------------------
+  //  Parkour : saut, escalade des maisons, d\u00e9placement sur les toits
+  //  Les toits sont envoy\u00e9s par le client (une bo\u00eete par maison : x, y, angle, demi-largeur, demi-profondeur, hauteur).
+  //  Unit\u00e9s : 100 = 2 m. Saut ~1,6 m, escalade jusqu'\u00e0 ~6,5 m.
+  // ---------------------------------------------------------------
+  addRoofs(list, first) {
+    if (first || !this.roofs) this.roofs = [];
+    if (!Array.isArray(list)) return;
+    let n = 0;
+    for (const e of list) {
+      if (n >= 60 || this.roofs.length >= 1200 || !Array.isArray(e)) break;
+      const [x, y, yaw, hx, hy, top, eave, run] = e.map(Number);
+      if (![x, y, yaw, hx, hy, top].every(Number.isFinite)) continue;
+      if (hx < 30 || hx > 600 || hy < 30 || hy > 600 || top < 60 || top > 600 || Math.hypot(x, y) > City.CITY_R + 3000) continue;
+      // toit en pente douce : hauteur \u00ab eave \u00bb au bord, \u00ab top \u00bb au fa\u00eete, la pente monte sur \u00ab run \u00bb unit\u00e9s
+      const ev = Number.isFinite(eave) && eave >= 30 && eave < top ? eave : top;
+      const rn = Number.isFinite(run) && run >= 20 ? Math.min(run, 600) : 1;
+      this.roofs.push({ x, y, c: Math.cos(yaw), s: Math.sin(yaw), hx, hy, top, e: ev, run: rn });
+      n++;
+    }
+  }
+
+  /** Hauteur de la surface du toit r au point (x, y), ou -1 si le point est hors du toit. */
+  roofH(r, x, y) {
+    const dx = x - r.x, dy = y - r.y;
+    const lx = Math.abs(dx * r.c - dy * r.s), ly = Math.abs(dx * r.s + dy * r.c);
+    if (lx > r.hx || ly > r.hy) return -1;
+    if (r.e >= r.top) return r.top;
+    return r.e + (r.top - r.e) * Math.min(1, Math.min(r.hx - lx, r.hy - ly) / r.run);
+  }
+
+  /** Hauteur du toit le plus haut qui contient (x, y) et dont la surface est sous hmax (sinon 0). */
+  supportAt(x, y, hmax) {
+    let best = 0;
+    for (const r of this.roofs || []) {
+      const h = this.roofH(r, x, y);
+      if (h > best && h <= hmax) best = h;
+    }
+    return best;
+  }
+
+  /** Hauteur de surface du toit le plus haut qui contient (x, y), tous toits confondus (-1 s'il n'y en a pas). */
+  roofTopAt(x, y) {
+    let best = -1;
+    for (const r of this.roofs || []) {
+      const h = this.roofH(r, x, y);
+      if (h > best) best = h;
+    }
+    return best;
+  }
+
+  // Une maison est un volume plein : on ne la traverse pas sous son toit. Sur un toit, les murs de la rue ne comptent plus.
+  hitsObstacle(p, x, y) {
+    const h = p.h || 0, pr = p.r || 18;
+    const top = this.roofTopAt(x, y);
+    if (top >= 0 && top > h + PK.STEP) {
+      const cur = this.roofTopAt(p.x, p.y);
+      if (!(cur >= 0 && cur > h + PK.STEP)) return true;
+    }
+    // debout sur un toit : on ne marche pas dans le vide au-dessus d'un jardin ferm\u00e9 (seule la rue est praticable)
+    if (h > 5 && !p.air && !p.climb && top < 0 && !City.walkAt(x, y)) {
+      const dx = x - p.x, dy = y - p.y, l = Math.hypot(dx, dy) || 1;
+      if (!City.walkAt(x + dx / l * 60, y + dy / l * 60)) return true;
+    }
+    const high = h >= PK.HIGH || (top >= 0 && h >= top - PK.STEP);   // assez haut pour passer au-dessus des murs de la rue
+    for (const o of this.obs) {
+      if (high && o.k === 'bld') continue;
+      const rr = o.r + pr, dx = x - o.x;
+      if (dx > rr || dx < -rr) continue;   // rejet rapide (la ville compte plusieurs milliers d'obstacles)
+      const R2 = rr * rr;
+      const dy = y - o.y, d2 = dx * dx + dy * dy;
+      if (d2 < R2) { const ox = p.x - o.x, oy = p.y - o.y; if (d2 < ox * ox + oy * oy) return true; }
+    }
+    return false;
+  }
+
+  walk(p, nx, ny) {
+    if (p.climb) return;   // pendant l'escalade, la position est pilot\u00e9e par vertical()
+    super.walk(p, nx, ny);
+  }
+
+  canAct(p) { return super.canAct(p) && !p.climb; }
+
+  /** Cherche un bord de toit \u00e0 port\u00e9e devant le joueur et lance l'escalade. */
+  tryClimb(p) {
+    const dirx = p.input.mx, diry = p.input.my;
+    const moving = Math.hypot(dirx, diry) > 0.2;
+    if (!moving && !p.air) return false;   // sans direction, au sol : c'est un simple saut
+    const h0 = p.h || 0;
+    let best = null, bd = 1e9;
+    for (const r of this.roofs || []) {
+      const rise = r.e - h0;   // on s'agrippe au bord (l'avant-toit)
+      if (rise < 15 || rise > PK.REACH) continue;
+      const dx = p.x - r.x, dy = p.y - r.y;
+      const lx = dx * r.c - dy * r.s, ly = dx * r.s + dy * r.c;
+      const cx = Math.max(-r.hx, Math.min(r.hx, lx)), cy = Math.max(-r.hy, Math.min(r.hy, ly));
+      const d = Math.hypot(lx - cx, ly - cy);
+      if (d > PK.GRAB || d >= bd) continue;
+      if (moving && d > 4) {   // on doit se diriger vers le mur
+        const wx = (cx - lx) * r.c + (cy - ly) * r.s, wy = -(cx - lx) * r.s + (cy - ly) * r.c;   // vecteur vers le toit en coordonn\u00e9es du monde
+        if ((wx * dirx + wy * diry) / (Math.hypot(wx, wy) * Math.hypot(dirx, diry)) < 0.25) continue;
+      }
+      // point d'arriv\u00e9e : un peu \u00e0 l'int\u00e9rieur du toit
+      const m = Math.min(70, r.hx * 0.6, r.hy * 0.6);
+      const ix = Math.max(-r.hx + m, Math.min(r.hx - m, cx)), iy = Math.max(-r.hy + m, Math.min(r.hy - m, cy));
+      const tx = r.x + ix * r.c + iy * r.s, ty = r.y - ix * r.s + iy * r.c;
+      // point de prise : juste devant le bord du toit, l\u00e0 o\u00f9 le h\u00e9ros s'agrippe
+      let nx = lx - cx, ny = ly - cy; const nl = Math.hypot(nx, ny);
+      if (nl > 1) { nx /= nl; ny /= nl; } else { nx = cx - ix; ny = cy - iy; const q = Math.hypot(nx, ny) || 1; nx /= q; ny /= q; }
+      const off = 22, gl = nl > off ? 1 : 0;   // d\u00e9j\u00e0 tout pr\u00e8s du mur : on ne bouge pas
+      const gx2 = cx + nx * off, gy2 = cy + ny * off;
+      const gx = gl ? r.x + gx2 * r.c + gy2 * r.s : p.x, gy = gl ? r.y - gx2 * r.s + gy2 * r.c : p.y;
+      best = { r, tx, ty, gx, gy }; bd = d;
+    }
+    if (!best) return false;
+    const top = this.roofH(best.r, best.tx, best.ty);
+    if (top < 0) return false;
+    const gd = Math.hypot(best.gx - p.x, best.gy - p.y);
+    const t1 = gd > 1 ? Math.max(0.08, Math.min(0.3, gd / 450)) : 0;   // 1) on s'approche du mur
+    const t2 = 0.3 + Math.max(0, best.r.e - h0) / 450;                   // 2) on monte le long du mur
+    const t3 = 0.32;                                                      // 3) on se hisse sur le toit
+    p.climb = { x0: p.x, y0: p.y, h0, gx: best.gx, gy: best.gy, tx: best.tx, ty: best.ty, e: best.r.e, r: best.r, top, t: 0, t1, t2, t3, dur: t1 + t2 + t3,
+      ang: Math.atan2(best.ty - best.gy, best.tx - best.gx) };
+    p.air = false; p.vz = 0;
+    return true;
+  }
+
+  /** Dernier point praticable proche (si on retombe dans un jardin ou derri\u00e8re une maison). */
+  unstick(p) {
+    if (City.walkAt(p.x, p.y) || this.roofTopAt(p.x, p.y) >= 0) return;
+    for (let r = 50; r <= 1500; r += 50) {
+      for (let k = 0; k < 16; k++) {
+        const a = k * Math.PI / 8, x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
+        if (City.walkAt(x, y)) { p.x = x; p.y = y; return; }
+      }
+    }
+  }
+
+  vertical(p, dt) {
+    dt *= PK_SLOW;
+    if (!p.alive) { p.h = 0; p.vz = 0; p.air = false; p.climb = null; p.jm = 0; return; }
+    const jmp = !!p.input.jmp, edge = (jmp && !p.jmpPrev) || p.jmpLatch === true;
+    p.jmpPrev = jmp; p.jmpLatch = false;
+    if (p.h === undefined) p.h = 0;
+    if (p.climb) {   // mont\u00e9e le long du mur puis r\u00e9tablissement sur le toit
+      const c = p.climb;
+      c.t += dt;
+      const sm = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+      if (c.t < c.t1) {   // approche
+        const e = sm(c.t / c.t1); p.x = c.x0 + (c.gx - c.x0) * e; p.y = c.y0 + (c.gy - c.y0) * e;
+      } else if (c.t < c.t1 + c.t2) {   // mont\u00e9e verticale le long du mur
+        p.x = c.gx; p.y = c.gy;
+        p.h = c.h0 + (c.e - c.h0) * sm((c.t - c.t1) / c.t2);
+      } else {   // on se hisse : on glisse sur la surface du toit
+        const e = sm((c.t - c.t1 - c.t2) / c.t3);
+        p.x = c.gx + (c.tx - c.gx) * e; p.y = c.gy + (c.ty - c.gy) * e;
+        p.h = Math.max(c.e, this.roofH(c.r, p.x, p.y));
+      }
+      if (c.t >= c.dur) { p.x = c.tx; p.y = c.ty; p.h = c.top; p.climb = null; p.jm = 0; p.vz = 0; return; }
+      p.vz = 0; p.jm = 2;
+      return;
+    }
+    if ((jmp || edge) && (edge || p.air) && this.tryClimb(p)) { p.jm = 2; return; }
+    const sup = this.supportAt(p.x, p.y, p.h + PK.STEP);
+    if (p.air) {
+      p.vz -= PK.GRAV * dt;
+      const nh = p.h + p.vz * dt;
+      if (p.vz <= 0 && nh <= sup) { p.h = sup; p.vz = 0; p.air = false; if (sup === 0) this.unstick(p); }
+      else p.h = nh;
+    } else if (p.h > sup + PK.STEP) {   // on a march\u00e9 dans le vide : on tombe (une marche de moins de 30 : on la descend simplement)
+      p.air = true; p.vz = 0;
+    } else {
+      p.h = sup;
+      if (edge && !p.air && p.stunT <= 0) { p.air = true; p.vz = PK.JUMP; }
+    }
+    p.jm = p.air ? 1 : 0;
+  }
+
+  // ---------------------------------------------------------------
+  //  Joueur
+  // ---------------------------------------------------------------
+  addPlayer(p) {
+    p.inStory = true;
+    p.recompute();
+    p.ult = 0; p.pdT = 0; p.pdUsed = false; p.mStep = -1; p.mLast = -9; p.mCd = 0; p.mBuf = null; p.ultT = 0; p.sdT = 0; p.sdCd = 0;
+    super.addPlayer(p);
+    if (this.multi && this.owner && p !== this.owner) {   // invit\u00e9 : il arrive pr\u00e8s du chef de groupe, la mission en cours est celle du chef
+      p.hp = p.maxHp;
+      const o = this.owner;
+      p.x = o.x + rnd(-120, 120); p.y = o.y + rnd(-120, 120);
+      this.sendStoryAll(true);
+      return;
+    }
+    this.resumeFromSave(p);
+  }
+
+  /** Reprise de la partie : on revient l\u00e0 o\u00f9 on s'\u00e9tait arr\u00eat\u00e9, avec la mission en cours. */
+  resumeFromSave(p) {
+    p.hp = p.maxHp;
+    const S = p.story;
+    if (S.cls && S.pos && Math.hypot(S.pos.x, S.pos.y) < this.R - 300) { p.x = S.pos.x; p.y = S.pos.y; }
+    if (__penv.EA_START) { const q = __penv.EA_START.split(',').map(Number); if (q.length === 2 && q.every(Number.isFinite)) { p.x = q[0]; p.y = q[1]; } }   // test : d\u00e9part ailleurs
+    const sq0 = S.qs && S.qs.sq ? City.SIDE_QUESTS.find((q) => q.id === S.qs.sq) : null;
+    if (sq0 && S.qs.state === 'active' && !(S.sqd || []).includes(sq0.id)) {
+      this.side = sq0;
+      S.sqa = sq0.id;
+      this.q = { state: 'active', gi: Math.min(S.qs.gi | 0, sq0.groups.length - 1), spawned: false, ids: new Set(), total: 0 };
+    } else if (S.qs && S.qs.state === 'active' && !S.qs.sq && S.qs.mi === (S.mi | 0) && this.mission()) {
+      this.q = { state: 'active', gi: Math.min(S.qs.gi | 0, this.mission().groups.length - 1), spawned: false, ids: new Set(), total: 0 };
+    }
+    this.sendStory(p, true);
+  }
+
+  removePlayer(p) {
+    p.inStory = false;
+    p.recompute();   // de retour dans les ar\u00e8nes : statistiques normales
+    super.removePlayer(p);
+    if (this.multi && this.owner === p && this.players.size) {   // le chef part : le suivant prend la t\u00eate, la mission en cours est annul\u00e9e
+      this.owner = this.players.values().next().value;
+      for (const m of [...this.monsters.values()]) { m.dead = true; this.monsters.delete(m.id); }
+      this.q = { state: 'idle', gi: 0, spawned: false, ids: new Set(), total: 0 };
+      this.side = null; this.boss = null;
+      for (const q of this.players.values()) q.send({ t: 'note', m: `${p.name} a quitt\u00e9 la salle. ${this.owner.name} devient chef du groupe (la mission en cours est annul\u00e9e).` });
+      this.sendStoryAll(true);
+    } else if (this.multi && this.players.size) this.sendStoryAll();
+  }
+
+  /** Classes d\u00e9j\u00e0 prises par les autres joueurs de la salle (\u00e0 plusieurs, chaque classe n'existe qu'une fois). */
+  takenClasses(except) {
+    const t = [];
+    if (this.multi) for (const q of this.players.values()) if (q !== except && q.story.cls) t.push(q.story.cls);
+    return t;
+  }
+
+  respawn(p, first) {
+    p.x = 0; p.y = Math.round(1300 * City.K);
+    if (__penv.EA_START) { const q = __penv.EA_START.split(',').map(Number); if (q.length === 2 && q.every(Number.isFinite)) { p.x = q[0]; p.y = q[1]; } }   // test : d\u00e9part ailleurs
+    p.h = 0; p.vz = 0; p.air = false; p.climb = null; p.jm = 0;
+    p.alive = true;
+    p.hp = p.maxHp;
+    p.energy = p.maxEnergy;
+    p.invuln = first ? 2 : 2.5;
+    p.dashT = 0; p.slowT = 0; p.rageT = 0;
+    this.resetSkillState(p);
+    p.input.atk = false;
+    p.mStep = -1; p.mCd = 0; p.mBuf = null;
+    if (!first) p.send({ t: 'respawn' });
+  }
+
+  setInput(p, m) {
+    const wasJmp = !!(p.input && p.input.jmp);
+    super.setInput(p, m);
+    if (p.input.jmp && !wasJmp) p.jmpLatch = true;   // un appui tr\u00e8s court n'est jamais perdu entre deux images du serveur
+    p.input.atk = false;   // en mode histoire on attaque avec les combos (message \u00ab mel \u00bb), pas en tir automatique
+  }
+
+  /** Mort en mode histoire : aucune perte ; on recommence la vague en cours. */
+  killPlayer(p, src) {
+    if (!p.alive) return;
+    p.alive = false;
+    p.hp = 0;
+    p.respawnT = 4;
+    this.resetSkillState(p);
+    p.input.atk = false;
+    this.emit({ e: 'die', x: p.x, y: p.y, t: -1, r: p.r, boss: 0 });
+    p.send({ t: 'dead', by: src && src.d ? src.d.name : '', wait: p.respawnT });
+    p.send({ t: 'note', m: "Tu es tomb\u00e9... retour sur la place. (Aucune perte en mode histoire.)" });
+    // la mission en cours recommence : on retire ses ennemis, ils reviendront \u00e0 ton retour sur place
+    for (const m of [...this.monsters.values()]) { m.dead = true; this.monsters.delete(m.id); }
+    this.boss = null;
+    this.projectiles.length = 0;
+    this.q.gi = 0; this.q.spawned = false; this.q.ids = new Set();
+    this.sendStory(p);
+  }
+
+  /** R\u00e9compense d'un ennemi : XP d'histoire seulement. */
+  awardMonster(p, m) {
+    if (m.minion) return;
+    const rw = R.monsterRewards(m.level, m.d, false);
+    const xp = Math.max(1, Math.floor(rw.xp * 1.3));
+    const lv = p.gainStoryXp(xp);
+    const gold = Math.max(2, Math.round((2 + m.level * 1.6) * (m.d.tier === 'boss' ? 6 : (m.d.tier === 'elite' ? 2 : 1))));
+    p.story.gold = (p.story.gold | 0) + gold;
+    p.send({ t: 'loot', xp, gold, mat: 0, stones: 0, crystals: 0, relics: 0, items: [], sold: 0, from: m.d.name, story: 1 });
+    if (lv) { this.emit({ e: 'lvl', x: p.x, y: p.y, id: p.id }); p.send({ t: 'note', m: `Niveau d'histoire ${p.story.lvl} !` }); }
+    this.sendStory(p);
+  }
+
+  /** Mission courante (ou null si le chapitre est termin\u00e9). */
+  /** D\u00e9cors pos\u00e9s dans les rues (lanternes, \u00e9tals, arbres, piliers...) : envoy\u00e9s par le client, gard\u00e9s seulement s'ils sont sur une case praticable. */
+  addProps(list, first) {
+    if (!Array.isArray(list)) return;
+    if (first) this.obs = this.obs.filter((o) => o.k !== 'prop');
+    let n = 0;
+    if (this.obs.length > 20000) return;
+    for (const e of list) {
+      if (n >= 150 || !Array.isArray(e)) break;
+      const x = Number(e[0]), y = Number(e[1]), r = Number(e[2]);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(r) || r < 10 || r > 600) continue;
+      if (!City.walkAt(x, y)) continue;
+      this.obs.push({ x: Math.round(x), y: Math.round(y), r: Math.round(r), h: 400, k: 'prop' });
+      n++;
+    }
+    if (__penv.EA_DEBUG) console.log('PROPS kept', n, 'of', list.length);
+  }
+
+  mission() { return City.missionsFor(this.owner.story.stage | 0)[this.owner.story.mi | 0] || null; }
+
+  /** Mission en cours de traitement : la qu\u00eate annexe active, sinon la mission principale. */
+  cur() { return this.side || this.mission(); }
+
+  /** Contrats ouverts au tableau de la guilde : d\u00e9bloqu\u00e9s par l'histoire et pas encore faits. */
+  contracts() {
+    const S = this.owner.story;
+    return City.SIDE_QUESTS.filter((q) => ((S.stage - 1) * 3 + (S.mi | 0)) >= q.req && !(S.sqd || []).includes(q.id));
+  }
+
+  /** Le contrat pris \u00e0 la guilde (un seul \u00e0 la fois), ou null. */
+  accepted() {
+    const S = this.owner.story;
+    return S.sqa ? City.SIDE_QUESTS.find((q) => q.id === S.sqa && !(S.sqd || []).includes(q.id)) || null : null;
+  }
+
+  /** Qu\u00eate annexe que ce personnage peut lancer : seulement le contrat pris \u00e0 la guilde, chez celui qui l'a demand\u00e9. */
+  availSide(id) {
+    const a = this.accepted();
+    return a && a.giver === id ? a : null;
+  }
+
+  /** Remplit {t} {g} {r} {n} dans un texte de la guilde. */
+  gtext(key, q, extra = {}) {
+    const g = q ? this.npc(q.giver) || {} : {};
+    return String(City.TEXT.GUILD[key] || '').replace(/\{t\}/g, q ? q.title : '').replace(/\{g\}/g, g.name || '').replace(/\{r\}/g, (g.role || '').toLowerCase()).replace(/\{n\}/g, extra.n || '');
+  }
+
+  /** Hayato, ma\u00eetre de la guilde : tableau des contrats (un seul \u00e0 la fois), ou contrat en cours \u00e0 garder ou rendre. */
+  guild(p) {
+    if (this.multi && p !== this.owner) { p.send({ t: 'note', m: this.gtext('leaderOnly', null, { n: this.owner.name }) }); return; }
+    p.choiceOpen = null;
+    const a = this.accepted();
+    if (a) {
+      this.dlg(p, 'hayato', [['hayato', this.gtext('busy', a)]]);
+      p.pendChoice = { kind: 'guildbusy', id: a.id, q: this.gtext('busyQ', a), o: [
+        { k: 1, n: this.gtext('keep', a), d: this.gtext('keepD', a) },
+        { k: 2, n: this.gtext('drop', a), d: this.gtext('dropD', a) },
+      ] };
+      return;
+    }
+    const list = this.contracts().slice(0, 6);
+    if (!list.length) {
+      const c = City.CHAT.hayato;
+      const l = (this.mission() ? c.wait : c.done) || c.wait;
+      this.dlg(p, 'hayato', [['hayato', l[Math.floor(Math.random() * l.length)]]]);
+      return;
+    }
+    const S = p.story;
+    this.dlg(p, 'hayato', [['hayato', City.TEXT.GUILD.hello]]);
+    const o = list.map((q, i) => {
+      const g = this.npc(q.giver) || {};
+      return { k: i + 1, n: `${q.title}  -  ${g.name || ''}`, d: `${q.obj}  (+${Math.floor(q.xp * (1 + (S.stage - 1) * 0.5))} XP, +${q.tp | 0} point${(q.tp | 0) > 1 ? 's' : ''})` };
+    });
+    o.push({ k: list.length + 1, n: City.TEXT.GUILD.later, d: City.TEXT.GUILD.laterD });
+    p.pendChoice = { kind: 'guild', ids: list.map((q) => q.id), q: City.TEXT.GUILD.board, o };
+  }
+
+  /** Rend le contrat en cours (il retourne au tableau). */
+  dropContract(p) {
+    const a = this.accepted();
+    if (!a) return;
+    if (this.side && this.side.id === a.id) {   // combat en cours : on l'arr\u00eate
+      for (const m of [...this.monsters.values()]) { m.dead = true; this.monsters.delete(m.id); }
+      this.side = null; this.boss = null;
+      this.q = { state: 'idle', gi: 0, spawned: false, ids: new Set(), total: 0 };
+    }
+    for (const q of (this.multi ? this.players.values() : [p])) { q.story.sqa = ''; q.dirty = true; }
+    this.dlg(p, 'hayato', [['hayato', City.TEXT.GUILD.dropped]]);
+    this.sendStoryAll();
+  }
+
+  npc(id) { return City.NPCS.find((n) => n.id === id); }
+
+  sendStory(p, full) {
+    const S = p.story;
+    const M = this.cur();
+    let qt = '', qo = '', qx = 0, qy = 0, qr = 0, qn = '';
+    // marqueur \u00ab ! \u00bb : le personnage qui attend le contrat pris, sinon la guilde s'il y a des contrats ouverts
+    const acc = this.accepted();
+    const sqn = acc ? (this.side ? [] : [acc.giver]) : (this.contracts().length ? ['hayato'] : []);
+    // journal des qu\u00eates annexes : \u00e9tat, donneur, lieu et r\u00e9compenses
+    const sq = City.SIDE_QUESTS.map((q) => {
+      const g = this.npc(q.giver) || {};
+      const done = (S.sqd || []).includes(q.id);
+      const act = !!(this.side && this.side.id === q.id);
+      const st = done ? 'done' : act ? 'active' : (acc && acc.id === q.id) ? 'taken' : (((S.stage - 1) * 3 + (S.mi | 0)) >= q.req ? 'avail' : 'locked');
+      const at = st === 'avail' ? this.npc('hayato') || g : g;   // un contrat ouvert se prend \u00e0 la guilde
+      return { id: q.id, t: q.title, g: g.name || '', r: g.role || '', x: at.x | 0, y: at.y | 0, s: st, req: q.req, xp: Math.floor(q.xp * 1.0 * (1 + (S.stage - 1) * 0.5)), tp: q.tp | 0, o: q.obj || '' };
+    });
+    if (M) {
+      qt = (this.side ? 'Annexe : ' : '') + M.title;
+      if (this.q.state === 'active') {
+        qo = `${M.obj}  (${this.monsters.size > 0 ? this.monsters.size + ' ennemis' : 'rejoins la zone'})`;
+        qx = M.where.x; qy = M.where.y; qr = M.where.r;
+      } else {
+        const g = this.npc(M.giver);
+        qo = `Parler \u00e0 ${g.name}`;
+        qx = g.x; qy = g.y; qr = 160; qn = g.id;
+      }
+    } else {
+      [qt, qo] = City.chapterDone(S.stage);
+      const g = this.npc('lina'); qx = g.x; qy = g.y; qr = 160; qn = 'lina';
+    }
+    p.send({
+      t: 'story', night: isNight() ? 1 : 0, mk: this.curMount(p), mo: this.ownedMounts(p).length,
+      ch: CHESTS.filter((c) => !(S.chests || []).includes(c.id) && hyp(p.x - c.x, p.y - c.y) < 1500).map((c) => [c.x, c.y]), chn: (S.chests || []).length, cht: CHESTS.length,
+      fts: SHRINES.map((s, i) => ({ i, n: s.n, x: s.x, y: s.y, u: (S.fts || []).includes(s.id) ? 1 : 0 })),
+      diff: S.diff == null ? 1 : S.diff | 0, mount: S.mount | 0, gold: S.gold | 0, lvl: S.lvl, xp: Math.floor(S.xp), xpn: R.storyXpToNext(S.lvl), stage: S.stage, wpn: S.wpn, cls: S.cls,
+      mi: S.mi | 0, qt, qo, qx, qy, qr, qn, sq, sqn: (this.side || this.q.state !== 'idle') ? [] : sqn, left: this.monsters.size,
+      tr: S.tree || {}, tp: ST.free(S.tree || {}, S.lvl, S.bonusTp), tpm: ST.pointsTotal(S.lvl, S.bonusTp), tree: full ? ST.clientInfo() : undefined,
+      npcs: full ? City.NPCS.map((n) => ({ id: n.id, name: n.name, role: n.role, x: n.x, y: n.y, skin: n.skin, a: n.a })) : undefined,
+      classes: full ? Object.entries(R.STORY_CLASSES).map(([k, c]) => ({ k, n: c.name, d: c.desc, w: c.weapon, c: c.color })) : undefined,
+      weapons: full ? R.STORY_WEAPON_IDS.map((k) => ({ k, n: R.STORY_WEAPONS[k].name, m: R.STORY_WEAPONS[k].model, l: R.STORY_WEAPONS[k].light.map((d) => ({ t: d.t, fin: d.fin ? 1 : 0, sp: d.spin ? 1 : 0 })), h: { t: R.STORY_WEAPONS[k].heavy.t, sp: R.STORY_WEAPONS[k].heavy.spin ? 1 : 0 } })) : undefined,
+      cw: R.STORY.comboWindow,
+      taken: this.takenClasses(p), room: this.multi ? this.code : undefined, mates: this.multi ? [...this.players.values()].map((q) => ({ n: q.name, c: q.story.cls, o: q === this.owner ? 1 : 0 })) : undefined,
+      slots: [0, 1, 2].map((k) => { const o = k === p.slotCur ? p.story : p.slots[k]; return o && o.cls ? { c: o.cls, l: o.lvl | 0, s: o.stage | 0 } : null; }), slot: p.slotCur | 0,
+    });
+  }
+
+  // ---------------------------------------------------------------
+  //  Dialogues et missions (monde ouvert)
+  // ---------------------------------------------------------------
+  /** Dialogue montr\u00e9 \u00e0 tout le groupe (\u00e0 plusieurs) ou seulement \u00e0 p (solo). */
+  dlgAll(p, npc, lines, extra = {}) {
+    if (!this.multi) return this.dlg(p, npc, lines, extra);
+    for (const q of this.players.values()) this.dlg(q, npc, lines, extra);
+  }
+
+  sendStoryAll(full) { for (const q of this.players.values()) this.sendStory(q, full); }
+
+  dlg(p, npc, lines, extra = {}) {
+    p.talkT = Math.min(this.multi ? 14 : 40, 6 * lines.length + 4);   // les ennemis se figent pendant le dialogue
+    p.send({ t: 'dlg', npc, lines: lines.map(([who, text, cam]) => (cam ? { who, text, cam } : { who, text })), ...extra });
+  }
+
+  /** Le joueur parle \u00e0 un personnage (touche E pr\u00e8s de lui). */
+  talk(p, npcId) {
+    if (!p.alive) return;
+    const n = this.npc(npcId);
+    if (!n || hyp(p.x - n.x, p.y - n.y) > 420) return;
+    if (n.id === 'yuki') { this.dlg(p, 'yuki', [['yuki', City.TEXT.SHOP_HELLO.yuki]]); this.sendMarket(p); return; }
+    if (n.id === 'tetsu') { this.dlg(p, 'tetsu', [['tetsu', City.TEXT.SHOP_HELLO.tetsu]]); this.sendShop(p); return; }
+    const M = this.mission();
+    if (n.id === 'hayato') { this.guild(p); return; }
+    if (this.multi && p !== this.owner && ((M && this.q.state === 'idle' && M.giver === n.id) || (!M && n.id === 'lina') || (this.q.state === 'idle' && this.availSide(n.id)))) {
+      p.send({ t: 'note', m: `Seul le chef du groupe (${this.owner.name}) peut lancer les missions.` });
+      return;
+    }
+    if (this.q.state === 'idle') {   // le contrat pris \u00e0 la guilde : c'est ce personnage qui l'a demand\u00e9
+      const sq = this.availSide(n.id);
+      if (sq) {
+        this.side = sq;
+        this.dlgAll(p, n.id, sq.intro);
+        this.q = { state: 'active', gi: 0, spawned: false, ids: new Set(), total: 0 };
+        this.sendStory(p);
+        return;
+      }
+    }
+    if (M && this.q.state === 'idle' && M.giver === n.id) {
+      this.dlgAll(p, n.id, M.intro);
+      this.q = { state: 'active', gi: 0, spawned: false, ids: new Set(), total: 0 };
+      this.sendStory(p);
+      return;
+    }
+    if (!M && n.id === 'lina') {   // chapitre termin\u00e9 : nouveau contrat plus dur
+      this.dlgAll(p, 'lina', City.nextStageLines(p.story.stage));
+      { const ns = p.story.stage + 1; for (const q of (this.multi ? this.players.values() : [p])) { q.story.stage = ns; q.story.mi = 0; q.dirty = true; } }
+      this.q = { state: 'idle', gi: 0, spawned: false, ids: new Set(), total: 0 };
+      this.sendStory(p);
+      return;
+    }
+    if (!this.accepted() && this.contracts().some((q) => q.giver === n.id)) {   // il a une demande au tableau de la guilde
+      this.dlg(p, n.id, [[n.id, City.TEXT.GUILD.hint]]);
+      return;
+    }
+    const c = City.CHAT[n.id] || City.CHAT.lina;
+    const lines = (!M ? c.done : ((p.story.stage | 0) >= 2 && c.w2) ? c.w2 : c.wait) || c.wait;
+    const t = Array.isArray(lines[0]) ? lines[0] : [lines[Math.floor(Math.random() * lines.length)]];
+    this.dlg(p, n.id, [[n.id, t[0]]]);
+  }
+
+  nearestAlive(x, y) {
+    let best = null, bd = Infinity;
+    for (const q of this.players.values()) { if (!q.alive) continue; const d = hyp(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } }
+    return best;
+  }
+
+  spawnGroup() {
+    const p = this.owner, M = this.cur();
+    if (!M) return;
+    const grp = M.groups[this.q.gi];
+    // niveau des ennemis : suit l'AVANCEMENT de l'histoire (pas ton niveau) -> monter de niveau te rend vraiment plus fort
+    const lvl = Math.max(1, 1 + 2 * (p.story.mi | 0) + (p.story.stage - 1) * 4);
+    let n = 0;
+    const total = grp.reduce((s, [, c]) => s + c, 0);
+    const isBoss = grp.some(([t]) => R.MONSTERS[t].tier === 'boss');
+    for (const [type, count] of grp) {
+      for (let i = 0; i < count; i++, n++) {
+        const a = (n / total) * TAU + rnd(-0.3, 0.3);
+        const d = isBoss ? 0 : rnd(250, M.where.r * 0.85);
+        const m = this.spawnMonster(this.variant(type, p.story.stage | 0), lvl, M.where.x + Math.cos(a) * d, M.where.y + Math.sin(a) * d);
+        m.target = this.nearestAlive(M.where.x, M.where.y) || p; m.phase = 0;
+        this.q.ids.add(m.id);
+        if (m.d.tier === 'boss') this.boss = m;
+      }
+    }
+    this.q.spawned = true;
+    this.emit({ e: 'wave', x: M.where.x, y: M.where.y, n: this.q.gi + 1, boss: isBoss ? 1 : 0, nm: isBoss && this.boss ? this.boss.d.name : '' });
+    if (isBoss && M.bossCine && !this.side) this.dlgAll(p, 'vargas', M.bossCine, { cine: 1 });
+    for (const q of (this.multi ? this.players.values() : [p])) q.send({ t: 'note', m: isBoss ? `\u26a0 ${R.MONSTERS[grp[0][0]].name} !` : `Des ennemis surgissent !` });
+    this.sendStoryAll();
+  }
+
+  completeSide() {
+    const o = this.owner, Q = this.side;
+    for (const p of (this.multi ? [...this.players.values()] : [o])) {
+      const S = p.story;
+      const xp = Math.floor(Q.xp * 1.0 * (1 + (S.stage - 1) * 0.5) * (isNight() ? 1.3 : 1));
+      const tpw = Q.tp | 0;
+      S.bonusTp = Math.min(60, (S.bonusTp | 0) + tpw);
+      const gq = Math.round((60 + 30 * (S.stage - 1) + 20 * (S.mi | 0)) * (isNight() ? 1.3 : 1));
+      S.gold = (S.gold | 0) + gq;
+      const lv = p.gainStoryXp(xp);
+      p.send({ t: 'note', m: `Qu\u00eate annexe termin\u00e9e : ${Q.title}  (+${xp} XP, +${tpw} point${tpw > 1 ? 's' : ''} de progression)` });
+      p.send({ t: 'qdone2', title: Q.title, xp, tp: tpw, gold: gq });
+      if (lv) this.emit({ e: 'lvl', x: p.x, y: p.y, id: p.id });
+      this.emit({ e: 'victory', x: p.x, y: p.y });
+      this.dlg(p, Q.giver, Q.outro, Q.cine ? { cine: 1 } : {});
+      S.sqd = [...(S.sqd || []), Q.id];
+      S.sqa = '';
+      if (Q.id === 'q_kitsune') { S.mount = 1; p.send({ t: 'note', m: 'Le Kitsune te reconna\u00eet : tu peux maintenant le chevaucher ! (touche de monture)' }); }
+      p.dirty = true; p.urgent = true;
+      try { p.save(); } catch (e) { console.error(e); }
+    }
+    this.side = null;
+    this.q = { state: 'idle', gi: 0, spawned: false, ids: new Set(), total: 0 };
+    this.boss = null;
+    this.sendStoryAll();
+  }
+
+  completeMission() {
+    if (this.side) return this.completeSide();
+    const o = this.owner, M = this.mission();
+    if (!M) return;
+    const mi0 = o.story.mi | 0, st0 = o.story.stage | 0;   // la mission est celle du chef de groupe : m\u00eames r\u00e9compenses pour tous
+    for (const p of (this.multi ? [...this.players.values()] : [o])) {
+      const S = p.story;
+      const mxp = Math.floor(M.xp * 1.0 * (1 + (st0 - 1) * 0.5) * (isNight() ? 1.3 : 1));
+      const bossBonus = M.id === 'm3' && st0 >= 2;
+      const gm = Math.round((100 + 60 * mi0 + 80 * (st0 - 1)) * (isNight() ? 1.3 : 1) * (bossBonus ? 2.5 : 1));
+      if (bossBonus) { S.bonusTp = Math.min(60, (S.bonusTp | 0) + 2); p.send({ t: 'note', m: 'Butin du boss : or x2,5 et +2 points de progression !' }); }
+      S.gold = (S.gold | 0) + gm;
+      const lv = p.gainStoryXp(mxp);
+      p.send({ t: 'note', m: `Mission accomplie : ${M.title}  (+${mxp} XP d'histoire)` });
+      p.send({ t: 'qdone2', title: M.title, xp: mxp, tp: 0, main: 1, gold: gm });
+      if (lv) { this.emit({ e: 'lvl', x: p.x, y: p.y, id: p.id }); }
+      this.emit({ e: 'victory', x: p.x, y: p.y });
+      this.dlg(p, 'lina', M.outro, M.dlgx || (M.id === 'm3' ? { cine: 1, radio: 1 } : { radio: 1 }));
+      p.pendChoice = { gm, mxp, title: M.title };
+      if (p === o || ((S.mi | 0) === mi0 && (S.stage | 0) === st0)) S.mi = (S.mi | 0) + 1;   // les invit\u00e9s qui \u00e9taient au m\u00eame point avancent avec le chef
+      if (M.chapterEnd) { S.clears++; S.best = Math.max(S.best, S.stage); }
+      p.urgent = true;
+      try { p.save(); } catch (e) { console.error(e); }
+    }
+    this.q = { state: 'idle', gi: 0, spawned: false, ids: new Set(), total: 0 };
+    this.boss = null;
+    this.sendStoryAll();
+  }
+
+  updateMission(dt) {
+    const M = this.cur();
+    if (!this.owner || !M || this.q.state !== 'active') return;
+    if (!this.q.spawned) {
+      // les ennemis apparaissent quand quelqu'un du groupe approche de la zone
+      for (const p of this.players.values()) {
+        if (p.alive && hyp(p.x - M.where.x, p.y - M.where.y) < M.where.r + 1300) { this.spawnGroup(); break; }
+      }
+      return;
+    }
+    let alive = 0;
+    for (const id of this.q.ids) { const m = this.monsters.get(id); if (m && !m.dead && m.hp > 0) alive++; }
+    if (alive === 0) {
+      this.q.gi++;
+      this.q.ids = new Set(); this.q.spawned = false;
+      if (this.q.gi >= M.groups.length) this.completeMission();
+      else this.spawnGroup();
+    }
+  }
+
+  // ---------------------------------------------------------------
+  //  Combat de m\u00eal\u00e9e : coups l\u00e9gers encha\u00een\u00e9s et coup puissant
+  // ---------------------------------------------------------------
+  melee(p, heavy) {
+    if (!p.story.cls) return;
+    if (p.riding) { p.riding = false; p.meDirty = true; }   // attaquer fait descendre de monture
+    if (!this.canAct(p) || p.dashT > 0 || p.ultT > 0 || p.sdT > 0) return;
+    if (p.mCd > 0) {   // trop t\u00f4t : le coup est gard\u00e9 en m\u00e9moire et part d\u00e8s que possible
+      if (p.mCd <= R.STORY.buffer) p.mBuf = heavy ? 'h' : 'l';
+      return;
+    }
+    const W = R.STORY_WEAPONS[p.story.wpn] || R.STORY_WEAPONS.sword;
+    let step;
+    let def;
+    if (heavy) {
+      def = W.heavy;
+      step = -1;
+    } else {
+      step = (this.time - p.mLast <= R.STORY.comboWindow && p.mStep >= 0 && p.mStep < W.light.length - 1) ? p.mStep + 1 : 0;
+      def = W.light[step];
+    }
+    // assistance : on se tourne vers l'ennemi verrouill\u00e9 (ou le plus proche devant soi)
+    let target = null;
+    if (p.tgKind === 'm') { const t = this.monsters.get(p.tgId); if (t && !t.dead && hyp(t.x - p.x, t.y - p.y) <= def.range * R.STORY.assistRange + t.r + (def.lunge || 0)) target = t; }
+    if (!target) {
+      let bd = def.range * 1.5;
+      for (const t of this.monsters.values()) {
+        if (t.dead) continue;
+        const d = hyp(t.x - p.x, t.y - p.y) - t.r;
+        if (d < bd && Math.abs(angDiff(Math.atan2(t.y - p.y, t.x - p.x), p.aim)) < 1.2) { bd = d; target = t; }
+      }
+    }
+    if (target) p.aim = Math.atan2(target.y - p.y, target.x - p.x);
+    // petit bond vers l'avant (vers la cible, sans la traverser)
+    let lunge = def.lunge || 0;
+    if (target) lunge = Math.min(lunge, Math.max(0, hyp(target.x - p.x, target.y - p.y) - target.r - p.r - 20));
+    if (!target) lunge = Math.min(lunge, 20);
+    lunge = Math.min(lunge, 190);
+    if (lunge > 0) { p.lgDist = lunge; p.lgT = 0.16; p.lgA = p.aim; }   // bond progressif (plus de t\u00e9l\u00e9portation)
+    // d\u00e9g\u00e2ts
+    const att = this.attOf(p);
+    let mult = def.m;
+    const counter = p.pdT > 0;
+    if (counter) { mult *= R.STORY.counterMult; att.crit += 40; }
+    if (def.critBonus) att.crit += def.critBonus;
+    if (heavy && p.mStep >= 1 && this.time - p.mLast <= R.STORY.comboWindow) mult *= 1.25;   // coup puissant en fin de combo : plus fort
+    let hits = 0;
+    for (const t of this.targetsFor(p)) {
+      if (!(def.spin ? hyp(t.x - p.x, t.y - p.y) <= def.range + t.r : this.inCone(p.x, p.y, p.aim, def.range, def.arc, t))) continue;
+      const dealt = this.damage(p, att, t, mult, { kb: def.kb, k: def.fin || heavy ? 1 : counter ? 3 : 0 });
+      if (dealt) {
+        hits++;
+        if (def.stun && t.hp > 0 && t.isMonster && t.d.tier !== 'boss') this.stunMonster(t, def.stun);
+      }
+    }
+    if (hits) p.ult = Math.min(100, p.ult + hits * (heavy || def.fin ? R.STORY.ultHeavy : R.STORY.ultHit));
+    if (counter && hits) p.pdT = 0;
+    p.mStep = heavy ? -1 : (def.fin ? -1 : step);
+    p.mLast = this.time;
+    p.mCd = def.t;
+    p.mBuf = null;
+    this.emit({ e: 'mel', id: p.id, x: p.x, y: p.y, a: p.aim, bo: def.bolt ? def.range : 0, c: heavy ? 9 : step, w: R.STORY_WEAPON_IDS.indexOf(p.story.wpn), f: def.fin ? 1 : 0, sp: def.spin ? 1 : 0, ar: def.arrow ? 1 : 0, n: hits, ct: counter ? 1 : 0 });
+  }
+
+  /** Esquive parfaite : l'attaque ennemie arrive au tout d\u00e9but de l'esquive. */
+  onDodged(p, src) {
+    if (p.pdUsed || p.dodgeT < R.DODGE.invuln - R.STORY.perfect) return;
+    p.pdUsed = true;
+    p.pdT = R.STORY.counter;
+    p.ult = Math.min(100, p.ult + R.STORY.ultPerfect);
+    p.energy = Math.min(p.maxEnergy, p.energy + 20);
+    this.slowT = R.STORY.perfectSlow;
+    this.emit({ e: 'pdodge', id: p.id, x: p.x, y: p.y });
+    // riposte : l'ennemi dont tu viens d'esquiver le coup reste ouvert un instant
+    if (src && src.isMonster && !src.dead && src.d.story) {
+      if (src.d.tier === 'boss') src.openUntil = Date.now() + 1400;
+      else this.stunMonster(src, src.d.tier === 'elite' ? 0.9 : 1.2);
+    }
+  }
+
+  /** Assassin : \u00ab Pas de l'ombre \u00bb - bond fulgurant en ligne droite (8 m), invuln\u00e9rable pendant le bond, blesse ceux qu'on traverse. Recharge 4 s. */
+  shadowStep(p) {
+    if (p.story.cls === 'support') return this.healWave(p);
+    if (p.story.cls !== 'assassin') return;
+    if (!this.canAct(p) || p.dashT > 0 || p.ultT > 0 || p.climb || p.air || p.sdT > 0) return;
+    if (p.sdCd > 0) return;
+    let dx = p.input.mx, dy = p.input.my;
+    if (hyp(dx, dy) < 0.1) { dx = Math.cos(p.aim); dy = Math.sin(p.aim); }
+    const l = hyp(dx, dy) || 1;
+    p.sdDx = dx / l; p.sdDy = dy / l;
+    p.sdT = 0.2; p.sdHit = new Set();
+    p.sdCd = SD_CD * (1 - Math.min(60, p.st.sp.haste) / 100);
+    p.invuln = Math.max(p.invuln, 0.32);
+    p.mStep = -1; p.mCd = 0; p.mBuf = null;
+    this.emit({ e: 'dash', id: p.id, x: p.x, y: p.y, a: Math.atan2(p.sdDy, p.sdDx), tr: 3 });
+  }
+
+  /** Soigne un joueur (jamais plus que sa vie max) et l'annonce par un effet. */
+  healPlayer(src, q, amount) {
+    if (!q || !q.alive || amount <= 0) return 0;
+    const before = q.hp;
+    q.hp = Math.min(q.maxHp, q.hp + amount);
+    const got = q.hp - before;
+    if (got > 0) { q.dirty = true; q.meDirty = true; }
+    return got;
+  }
+
+  /** Soutien : \u00ab Onde de soin \u00bb (touche Q) - soigne 28 % de la vie max de chaque alli\u00e9 proche (et de soi). Recharge 8 s. */
+  healWave(p) {
+    if (!this.canAct(p) || p.sdT > 0 || p.ultT > 0 || p.sdCd > 0) return;
+    p.sdCd = 8 * (1 - Math.min(60, p.st.sp.haste) / 100);
+    for (const q of this.players.values()) {
+      if (q.alive && hyp(q.x - p.x, q.y - p.y) <= 800) this.healPlayer(p, q, q.maxHp * 0.28);
+    }
+    this.emit({ e: 'boom', x: p.x, y: p.y, r: 800, k: 'meteor' });
+    p.ult = Math.min(100, p.ult + 8);
+  }
+
+  /** D\u00e9placement du bond (appel\u00e9 par la boucle de mouvement) : petits pas pour ne jamais traverser un mur. */
+  shadowMove(p, dt) {
+    const step = Math.min(dt, p.sdT);
+    const dist = SD_DIST / 0.2 * step;
+    const n = Math.max(1, Math.ceil(dist / 30));
+    const att = this.attOf(p);
+    for (let i = 0; i < n; i++) {
+      const ox = p.x, oy = p.y;
+      this.walk(p, ox + p.sdDx * dist / n, oy + p.sdDy * dist / n);
+      for (const t of this.targetsFor(p)) {
+        if (p.sdHit.has(t.id) || t.dead) continue;
+        if (hyp(t.x - p.x, t.y - p.y) > p.r + t.r + 50) continue;
+        p.sdHit.add(t.id);
+        const dealt = this.damage(p, att, t, 1.3, { kb: 160, k: 1 });
+        if (dealt) p.ult = Math.min(100, p.ult + R.STORY.ultHit);
+      }
+      if (hyp(p.x - ox, p.y - oy) < dist / n * 0.4) { p.sdT = 0; return; }   // mur : le bond s'arr\u00eate
+    }
+    p.sdT -= dt;
+    if (p.sdT <= 0) { p.sdT = 0; this.emit({ e: 'dash', id: p.id, x: p.x, y: p.y, a: Math.atan2(p.sdDy, p.sdDx), tr: 3 }); }
+  }
+
+  dodge(p) {
+    if (p.sdT > 0) return;
+    const before = p.dashT;
+    super.dodge(p);
+    if (p.dashT > 0 && before <= 0) { p.pdUsed = false; p.mStep = -1; p.mCd = 0; }
+  }
+
+  castSkill(p, idx, dist) {
+    const before = p.cds[idx];
+    super.castSkill(p, idx, dist);
+    if (p.cds[idx] > before) p.ult = Math.min(100, p.ult + R.STORY.ultSkill);
+  }
+
+  /** Attaque ultime : jauge pleine -> d\u00e9cha\u00eenement de l'ombre autour du h\u00e9ros. */
+  ultimate(p) {
+    if (!this.canAct(p) || p.ult < 100 || p.ultT > 0) return;
+    p.ult = 0;
+    p.ultT = R.STORY.ult.delay;
+    p.invuln = Math.max(p.invuln, R.STORY.ult.invuln);
+    this.slowT = Math.max(this.slowT, R.STORY.ult.delay);
+    this.emit({ e: 'ult', id: p.id, x: p.x, y: p.y, a: p.aim, w: R.STORY_WEAPON_IDS.indexOf(p.story.wpn) });
+  }
+
+  ultimateHit(p) {
+    const U = R.STORY.ult;
+    const att = this.attOf(p);
+    att.crit += 30;
+    for (const t of this.targetsFor(p)) {
+      if (hyp(t.x - p.x, t.y - p.y) > U.radius + t.r) continue;
+      this.damage(p, att, t, U.mult, { kb: U.kb, k: 1 });
+      if (t.hp > 0 && t.isMonster && t.d.tier !== 'boss') this.stunMonster(t, U.stun);
+    }
+    this.emit({ e: 'ultboom', id: p.id, x: p.x, y: p.y, r: U.radius });
+    if (p.story.cls === 'support') {                       // Soutien : grand soin pour tout le groupe proche
+      for (const q of this.players.values()) if (q.alive && hyp(q.x - p.x, q.y - p.y) <= 1100) this.healPlayer(p, q, q.maxHp * 0.55);
+    }
+  }
+
+  /** Choix de la classe d'histoire (une seule fois) : elle donne l'arme, qui ne peut pas \u00eatre chang\u00e9e. */
+  /** Recommencer l'histoire depuis le d\u00e9but : niveau, classe et missions remis \u00e0 z\u00e9ro. */
+  /** Ach\u00e8te des rangs dans l'arbre de progression (n rangs, 1000 = autant que possible). */
+  buyTree(p, id, n) {
+    if (!p || typeof id !== 'string') return;
+    const S = p.story;
+    S.tree = S.tree || {};
+    let bought = 0;
+    const want = Math.max(1, Math.min(1000, n | 0 || 1));
+    for (let i = 0; i < want; i++) {
+      if (ST.block(S.tree, id, S.lvl, S.bonusTp)) break;
+      S.tree[id] = (S.tree[id] | 0) + 1;
+      bought++;
+    }
+    if (bought) { p.recompute(); p.dirty = true; p.meDirty = true; p.urgent = true; }
+    this.sendStory(p, false);
+  }
+
+  /** Reprend tous les points de l'arbre (gratuit dans l'histoire). */
+  respecTree(p) {
+    if (!p) return;
+    p.story.tree = {};
+    p.recompute(); p.dirty = true; p.meDirty = true; p.urgent = true;
+    this.sendStory(p, false);
+  }
+
+  /** Change d'emplacement de sauvegarde (0, 1 ou 2) : enregistre l'actuel, charge l'autre. */
+  switchSlot(p, i) {
+    i = i | 0;
+    if (!p || i < 0 || i > 2 || i === p.slotCur) return;
+    if (this.q.state === 'active' && this.monsters.size > 0) { p.send({ t: 'note', m: "Termine d'abord le combat en cours avant de changer de sauvegarde." }); return; }
+    const nx = p.slots[i];
+    if (nx && nx.cls && this.takenClasses(p).includes(nx.cls)) { p.send({ t: 'note', m: `Cette sauvegarde est une classe (${R.STORY_CLASSES[nx.cls].name}) d\u00e9j\u00e0 prise dans la salle.` }); return; }
+    p.slots[p.slotCur] = p.story;
+    if (p.story.cls) sn().write(p.id, p.story, p.slotCur);
+    p.story.pos = { x: Math.round(p.x), y: Math.round(p.y) };
+    p.slotCur = i;
+    p.loadStory(p.slots[i] || {});
+    p.slots[i] = p.story;
+    p.riding = false; p.mStep = -1; p.mBuf = null; p.ult = 0; p.talkT = 0; p.sdT = 0; p.sdCd = 0;
+    for (const m of [...this.monsters.values()]) { m.dead = true; this.monsters.delete(m.id); }
+    this.q = { state: 'idle', gi: 0, spawned: false, ids: new Set(), total: 0 };
+    this.side = null;
+    p.recompute();
+    this.respawn(p, false);
+    this.resumeFromSave(p);
+    p.dirty = true; p.meDirty = true; p.urgent = true;
+    this.sendStory(p, true);
+    p.send({ t: 'note', m: p.story.cls ? `Sauvegarde ${i + 1} charg\u00e9e (${R.STORY_CLASSES[p.story.cls].name}, niveau ${p.story.lvl}).` : `Sauvegarde ${i + 1} : nouvelle partie. Choisis ta classe.` });
+  }
+
+  resetStory(p) {
+    if (!p) return;
+    p.story.tree = {};
+    p.story.bonusTp = 0; p.story.gold = 0; p.story.wt = 0; p.story.mount = 0; p.story.mo = []; p.story.mk = ''; p.story.chests = []; p.story.fts = []; p.riding = false; p.story.lvl = 1; p.story.xp = 0; p.story.stage = 1; p.story.mi = 0; p.story.cls = ''; p.story.wpn = 'dagger'; p.story.pos = null; p.story.qs = null; p.story.sqd = []; p.story.sqa = ''; this.side = null;
+    p.mStep = -1; p.mBuf = null; p.ult = 0; p.talkT = 0;
+    for (const m of [...this.monsters.values()]) { m.dead = true; this.monsters.delete(m.id); }
+    this.q = { state: 'idle', gi: 0, spawned: false, ids: new Set(), total: 0 };
+    p.recompute();
+    this.respawn(p, false);
+    p.dirty = true; p.meDirty = true;
+    this.sendStory(p, true);
+    p.send({ t: 'note', m: "L'histoire recommence depuis le d\u00e9but. Choisis ta classe." });
+  }
+
+  chooseClass(p, k) {
+    if (p.story.cls || !R.STORY_CLASSES[k]) return;
+    if (this.takenClasses(p).includes(k)) { p.send({ t: 'note', m: `La classe ${R.STORY_CLASSES[k].name} est d\u00e9j\u00e0 prise par un autre joueur de la salle.` }); return; }
+    p.story.cls = k;
+    p.story.wpn = R.STORY_CLASSES[k].weapon;
+    p.mStep = -1;
+    p.recompute();
+    p.hp = p.maxHp;
+    p.dirty = true; p.meDirty = true;
+    p.send({ t: 'note', m: `Classe choisie : ${R.STORY_CLASSES[k].name}. Ton arme : ${R.STORY_WEAPONS[p.story.wpn].name}.` });
+    this.sendStory(p);
+    if (p.story.stage <= 1 && (p.story.mi | 0) === 0 && (p.story.lvl | 0) <= 1) {   // premi\u00e8re fois : on explique le contexte
+      this.dlg(p, 'narr', City.TEXT.OPENING, { cine: 1 });
+    }
+  }
+
+  // ---------------------------------------------------------------
+  //  Boss \u00e0 phases
+  // ---------------------------------------------------------------
+  updatePhases(dt) {
+    for (const m of this.monsters.values()) {
+      if (m.phaseInvuln > 0) m.phaseInvuln -= dt;
+      const ph = m.d.phases;
+      if (!ph || m.dead) continue;
+      const frac = m.hp / m.maxHp;
+      const next = ph[m.phase | 0];
+      if (next && frac <= next.at) {
+        // nouvelle phase : nouvelles attaques, plus rapide, onde de choc, bref instant d'invuln\u00e9rabilit\u00e9
+        m.phase = (m.phase | 0) + 1;
+        m.d = { ...m.d, abilities: next.abilities };
+        m.speed = m.d.speed * (next.speed || 1);
+        m.enraged = !!next.enrage || m.enraged;
+        m.state = 'idle'; m.cur = null; m.dash = null; m.zones = null; m.acd = {};
+        m.phaseInvuln = 1.6;
+        m.stunT = 0;
+        for (const p of this.players.values()) {
+          const dx = p.x - m.x, dy = p.y - m.y, l = hyp(dx, dy) || 1;
+          if (l < 380 && p.alive) { this.walkLine(p, p.x + (dx / l) * 220, p.y + (dy / l) * 220); }
+        }
+        this.emit({ e: 'phase', id: m.id, x: m.x, y: m.y, n: m.phase + 1, r: 380, nm: next.name, bk: m.type });
+        for (const p of this.players.values()) p.send({ t: 'note', m: `\u26a0 ${next.name}` });
+        const taunt = (City.TEXT.TAUNTS[m.type] || [])[m.phase - 1];
+        if (taunt) setTimeout(() => { for (const p of this.players.values()) p.send({ t: 'note', m: taunt }); }, 1800);   // apr\u00e8s l'annonce de la phase
+      }
+    }
+  }
+
+  shopList(p) {
+    const S = p.story, names = WEAPON_TIERS[S.wpn] || WEAPON_TIERS.sword, wt = Math.min(3, S.wt | 0);
+    return names.map((n, i) => ({ k: i + 1, n, pr: TIER_PRICE[i], own: wt >= i + 1 ? 1 : 0, eq: wt === i + 1 ? 1 : 0, lock: wt < i ? 1 : 0, mu: Math.round((TIER_MULT[i + 1] - 1) * 100), pn: passivesOf(S.wpn)[i].n, pd: passivesOf(S.wpn)[i].d }));
+  }
+
+  sendShop(p) { p.send({ t: 'sshop', gold: p.story.gold | 0, x: 7350, y: 560, base: (R.STORY_WEAPONS[p.story.wpn] || {}).name || '', bm: Math.round((TIER_MULT[Math.min(3, p.story.wt | 0)] - 1) * 100), l: this.shopList(p) }); }
+
+  /** D\u00e9g\u00e2ts : l'arme am\u00e9lior\u00e9e \u00e0 la forge frappe plus fort. */
+  attOf(p) {
+    const a = super.attOf(p), wt = Math.min(3, p.story.wt | 0), w = p.story.wpn;
+    a.atk *= TIER_MULT[wt];
+    const add = (k, v) => { a[k] = (a[k] || 0) + v; };
+    if (w === 'dagger') { if (wt >= 1) add('lifesteal', 6); if (wt >= 2) { add('crit', 15); add('cdmg', 25); } if (wt >= 3) add('execute', 40); }
+    else if (w === 'staff') { if (wt >= 1) add('lifesteal', 5); if (wt >= 2) a.atk *= 1.15; if (wt >= 3) { add('crit', 10); add('cdmg', 60); } }
+    else if (w === 'axe') { if (wt >= 2) add('lifesteal', 5); if (wt >= 3 && p.hp < p.maxHp * 0.5) a.atk *= 1.3; }
+    else if (w === 'bow') { if (wt >= 1) add('crit', 12); if (wt >= 2) a.atk *= 1.2; if (wt >= 3) { add('cdmg', 40); add('execute', 50); } }
+    else { if (wt >= 1) add('lifesteal', 4); if (wt >= 2) { add('crit', 10); add('cdmg', 30); } if (wt >= 3) add('execute', 30); }
+    return a;
+  }
+
+  /** Difficult\u00e9 de l'histoire (0 facile, 1 normal, 2 difficile) : change la vie et les d\u00e9g\u00e2ts des ennemis qui apparaissent. */
+  spawnMonster(typeId, level, x, y, o = {}) {
+    const m = super.spawnMonster(typeId, level, x, y, o);
+    let p = this.owner && this.players.has(this.owner.id) ? this.owner : null;
+    if (!p) for (const q of this.players.values()) { p = q; break; }
+    const df = p && p.story ? (p.story.diff == null ? 1 : p.story.diff | 0) : 1;
+    const k = df === 0 ? [0.7, 0.7] : df === 2 ? [1.5, 1.35] : [1, 1];
+    if (isNight()) { k[0] *= 1.25; k[1] *= 1.2; m.night = true; }
+    if (this.multi) { const n = Math.max(1, this.players.size); k[0] *= 1 + 0.7 * (n - 1); k[1] *= 1 + 0.12 * (n - 1); }   // plus de joueurs : ennemis plus costauds
+    m.hp = m.maxHp = Math.max(1, Math.round(m.maxHp * k[0]));
+    m.atk = m.atk * k[1];
+    // combat \u00ab esquive et riposte \u00bb : ennemis plus agressifs, boss plus costauds
+    if (m.d.story) {
+      const boss = m.d.tier === 'boss';
+      m.atk *= boss ? 1.1 : 1.15;
+      m.hp = m.maxHp = Math.round(m.maxHp * (boss ? 1.25 : 1.1));
+      m.cdK = boss ? 0.9 : 0.8;
+      m.seqN = 0; m.light = 0;
+    }
+    return m;
+  }
+
+  /** Vari\u00e9t\u00e9 d'ennemis : certains soldats sont remplac\u00e9s par des esquiveurs, des mages (zones au sol) ou des invocateurs ; le chapitre 2 a son propre boss. */
+  variant(type, stage) {
+    const r = Math.random(), hi = stage >= 2;
+    if (type === 's_boss' && stage >= 2) return 's_boss2';
+    if (type === 's_archer' && r < (hi ? 0.5 : 0.3)) return 's_mage';
+    if (type === 's_grunt' && r < (hi ? 0.3 : 0.15)) return 's_dodger';
+    if (type === 's_assassin' && r < (hi ? 0.25 : 0)) return 's_dodger';
+    if (type === 's_brute' && r < (hi ? 0.45 : 0.25)) return 's_summoner';
+    return type;
+  }
+
+  /** Les esquiveurs (et le boss du chapitre 2) \u00e9vitent parfois un coup : pas de d\u00e9g\u00e2ts, petit pas de c\u00f4t\u00e9. */
+  damage(src, att, tgt, mult, o = {}) {
+    if (tgt && tgt.isMonster && tgt.d && tgt.d.dodger && !tgt.dead && Date.now() > (tgt.dodgeCd || 0) && tgt.state !== 'dash' && Math.random() < tgt.d.dodger) {
+      tgt.dodgeCd = Date.now() + 2200;
+      const a = Math.atan2(tgt.y - src.y, tgt.x - src.x) + (Math.random() < 0.5 ? 1 : -1) * Math.PI / 2;
+      const nx = tgt.x + Math.cos(a) * 130, ny = tgt.y + Math.sin(a) * 130;
+      if (City.walkAt(nx, ny)) { tgt.x = nx; tgt.y = ny; }
+      this.emit({ e: 'dodge', x: tgt.x, y: tgt.y, id: tgt.id });
+      return 0;
+    }
+    // fen\u00eatres de riposte : un ennemi qui vient de frapper fort (r\u00e9cup\u00e9ration longue) ou de rater une esquive subit plus
+    if (tgt && tgt.isMonster && tgt.d && tgt.d.story && src && src.isPlayer) {
+      if (tgt.state === 'rec' && tgt.recT > 0.35) mult *= 1.3;
+      if (tgt.openUntil > Date.now()) mult *= 1.5;
+    }
+    const dealt = super.damage(src, att, tgt, mult, o);
+    // Soutien : chaque coup donn\u00e9 soigne le joueur le plus bless\u00e9 \u00e0 proximit\u00e9
+    if (dealt > 0 && src && src.isPlayer && src.story && src.story.cls === 'support' && tgt && tgt.isMonster) {
+      let best = null, br = 2;
+      for (const q of this.players.values()) {
+        if (!q.alive || hyp(q.x - src.x, q.y - src.y) > 900) continue;
+        const rt = q.hp / q.maxHp;
+        if (rt < br) { br = rt; best = q; }
+      }
+      if (best && br < 1) { best.hp = Math.min(best.maxHp, best.hp + Math.max(1, dealt * 0.4)); best.dirty = true; best.meDirty = true; }
+    }
+    return dealt;
+  }
+
+  /** Choix d'attaque : les boss suivent un rythme \u00e0 apprendre (coups rapides, puis une attaque sp\u00e9ciale, puis une ouverture). */
+  pickAbility(m, t, d, ready) {
+    const isSpecial = (a) => !(a.shape === 'cone' || (a.shape === 'circle' && a.radius <= 200));
+    if (m.d.tier === 'boss') {
+      const specials = ready.filter(isSpecial), lights = ready.filter((a) => !isSpecial(a));
+      // apr\u00e8s deux s\u00e9ries de coups rapides, on lance la prochaine attaque sp\u00e9ciale, dans un ordre fixe
+      if (specials.length && (m.light >= 2 || !lights.length)) {
+        const all = m.d.abilities.filter((a) => isSpecial(a) && !a.chainOnly);
+        let pick = null;
+        for (let i = 0; i < all.length && !pick; i++) {
+          const c = all[((m.seqN | 0) + i) % all.length];
+          if (specials.includes(c)) { pick = c; m.seqN = ((m.seqN | 0) + i + 1) % all.length; }
+        }
+        m.light = 0;
+        if (pick) { m.extraRec = pick.shape === 'summon' ? 0.2 : 0.5; return pick; }
+      }
+      if (lights.length) { m.light++; return lights[0]; }
+      return null;
+    }
+    // ennemis normaux : attaques sp\u00e9ciales en priorit\u00e9 quand elles sont pr\u00eates
+    return super.pickAbility(m, t, d, ready);
+  }
+
+  /** R\u00f4les : les lames furtives contournent pour frapper dans le dos, les soldats se r\u00e9partissent autour du joueur. */
+  roleMove(m, t, dx, dy, d, dt, mayAttack) {
+    if (m.d.story && m.d.tier === 'boss') {
+      // le boss recule pour lancer son attaque sp\u00e9ciale quand tu es trop pr\u00e8s (sinon il ne ferait que du corps \u00e0 corps)
+      if ((m.light | 0) >= 2 && d < 280 && m.d.abilities.some((a) => !a.chainOnly && !(a.shape === 'cone' || (a.shape === 'circle' && a.radius <= 200)) && !(m.acd[a.id] > 0))) {
+        this.moveMonster(m, m.x - dx, m.y - dy, 0.95, dt);
+        m.retreatT = (m.retreatT || 0) + dt;
+        if (m.retreatT > 1.6) { m.retreatT = 0; m.light = 0; }   // si coinc\u00e9 contre un mur, on reprend le combat
+        return true;
+      }
+      m.retreatT = 0;
+      return false;
+    }
+    if (!m.d.story || m.d.keep) return false;
+    const id = m.type;
+    if (id === 's_assassin' || id === 's_dodger') {
+      if (d > m.r + t.r + 70) {
+        const back = (t.aim === undefined ? m.ang : t.aim) + Math.PI;
+        const bx = t.x + Math.cos(back) * 90, by = t.y + Math.sin(back) * 90;
+        const near = d < 330;
+        this.moveMonster(m, near ? bx : t.x, near ? by : t.y, 1.05, dt);
+        return true;
+      }
+      return false;
+    }
+    // soldats et \u00e9lites : places r\u00e9parties r\u00e9guli\u00e8rement autour du joueur, qui changent de temps en temps
+    m.slotT = (m.slotT || 0) - dt;
+    if (m.slotT <= 0) {
+      m.slotT = 1.2;
+      const mates = [];
+      for (const x of this.monsters.values()) if (x.target === t && x.d.story && !x.d.keep && x.d.tier !== 'boss') mates.push(x);
+      const i = mates.indexOf(m);
+      if (i >= 0) m.slot = (t.id * 0.7 + (i * Math.PI * 2) / mates.length + (Math.floor(this.time / 4) | 0) * 0.4) % (Math.PI * 2);
+    }
+    return false;
+  }
+
+  /** Apr\u00e8s la mission : Haruka te laisse choisir ta r\u00e9compense bonus (envoy\u00e9e quand le dialogue est fini). */
+  offerChoice(p) {
+    const c = p.pendChoice || this.pendingChoice;
+    if (!c || (p.choiceOpen && !p.choiceOpen.kind)) return;
+    p.choiceOpen = c; p.pendChoice = null; if (c === this.pendingChoice) this.pendingChoice = null;
+    if (c.kind) { p.send({ t: 'schoice', q: c.q, o: c.o }); return; }   // tableau de la guilde
+    p.send({ t: 'schoice', q: `Haruka : \u00ab ${c.title} est termin\u00e9e. Que veux-tu en plus pour ta peine ? \u00bb`, o: [
+      { k: 1, n: `La bourse : +${c.gm} or`, d: 'Pour la forge et la boutique' },
+      { k: 2, n: `L'entra\u00eenement : +${c.mxp} XP`, d: 'Pour monter de niveau plus vite' },
+      { k: 3, n: 'Les fournitures', d: '+2 trousses de secours, +1 adr\u00e9naline, +1 plaque' },
+    ] });
+  }
+
+  takeChoice(p, k) {
+    const c = p.choiceOpen;
+    if (!c) return;
+    p.choiceOpen = null;
+    k = k | 0;
+    if (c.kind === 'guild') {   // contrat choisi au tableau
+      const q = City.SIDE_QUESTS.find((x) => x.id === c.ids[k - 1]);
+      if (q && !this.accepted() && this.contracts().includes(q)) {
+        for (const x of (this.multi ? this.players.values() : [p])) { x.story.sqa = q.id; x.dirty = true; }
+        this.dlg(p, 'hayato', [['hayato', this.gtext('accepted', q)]]);
+        this.sendStoryAll();
+      }
+      return;
+    }
+    if (c.kind === 'guildbusy') { if (k === 2) this.dropContract(p); return; }
+    if (k === 1) { p.story.gold = (p.story.gold | 0) + c.gm; p.send({ t: 'note', m: `Tu prends la bourse : +${c.gm} or` }); }
+    else if (k === 2) { p.gainStoryXp(c.mxp); p.send({ t: 'note', m: `Tu t'entra\u00eenes : +${c.mxp} XP` }); }
+    else if (k === 3) {
+      p.potions = Math.min(MARKET_MAX, (p.potions | 0) + 2); p.adren = Math.min(MARKET_MAX, (p.adren | 0) + 1); p.plates = Math.min(MARKET_MAX, (p.plates | 0) + 1);
+      p.meDirty = true; p.send({ t: 'note', m: 'Tu prends les fournitures : +2 trousses, +1 adr\u00e9naline, +1 plaque' });
+    } else { p.choiceOpen = c; return; }
+    p.dirty = true; p.urgent = true;
+    this.sendStory(p);
+  }
+
+  setDifficulty(p, d) {
+    d = Math.max(0, Math.min(2, d | 0));
+    p.story.diff = d;
+    try { p.save(); } catch (e) { /* ignore */ }
+    p.send({ t: 'note', m: `Difficult\u00e9 : ${['Facile', 'Normal', 'Difficile'][d]} (les prochains ennemis seront ${['plus faibles', 'normaux', 'plus forts'][d]})` });
+    this.sendStory(p);
+  }
+
+  /** Hache : la Peau de pierre (niveau 1) r\u00e9duit les d\u00e9g\u00e2ts subis de 8 %. */
+  applyDamage(src, tgt, dmg, crit, o, att) {
+    if (tgt.isPlayer === true && tgt.story && tgt.story.wpn === 'axe' && (tgt.story.wt | 0) >= 1) dmg = Math.max(1, Math.round(dmg * 0.92));
+    if (tgt.isPlayer === true && tgt.riding && tgt.rideKind === 'golem') dmg = Math.max(1, Math.round(dmg * (1 - MOUNTS.golem.dr)));
+    return super.applyDamage(src, tgt, dmg, crit, o, att);
+  }
+
+  // ---- Boutique de Yuki : objets utilitaires (touches de l'ar\u00e8ne : trousse, adr\u00e9naline, blindage, ration) ----
+  marketList(p) { return MARKET.map((it, i) => ({ k: i + 1, id: it.id, n: it.n, pr: it.pr, d: it.d, have: it.mount ? ((p.story.mo || []).includes(it.mount) ? 1 : 0) : (p[it.col] | 0), max: it.mount ? 1 : MARKET_MAX })); }
+  sendMarket(p) { p.send({ t: 'sshop', kind: 'shop', gold: p.story.gold | 0, x: 7350, y: 2360, l: this.marketList(p) }); }
+  marketBuy(p, id) {
+    const n = this.npc('yuki'), it = MARKET.find((m) => m.id === id);
+    if (!p.alive || !n || !it || hyp(p.x - n.x, p.y - n.y) > 700) return;
+    if (it.mount) {
+      const S = p.story; S.mo = S.mo || [];
+      if (S.mo.includes(it.mount)) { p.send({ t: 'note', m: 'Tu poss\u00e8des d\u00e9j\u00e0 cette monture.' }); return; }
+      if ((S.gold | 0) < it.pr) { p.send({ t: 'note', m: "Pas assez d'or." }); return; }
+      S.gold -= it.pr; S.mo.push(it.mount); S.mk = it.mount; p.dirty = true; p.urgent = true;
+      p.send({ t: 'note', m: `Monture achet\u00e9e : ${MOUNTS[it.mount].n} (-${it.pr} or). Touche N pour monter, touche U pour changer de monture.` });
+      this.sendStory(p); this.sendMarket(p);
+      return;
+    }
+    if ((p[it.col] | 0) >= MARKET_MAX) { p.send({ t: 'note', m: `Tu portes d\u00e9j\u00e0 ${MARKET_MAX} \u00ab ${it.n} \u00bb.` }); return; }
+    if ((p.story.gold | 0) < it.pr) { p.send({ t: 'note', m: "Pas assez d'or." }); return; }
+    p.story.gold -= it.pr; p[it.col] = (p[it.col] | 0) + 1; p.dirty = true; p.meDirty = true; p.urgent = true;
+    p.send({ t: 'note', m: `Achet\u00e9 : ${it.n} (-${it.pr} or)` });
+    this.sendStory(p); this.sendMarket(p);
+  }
+
+  /** Trousse de secours (touche de soin) : soigne 40 % des PV. */
+  usePotion(p) {
+    if (!p.alive || p.potCd > 0) return;
+    if ((p.potions | 0) <= 0) return p.send({ t: 'note', m: "Plus de trousse de secours ! Ach\u00e8tes-en \u00e0 la boutique de Yuki." });
+    if (p.hp >= p.maxHp) return;
+    p.potions--; p.potCd = R.POTION.cd;
+    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * R.POTION.pct);
+    p.meDirty = true; p.dirty = true;
+    this.emit({ e: 'heal', id: p.id, x: p.x, y: p.y });
+  }
+
+  /** Objets de la boutique : adr\u00e9naline, blindage, ration (aucun niveau minimum en histoire). */
+  useConsumable(p, id) {
+    const c = R.CONSUMABLES[id];
+    if (!c || !p.alive || id === 'drink' || (p.consCd[id] || 0) > 0) return;
+    if ((p[c.col] | 0) <= 0) return p.send({ t: 'note', m: `Plus de \u00ab ${c.name} \u00bb ! Ach\u00e8tes-en \u00e0 la boutique de Yuki.` });
+    if (id === 'ration' && p.hp >= p.maxHp) return;
+    p[c.col]--; p.consCd[id] = c.cd;
+    if (id === 'adren') { p.rageT = c.dur; p.rageAtk = c.atk; this.emit({ e: 'sk', k: 'rage', id: p.id, x: p.x, y: p.y, a: p.aim, r: 90 }); }
+    else if (id === 'plate') { p.shield = p.maxHp * c.pct; p.shieldT = c.dur; this.emit({ e: 'sk', k: 'barrier', id: p.id, x: p.x, y: p.y, a: p.aim, r: 70 }); }
+    else if (id === 'ration') { p.regenT = c.dur; p.regenPct = c.regen; this.emit({ e: 'heal', id: p.id, x: p.x, y: p.y }); }
+    p.meDirty = true; p.dirty = true;
+  }
+
+  shopBuy(p, tier) {
+    const n = this.npc('tetsu');
+    tier = Number(tier) | 0;
+    if (!p.alive || !n || hyp(p.x - n.x, p.y - n.y) > 700 || tier < 1 || tier > 3) return;
+    const S = p.story, it = this.shopList(p).find((w) => w.k === tier);
+    if (!it || it.own) return;
+    if (it.lock) { p.send({ t: 'note', m: "Ach\u00e8te d'abord l'am\u00e9lioration pr\u00e9c\u00e9dente." }); return; }
+    if ((S.gold | 0) < it.pr) { p.send({ t: 'note', m: "Pas assez d'or pour cette am\u00e9lioration." }); return; }
+    S.gold -= it.pr; S.wt = tier; p.dirty = true; p.urgent = true;
+    p.send({ t: 'note', m: `Arme am\u00e9lior\u00e9e : ${it.n}  (+${it.mu} % de d\u00e9g\u00e2ts, -${it.pr} or)` });
+    this.sendStory(p); this.sendShop(p);
+  }
+
+  /** Portes des immeubles : marcher dessus fait entrer (forge, guilde) ; la porte de la salle fait ressortir. */
+  /** Monture : le Kitsune apprivois\u00e9 (qu\u00eate de Daigo). Touche de monture : monter / descendre. */
+  ownedMounts(p) { const o = (p.story.mount | 0) ? ['kitsune'] : []; return o.concat(p.story.mo || []); }
+  curMount(p) { const o = this.ownedMounts(p); return o.includes(p.story.mk) ? p.story.mk : (o[0] || 'kitsune'); }
+  /** Change de monture (touche U) : passe \u00e0 la suivante que tu poss\u00e8des. */
+  cycleMount(p) {
+    const o = this.ownedMounts(p);
+    if (!p.alive || o.length < 2) { if (p.alive) p.send({ t: 'note', m: 'Tu n\'as qu\'une seule monture.' }); return; }
+    p.story.mk = o[(o.indexOf(this.curMount(p)) + 1) % o.length];
+    if (p.riding) p.rideKind = p.story.mk;
+    p.dirty = true;
+    p.send({ t: 'note', m: `Monture choisie : ${MOUNTS[p.story.mk].n}` });
+  }
+
+  toggleMount(p) {
+    if (!p.alive || this.ownedMounts(p).length === 0) { if (p.alive) p.send({ t: 'note', m: "Tu n'as pas de monture : vaincs le Kitsune (qu\u00eate de Daigo) ou ach\u00e8te-en une chez Yuki." }); return; }
+    if (p.climb || p.air || p.sdT > 0) return;
+    if (p.x > 6500) { p.send({ t: 'note', m: 'Pas de monture \u00e0 l\'int\u00e9rieur des b\u00e2timents.' }); return; }
+    p.riding = !p.riding;
+    const mk = this.curMount(p);
+    p.rideKind = mk;
+    p.send({ t: 'note', m: p.riding ? `Tu montes : ${MOUNTS[mk].n} (+${Math.round((MOUNTS[mk].sp - 1) * 100)} % de vitesse).` : 'Tu descends de ta monture.' });
+    this.emit({ e: 'tp', x: p.x, y: p.y, id: p.id });
+  }
+
+  /** Coffres secrets, sanctuaires, voyage rapide. */
+  secrets(p) {
+    const S = p.story; S.chests = S.chests || []; S.fts = S.fts || [];
+    if (!p.alive || p.x > 6500) return;
+    for (const c of CHESTS) {
+      if (S.chests.includes(c.id) || hyp(p.x - c.x, p.y - c.y) > 110) continue;
+      S.chests.push(c.id);
+      const gold = Math.round((120 + Math.random() * 180) * (1 + (S.stage - 1) * 0.6)), xp = Math.round((30 + Math.random() * 30) * (1 + (S.stage - 1) * 0.5));
+      S.gold = (S.gold | 0) + gold;
+      let extra = '';
+      if (Math.random() < 0.5) { p.potions = Math.min(MARKET_MAX, (p.potions | 0) + 1); extra = ' + 1 trousse de secours'; p.meDirty = true; }
+      p.gainStoryXp(xp); p.dirty = true; p.urgent = true;
+      this.emit({ e: 'heal', id: p.id, x: p.x, y: p.y });
+      p.send({ t: 'note', m: `Coffre secret ouvert ! +${gold} or, +${xp} XP${extra}  (${S.chests.length}/${CHESTS.length})` });
+      this.sendStory(p);
+    }
+    for (const s of SHRINES) {
+      if (S.fts.includes(s.id) || hyp(p.x - s.x, p.y - s.y) > 160) continue;
+      S.fts.push(s.id); p.dirty = true; p.urgent = true;
+      p.send({ t: 'note', m: `Sanctuaire activ\u00e9 : ${s.n}. Ouvre la carte (P) puis choisis-le (touches 1-9) pour t'y rendre.` });
+      this.sendStory(p);
+    }
+  }
+
+  fastTravel(p, i) {
+    const S = p.story; i = i | 0;
+    const sh = SHRINES[i];
+    if (!p.alive || !sh || !(S.fts || []).includes(sh.id)) return;
+    if (this.q.state === 'active' || this.monsters.size > 0 || p.x > 6500 || p.climb || p.air) { p.send({ t: 'note', m: 'Impossible de voyager pendant un combat ou \u00e0 l\'int\u00e9rieur.' }); return; }
+    p.riding = false; p.x = sh.x + 60; p.y = sh.y; p.doorCd = 1.6;
+    this.emit({ e: 'tp', x: p.x, y: p.y, id: p.id });
+    p.send({ t: 'note', m: `Voyage rapide : ${sh.n}` });
+    p.dirty = true;
+  }
+
+  doors(p, dt) {
+    if (p.riding && (!p.alive || p.x > 6500)) p.riding = false;
+    p.doorCd = Math.max(0, (p.doorCd || 0) - dt);
+    if (p.doorCd > 0 || !p.alive || p.climb || p.air) return;
+    for (const d of City.DOORS) {
+      if (hyp(p.x - d.x, p.y - d.y) < 110) {
+        const r = City.ROOMS[d.id]; p.x = r.inn.x; p.y = r.inn.y; p.doorCd = 1.6; p.send({ t: 'note', m: r.name });
+        this.emit({ e: 'tp', x: p.x, y: p.y, id: p.id });
+        return;
+      }
+    }
+    for (const d of City.DOORS) {
+      const r = City.ROOMS[d.id];
+      if (hyp(p.x - r.exit.x, p.y - r.exit.y) < 100) { p.x = d.back.x; p.y = d.back.y; p.doorCd = 1.6; this.emit({ e: 'tp', x: p.x, y: p.y, id: p.id }); return; }
+    }
+  }
+
+  tick(dt) {
+    // ralenti des ennemis (esquive parfaite / ultime)
+    if (this.slowT > 0) { this.slowT -= dt; this.monsterTimeScale = R.STORY.slowFactor; } else this.monsterTimeScale = 1;
+    for (const q of this.players.values()) {
+      if (q.talkT > 0) { q.talkT -= dt; q.invuln = Math.max(q.invuln || 0, 0.3); this.monsterTimeScale = 0; }
+    }
+    for (const p of this.players.values()) {
+      p.mCd = Math.max(0, (p.mCd || 0) - dt);
+      p.sdCd = Math.max(0, (p.sdCd || 0) - dt);
+      this.doors(p, dt);
+      this.secrets(p);
+      this.whispers(p);
+      if (p.climb) { p.input.mx = 0; p.input.my = 0; }
+      if (p.pdT > 0) p.pdT -= dt;
+      if (p.mBuf && p.mCd <= 0 && p.alive) this.melee(p, p.mBuf === 'h');
+      if (p.ultT > 0) { p.ultT -= dt; if (p.ultT <= 0 && p.alive) this.ultimateHit(p); }
+    }
+    this.updatePhases(dt);
+    super.tick(dt);
+    this.updateMission(dt);
+    this.sendT = (this.sendT || 0) - dt;
+    if (this.sendT <= 0) { this.sendT = 1.0; for (const q of this.players.values()) { this.sendStory(q); this.trackSave(q); } }
+  }
+
+  /** Pr\u00e8s de la Porte de l'Ombre, une voix murmure (une fois par \u00e9tape de l'histoire). */
+  whispers(p) {
+    if (!p.alive || !p.story || hyp(p.x - City.GATE.x, p.y - City.GATE.y) > 1800) return;
+    const key = (p.story.stage | 0) + ':' + (p.story.mi | 0);
+    if (p.whisKey === key) return;
+    p.whisKey = key;
+    const w = City.whisper(p.story.stage | 0, p.story.mi | 0);
+    if (w) p.send({ t: 'note', m: w });
+  }
+
+  /** Retient la position et la mission en cours pour la sauvegarde (enregistr\u00e9es par l'enregistrement automatique). */
+  trackSave(p) {
+    const S = p.story;
+    if (!S.cls) return;
+    if (p.alive && (p.h || 0) < 1) {   // jamais la position d'un toit : on reprendrait dans la maison
+      const pos = { x: Math.round(p.x), y: Math.round(p.y) };
+      if (!S.pos || Math.hypot(S.pos.x - pos.x, S.pos.y - pos.y) > 120) { S.pos = pos; p.dirty = true; }
+    }
+    const qs = this.q.state === 'active' ? { mi: S.mi | 0, state: 'active', gi: this.q.gi | 0, ...(this.side ? { sq: this.side.id } : {}) } : null;
+    if (JSON.stringify(S.qs || null) !== JSON.stringify(qs)) { S.qs = qs; p.dirty = true; p.urgent = true; }
+  }
+
+  /** Donn\u00e9es en plus dans l'instantan\u00e9 : jauge d'ultime, contre-attaque, combo. */
+  decorateSnap(p, snap) {
+    snap.you.ult = Math.floor(p.ult || 0);
+    snap.you.pd = p.pdT > 0 ? Math.round(p.pdT * 10) / 10 : 0;
+    snap.you.ms = p.mStep;
+    snap.you.sl = this.slowT > 0 ? 1 : 0;
+    snap.you.sd = Math.round((p.sdCd || 0) * 10) / 10;
+  }
+}
+
+Il.exports = { StoryWorld };
+
+})();});var Hl=$((Bp,$l)=>{"use strict";x();y();var Dl=(Nt(),de(Ot)),Pl=8*1024*1024,Bl=2e3,Ul=256*1024*1024,Lf=60*1e3,zt=new Map,hr=new Map,ns=0,ql=/^[0-9a-f]{16}$/;function jl(r){return Dl.createHash("sha256").update(r).digest("hex").slice(0,16)}function Fl(r){return!(r.length<Bl||r.length>Pl||r.readUInt32LE(0)!==1179937895||r.readUInt32LE(4)!==2||r.readUInt32LE(8)!==r.length)}function Of(r,e){let t=Number(e.n),s=String(e.h||"");if(!Number.isInteger(t)||t<Bl||t>Pl||!ql.test(s))return{err:"Fichier invalide (8 Mo maximum)."};let n=Date.now();if(r.smLast&&n-r.smLast<5e3)return{err:"Trop de demandes, r\xE9essaie dans quelques secondes."};r.smLast=n;let i=zt.get(s);if(i)return i.last=n,r.smHash=s,r.dirty=!0,{ok:!0};if(ns+t>Ul)return{err:"Le serveur a trop de mod\xE8les en m\xE9moire pour le moment."};let a=Dl.randomBytes(12).toString("hex");return hr.set(a,{pid:r.id,h:s,n:t,exp:n+Lf}),{ticket:a}}function Nf(r,e,t,s){let n=hr.get(t),i=(c,u)=>{e.writeHead(c,{"Content-Type":"text/plain; charset=utf-8"}),e.end(u)};if(!n||n.exp<Date.now())return i(403,"Ticket invalide");hr.delete(t);let a=[],o=0,l=!1;r.on("data",c=>{if(!l){if(o+=c.length,o>n.n){l=!0,i(413,"Trop gros"),r.destroy();return}a.push(c)}}),r.on("end",()=>{if(l)return;let c=A.concat(a);if(c.length!==n.n||!Fl(c)||jl(c)!==n.h)return i(400,"Fichier refus\xE9");if(!zt.has(n.h)){if(ns+c.length>Ul)return i(507,"Serveur plein");zt.set(n.h,{buf:c,last:Date.now()}),ns+=c.length}let u=s(n.pid);u&&(u.smHash=n.h,u.dirty=!0,u.meDirty=!0),e.writeHead(200,{"Content-Type":"text/plain; charset=utf-8"}),e.end("ok")}),r.on("error",()=>{})}function If(r,e){let t=ql.test(e)?zt.get(e):null;if(!t)return r.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"}),r.end("Introuvable");t.last=Date.now(),r.writeHead(200,{"Content-Type":"model/gltf-binary","Content-Length":t.buf.length,"Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff"}),r.end(t.buf)}function Cf(r){let e=Date.now();for(let[t,s]of zt){if(r.has(t)){s.last=e;continue}e-s.last>1800*1e3&&(ns-=s.buf.length,zt.delete(t))}for(let[t,s]of hr)s.exp<e&&hr.delete(t)}$l.exports={request:Of,receive:Nf,serve:If,prune:Cf,hashOf:jl,looksLikeGlb:Fl}});x();y();var[Kl,Df]=w.versions.node.split(".").map(Number);(Kl<22||Kl===22&&Df<13)&&(console.error(`
 \u274C Eternal Arena a besoin de Node.js 22.13 ou plus r\xE9cent (vous avez ${w.versions.node}).`),console.error(`   T\xE9l\xE9chargez la version "LTS" sur https://nodejs.org puis relancez.
 `),w.exit(1));var Pf=(Ai(),de(Si)),Bf=(Xt(),de(Vt)),xt=kt(),Xn=(Nt(),de(Ot)),Uf=(oa(),de(aa)),{WebSocketServer:qf}=(wa(),de(ba)),Jn=Na(),ne=we(),v=Me(),Q=Je(),{Player:jf}=Co(),{World:zl,MONSTER_KEYS:Ff}=An(),Yl=fl(),Gl=ar(),Wl=Vs(),jp=Qe(),$f=gl(),Vl=bn(),Xl=Mn(),ls=wl(),Hf=Uf.promisify(Xn.scrypt),X={pve:new zl("pve"),pvp:new zl("pvp")},{StoryWorld:Jl}=Cl(),Ge=new Map,Qn=new Map,Fp=X.pve,Kf=Object.values(X),cs={[Symbol.iterator]:function*(){yield*Kf,yield*new Set(Ge.values())}},is=Hl(),ei={players:{get:r=>X.pve.players.get(r)||X.pvp.players.get(r)||Ge.get(r)&&Ge.get(r).players.get(r),get size(){return X.pve.players.size+X.pvp.players.size+Ge.size}},system(r){for(let e of cs)e.system(r)}},sc=r=>X.pve.players.get(r)||X.pvp.players.get(r)||Ge.get(r)&&Ge.get(r).players.get(r)||null,Zn=()=>({t:"lobby",pve:X.pve.players.size,pvp:X.pvp.players.size,story:Ge.size,max:ne.MAX_PLAYERS});function as(r){let e=r.world;e.removePlayer(r),e.mode==="story"?(Ge.delete(r.id),e.multi&&!e.players.size&&Qn.delete(e.code)):e.system(`${r.name} a quitt\xE9 l'ar\xE8ne.`)}var $p=xt.join("/server","..","public"),zf=xt.join("/server","..","site"),Yf={arena:ne.ARENA_RADIUS,safe:ne.SAFE_RADIUS,view:ne.VIEW_RADIUS,tick:ne.TICK_RATE,rarities:v.RARITIES.map(({key:r,name:e,color:t,mult:s})=>({key:r,name:e,color:t,mult:s})),slots:v.EQUIP_SLOTS,slotLabels:v.SLOT_LABELS,itemTypes:Object.fromEntries(Object.entries(v.ITEM_TYPES).filter(([r])=>r!=="sword").map(([r,e])=>[r,{slot:e.slot,name:e.name}])),weaponIds:v.WEAPON_IDS,weapons:v.WEAPONS,skillDefs:v.SKILL_DEFS,slotUnlock:v.SLOT_UNLOCK,maxRank:v.MAX_SKILL_RANK,skillTiers:v.SKILL_TIERS,tierNames:v.TIER_NAMES,weaponAffinity:v.WEAPON_AFFINITY,weaponUnlock:v.WEAPON_UNLOCK,skinUnlock:v.SKIN_UNLOCK,customUnlock:v.CUSTOM_MODEL_UNLOCK,elementUnlock:v.ELEMENT_UNLOCK,elementUnlocks:v.ELEMENT_UNLOCKS,abilityUnlock:v.ABILITY_UNLOCK,consumableUnlock:v.CONSUMABLE_UNLOCK,treeTierLevel:v.TREE_TIER_LEVEL,consumables:Object.fromEntries(v.CONSUMABLE_IDS.map(r=>[r,{name:v.CONSUMABLES[r].name}])),classes:v.CLASS_IDS.map(r=>{let e=v.CLASSES[r];return{id:r,name:e.name,role:e.role,color:e.color,desc:e.desc,mods:e.mods,weapons:e.weapons,kit:e.kit,skillMods:e.skillMods,passive:e.passive,starter:e.starter}}),monsters:Ff.map(r=>({k:r,name:v.MONSTERS[r].name,tier:v.MONSTERS[r].tier,r:v.MONSTERS[r].r,base:v.MONSTERS[r].base||r})),maxUp:v.MAX_UPGRADE,dodge:v.DODGE,potion:v.POTION,parry:v.PARRY,combo:v.COMBO,charge:v.CHARGE,speed:v.PLAYER_SPEED,pr:v.PLAYER_RADIUS,specials:Object.fromEntries(Object.entries(v.SPECIALS).map(([r,e])=>[r,{name:e.name,desc:e.desc("{v}")}])),weaponMods:Object.fromEntries(v.WEAPON_MOD_IDS.map(r=>[r,v.WEAPON_MODS[r]])),weaponModMax:v.WEAPON_MOD_MAX,elements:Object.fromEntries(v.ELEMENT_IDS.map(r=>[r,{...v.ELEMENTS[r],lines:Array.from({length:v.ELEMENT_MAX_RANK},(e,t)=>v.elementLines(r,t+1))}])),elementMax:v.ELEMENT_MAX_RANK,elementMilestones:v.ELEMENT_MILESTONES,statDefs:v.STAT_DEFS,statIds:v.STAT_IDS,statMax:v.STAT_MAX,statPerLevel:v.STAT_PER_LEVEL,tree:{branches:v.TREE_BRANCHES,gates:v.TREE_GATES,nodes:v.TREE},itemTypeIds:v.ITEM_TYPE_IDS,newbie:ne.NEWBIE_LEVEL,pvpMult:ne.PVP_DAMAGE_MULT},Gf={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/x-icon",".json":"application/json",".zip":"application/zip",".exe":"application/octet-stream",".pck":"application/octet-stream",".txt":"text/plain; charset=utf-8"},us=Pf.createServer((r,e)=>{try{let t=new URL(r.url,"http://localhost");if(t.pathname==="/health")return e.writeHead(200,{"Content-Type":"application/json"}),e.end(JSON.stringify({ok:!0,players:ei.players.size,pve:X.pve.players.size,pvp:X.pvp.players.size,monsters:X.pve.monsters.size}));if(t.pathname.startsWith("/skinmodel/")){let a=t.pathname.slice(11);return r.method==="POST"?is.receive(r,e,a,sc):is.serve(e,a)}let s=decodeURIComponent(t.pathname),n=zf;if(s==="/")s="/index.html";else if(s==="/web"||s==="/web/")return e.writeHead(302,{Location:"/"}),e.end();let i=xt.normalize(xt.join(n,s));if(!i.startsWith(n+xt.sep))return e.writeHead(403),e.end("Interdit");Bf.readFile(i,(a,o)=>{if(a)return e.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"}),e.end("Page introuvable");e.writeHead(200,{"Content-Type":Gf[xt.extname(i)]||"application/octet-stream","Cache-Control":"no-cache",...i.endsWith(".zip")||i.endsWith(".exe")||i.endsWith(".gz")?{"Content-Disposition":'attachment; filename="'+xt.basename(i)+'"'}:{},"X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"}),e.end(o)})}catch{e.writeHead(400),e.end("Requ\xEAte invalide")}}),fr=new qf({server:us,maxPayload:ne.MAX_PAYLOAD}),Wf=new Map,Vf=new Map,Xf=Number(w.env.EA_AUTH_LIMIT||12),Jf=Number(w.env.EA_REG_LIMIT||8);function Ql(r,e,t,s){let n=Date.now(),i=r.get(e);return(!i||i.reset<n)&&(i={n:0,reset:n+s},r.set(e,i)),i.n++,i.n>t}function se(r,e){if(r.readyState!==1)return;let t=e.t==="s"?3e5:3e6;r.bufferedAmount>t||r.send(JSON.stringify(e))}var Qf=/^[A-Za-z0-9_-]{3,16}$/;async function Zl(r,e){return(await Hf(r,A.from(e,"hex"),64)).toString("hex")}async function Zf(r,e){let t=r.ip;if(Ql(Wf,t,Xf,6e4))return{error:"Trop de tentatives, r\xE9essayez dans une minute."};if(e.t==="resume"){let o=Q.accountFromToken(e.token);return o?{id:o,token:e.token}:{error:"Session expir\xE9e, reconnectez-vous.",clearToken:!0}}let s=typeof e.u=="string"?e.u.trim():"",n=typeof e.p=="string"?e.p:"";if(!Qf.test(s))return{error:"Nom : 3 \xE0 16 caract\xE8res (lettres, chiffres, - et _)."};if(n.length<6||n.length>64)return{error:"Mot de passe : 6 \xE0 64 caract\xE8res."};if(e.t==="register"){if(Ql(Vf,t,Jf,36e5))return{error:"Trop de cr\xE9ations de compte depuis cette adresse."};if(Q.getAccountByName(s))return{error:"Ce nom est d\xE9j\xE0 pris."};let o=Xn.randomBytes(16).toString("hex"),l=await Zl(n,o),c=typeof e.c=="string"&&Object.hasOwn(v.CLASSES,e.c)?e.c:v.DEFAULT_CLASS,u;try{u=Q.createAccount(s,l,o,c)}catch{return{error:"Ce nom est d\xE9j\xE0 pris."}}return{id:u,token:Q.createSession(u)}}let i=Q.getAccountByName(s),a=await Zl(n,i?i.salt:"00".repeat(16));return!i||!Xn.timingSafeEqual(A.from(a,"hex"),A.from(i.pass_hash,"hex"))?{error:"Nom ou mot de passe incorrect."}:{id:i.id,token:Q.createSession(i.id)}}function ec(r,e,t,s,n=""){let i=X[s]||X.pve;if(s==="story"&&(i=null),i&&i.players.size>=ne.MAX_PLAYERS&&!i.players.has(e)){se(r.ws,{t:"authfail",m:"Le serveur est plein, r\xE9essayez plus tard."});return}let a=sc(e);a&&(se(a.ws,{t:"kicked",m:"Connexion ouverte depuis un autre endroit."}),as(a),a.ws.close(4001,"autre connexion"));let o=Q.banInfo(e);if(o&&o.banned){se(r.ws,{t:"authfail",m:"Ce compte est banni"+(o.ban_reason?" : "+o.ban_reason:".")});return}let l=Q.loadPlayerRow(e);if(!l){se(r.ws,{t:"authfail",m:"Compte introuvable."});return}let c=null;try{if(c=new jf(l,u=>se(r.ws,u)),c.migrateWeapons(),c.ws=r.ws,r.player=c,Q.touchLogin(e),s==="story"){let u=n.length>=3?Qn.get(n):null;if(n.length>=3&&u){if(u.players.size>=4)throw new Error("Cette salle est pleine (4 joueurs maximum).");let d=u.takenClasses(c);if(c.story.cls&&d.includes(c.story.cls)){let f=!1;for(let h=0;h<3&&!f;h++){let m=h===c.slotCur?null:c.slots[h];h!==c.slotCur&&(!m||!m.cls||!d.includes(m.cls))&&(c.slots[c.slotCur]=c.story,c.slotCur=h,c.loadStory(m||{}),c.slots[h]=c.story,f=!0,c.legacyNote=`Ta classe \xE9tait d\xE9j\xE0 prise dans la salle : sauvegarde ${h+1} utilis\xE9e \xE0 la place.`)}if(!f)throw new Error("Toutes tes sauvegardes ont une classe d\xE9j\xE0 prise dans cette salle. Supprime-en une ou change de salle.")}i=u}else n.length>=3?(i=new Jl(c,{multi:!0,code:n}),Qn.set(n,i)):i=new Jl(c);Ge.set(e,i)}i.addPlayer(c),se(r.ws,{t:"hello",token:t,cfg:Yf,me:c.me(),items:c.clientItems(),cap:ne.INVENTORY_SIZE,mail:Q.takeMail(e),nextReward:ls.nextRewardAt(),keys:c.keybinds,mode:i.mode,arena:i.R,obs:i.obs.map(u=>[u.x,u.y,u.r,u.h,u.k]),city:i.mode==="story"?zn().CITY:void 0}),c.legacyNote&&(se(r.ws,{t:"note",m:c.legacyNote}),c.legacyNote=""),i.mode!=="story"&&i.system(`${c.name} a rejoint l'ar\xE8ne.`)}catch(u){if(console.error(`ERREUR pendant l'entr\xE9e dans le monde du compte n\xB0${e} :`,u),c&&i&&i.players.get(e)===c)try{as(c)}catch{}r.player=null,se(r.ws,{t:"authfail",m:`Erreur du serveur pendant la connexion (${u&&u.message?u.message:u}). Regardez la fen\xEAtre noire du serveur.`})}}var tc=new Map;function em(r){let e=tc.get(r);if(e&&Date.now()-e.at<5e3)return e.rows;let t=r==="monsters"?Q.monsterBoard(20):Q.leaderboard(r,20);return tc.set(r,{at:Date.now(),rows:t}),t}function tm(r,e){let t=r.player,s=t.world;if(typeof e.t=="string"&&e.t.startsWith("admin_"))return $f.handle(t,e,()=>[...X.pve.players.values(),...X.pvp.players.values()]);switch(e.t){case"mel":return s.mode!=="story"?void 0:(Number.isFinite(e.a)&&(t.aim=e.a),Number.isFinite(e.tg)&&e.tg>0&&e.tk==="m"&&(t.tgId=e.tg,t.tgKind="m",t.tgAt=Date.now()),s.melee(t,e.h===1));case"ult":return s.mode==="story"?s.ultimate(t):void 0;case"sitem":return s.mode==="story"?s.marketBuy(t,String(e.id)):void 0;case"sdiff":return s.mode==="story"?s.setDifficulty(t,e.d|0):void 0;case"sfast":return s.mode==="story"?s.fastTravel(t,e.i|0):void 0;case"smk":return s.mode==="story"?s.cycleMount(t):void 0;case"smount":return s.mode==="story"?s.toggleMount(t):void 0;case"sbuy":return s.mode==="story"?s.shopBuy(t,e.k):void 0;case"gtest":w.env.EA_TEST&&s.mode==="story"&&(t.story.gold=1e3,s.sendStory(t));return;case"stest":w.env.EA_TEST&&s.mode==="story"&&(t.story.stage=e.stage|0||1,t.story.mi=e.mi|0,t.story.lvl=e.lvl|0||1,s.sendStory(t,!0));return;case"mtest":if(w.env.EA_TEST&&s.mode==="story"&&Me().MONSTERS[e.k]){let n=s.spawnMonster(e.k,e.lvl|0||5,t.x+150,t.y);n.target=t,n.phase=0}return;case"htest":w.env.EA_TEST&&s.mode==="story"&&t.alive&&(t.hp=t.maxHp,t.dirty=!0,t.meDirty=!0);return;case"motest":w.env.EA_TEST&&s.mode==="story"&&(t.story.mount=1,t.story.mo=["wolf","golem"],t.story.mk=e.k||"kitsune",t.riding&&(t.rideKind=t.story.mk,t.dirty=!0));return;case"ctest":w.env.EA_TEST&&s.mode==="story"&&(s.pendingChoice={gm:150,mxp:60,title:"Test"},s.offerChoice(t));return;case"sdash":return s.mode==="story"?s.shadowStep(t):void 0;case"ktest":if(w.env.EA_TEST&&s.mode==="story")for(let n of[...s.monsters.values()])n.dead||s.killMonster(n,t);return;case"tptest":w.env.EA_TEST&&s.mode==="story"&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&(t.x=e.x,t.y=e.y);return;case"stree":return s.mode==="story"&&typeof e.id=="string"?s.buyTree(t,e.id.slice(0,8),e.n):void 0;case"strespec":return s.mode==="story"?s.respecTree(t):void 0;case"ssave":try{t.save()}catch(n){console.error(n)}return;case"sslot":return s.mode==="story"?s.switchSlot(t,e.i|0):void 0;case"sreset":return s.mode==="story"?s.resetStory(t):void 0;case"sprops":return s.mode==="story"?s.addProps(e.o,e.f===1):void 0;case"sroofs":return s.mode==="story"?s.addRoofs(e.o,e.f===1):void 0;case"dlgend":t&&(t.talkT=0,s.mode==="story"&&s.offerChoice&&s.offerChoice(t));return;case"schoice":return s.mode==="story"?s.takeChoice(t,e.k|0):void 0;case"talk":return s.mode==="story"&&typeof e.n=="string"?s.talk(t,e.n.slice(0,20)):void 0;case"scls":return s.mode==="story"&&typeof e.k=="string"?s.chooseClass(t,e.k.slice(0,12)):void 0;case"leave":return as(t),r.player=null,r.pending={id:t.id,token:r.token},se(r.ws,{...Zn(),sy:{lvl:t.story.lvl,stage:t.story.stage,wpn:t.story.wpn}});case"in":return s.setInput(t,e);case"sk":{let n=Math.floor(Number(e.i));n>=0&&n<v.SLOT_UNLOCK.length&&s.castSkill(t,n,e.d);return}case"dodge":return s.dodge(t);case"parry":return s.parry(t);case"charge":return e.c===!0?s.cancelCharge(t):s.charge(t,e.on===!0);case"reload":return s.startReload(t);case"pot":return s.usePotion(t);case"cons":return s.useConsumable(t,e.id);case"chat":{if(typeof e.m!="string")return;let n=e.m.replace(/[\u0000-\u001f\u007f<>]/g,"").trim().slice(0,120),i=Date.now();return!n||i-t.lastChat<1e3?void 0:(t.lastChat=i,s.broadcast({t:"chat",n:t.name,m:n}))}case"lb":{let n=["level","power","pvp","monsters"].includes(e.k)?e.k:"level";return t.send({t:"lb",k:n,rows:em(n),me:{rank:Q.rankOf(n,t.id),id:t.id},next:ls.nextRewardAt()})}case"skin":{let n=Number(e.s);if(!Number.isInteger(n)||n<0||n>v.SKIN_COUNT)return;if(t.level<(v.SKIN_UNLOCK[n]||1))return t.send({t:"note",m:`Cette apparence se d\xE9bloque au niveau ${v.SKIN_UNLOCK[n]}.`});t.skin=n,t.dirty=!0,t.meDirty=!0;return}case"smreq":{if(t.level<v.CUSTOM_MODEL_UNLOCK)return se(r.ws,{t:"smerr",m:`Le mod\xE8le 3D personnalis\xE9 se d\xE9bloque au niveau ${v.CUSTOM_MODEL_UNLOCK}.`});let n=is.request(t,e);return n.err?se(r.ws,{t:"smerr",m:n.err}):n.ticket?se(r.ws,{t:"smticket",k:n.ticket}):(t.meDirty=!0,se(r.ws,{t:"smok"}))}case"smclear":{t.smHash="",t.dirty=!0,t.meDirty=!0;return}case"skc":{let n=Number(e.c);if(!Number.isInteger(n)||n<0||n>v.SKIN_COLOR_COUNT)return;t.skinColor=n,t.dirty=!0,t.meDirty=!0;return}default:return Xl.ACTIONS.has(e.t)?Xl.handle(t,e,()=>[...X.pve.players.values(),...X.pvp.players.values()]):Vl.ACTIONS.has(e.t)?Vl.handle(t,e,()=>[...X.pve.players.values(),...X.pvp.players.values()]):Wl.ACTIONS.has(e.t)?Wl.handle(t,e):Gl.ACTIONS.has(e.t)?Gl.handle(t,e,s):Yl.ACTIONS.has(e.t)?Yl.handle(t,e):void 0}}fr.on("connection",(r,e)=>{let t=ne.TRUST_PROXY&&e.headers["x-forwarded-for"],s=(t?String(t).split(",")[0].trim():e.socket.remoteAddress)||"inconnu",n={ws:r,ip:s,player:null,busy:!1,tokens:150,last:Date.now(),dropped:0};r.isAlive=!0,r.on("pong",()=>{r.isAlive=!0}),r.on("error",()=>{}),r.on("message",async(i,a)=>{if(a)return;let o=Date.now();if(n.tokens=Math.min(150,n.tokens+(o-n.last)/1e3*100),n.last=o,n.tokens<1){++n.dropped>500&&r.terminate();return}n.tokens--;let l;try{l=JSON.parse(i.toString())}catch{return}if(!(!l||typeof l!="object"||typeof l.t!="string"))try{if(n.player){if(n.player.world.players.get(n.player.id)!==n.player)return;tm(n,l);return}if(l.t==="join"&&n.pending){let{id:c,token:u}=n.pending,d=l.mode==="pvp"?"pvp":l.mode==="story"?"story":"pve";n.pending=null,ec(n,c,u,d,typeof l.room=="string"?l.room.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8):"");return}if(l.t==="lobby")return se(r,Zn());if(l.t!=="login"&&l.t!=="register"&&l.t!=="resume"||n.busy)return;n.busy=!0;try{let c=await Zf(n,l);if(c.error)return se(r,{t:"authfail",m:c.error,clear:!!c.clearToken});if(r.readyState!==1)return;if(l.lobby===!0){n.pending={id:c.id,token:c.token},n.token=c.token;let u={};try{let d=Q.loadPlayerRow(c.id),f=d&&d.row.story;f&&(u={lvl:f.lvl||1,stage:f.stage||1,wpn:f.wpn||"sword"})}catch{}se(r,{...Zn(),token:c.token,sy:u});return}ec(n,c.id,c.token,"pve")}finally{n.busy=!1}}catch(c){console.error("Erreur de traitement du message",l.t,c),!n.player&&(l.t==="login"||l.t==="register"||l.t==="resume")&&se(r,{t:"authfail",m:`Erreur du serveur pendant la connexion (${c&&c.message?c.message:c}). Regardez la fen\xEAtre noire du serveur.`})}}),r.on("close",()=>{let i=n.player;os||i&&i.world.players.get(i.id)===i&&as(i)})});var rm=S(()=>{for(let r of fr.clients){if(r.isAlive===!1){r.terminate();continue}r.isAlive=!1;try{r.ping()}catch{}}},2e4);S(()=>{let r=new Set;for(let e of cs)for(let t of e.players.values())t.smHash&&r.add(t.smHash);is.prune(r)},6e4);var sm=1e3/ne.TICK_RATE,rc=w.hrtime.bigint(),nm=S(()=>{let r=w.hrtime.bigint(),e=Math.min(.1,Number(r-rc)/1e9);rc=r;for(let t of cs)try{t.tick(e)}catch(s){console.error("Erreur dans la boucle de jeu",s)}},sm),im=S(()=>{try{Q.purgeSessions(),ls.check(ei)}catch(r){console.error("Erreur de maintenance",r)}try{Q.backupIfDue()}catch(r){console.error("Erreur de copie de s\xE9curit\xE9",r)}},3e4);ls.check(ei);try{let r=Q.backupIfDue();r&&console.log("Copie de s\xE9curit\xE9 cr\xE9\xE9e :",r)}catch(r){console.error("Copie de s\xE9curit\xE9 impossible",r)}function nc(r){throw r&&r.code==="EADDRINUSE"&&(console.error(`
   ATTENTION : le port ${ne.PORT} est d\xE9j\xE0 utilis\xE9.
