@@ -94,7 +94,15 @@
 
   // nouvelle version publiée : on demande tout de suite au cache du navigateur de se mettre à jour
   try {
-    if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.update()));
+    if (navigator.serviceWorker) {
+      // une version plus récente attend son tour (fréquent dans l'app de l'écran d'accueil) : on l'active tout de suite
+      const kick = (r) => { if (r && r.waiting) r.waiting.postMessage('update'); };
+      navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => {
+        kick(r);
+        r.addEventListener('updatefound', () => { const w = r.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') kick(r); }); });
+        r.update().then(() => kick(r)).catch(() => {});
+      }));
+    }
   } catch (_) { /* tant pis */ }
   // erreurs du serveur caché : gardées pour les afficher à l'écran
   window.addEventListener('error', (e) => { if (!window.__eaServer.error && String(e.filename || '').indexOf('server') >= 0) window.__eaServer.error = String(e.message); });

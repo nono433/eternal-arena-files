@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796828300|35085959-c';
+const CACHE_VERSION = '1796828300|35085959-d';
 /** @type {string} */
 const CACHE_PREFIX = 'Eternal Story-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -21,18 +21,25 @@ const CACHEABLE_FILES = ["index.wasm","index.pck.part0","index.pck.part1","index
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
 
 self.addEventListener('install', (event) => {
-	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CACHED_FILES)));
+	// Nouvelle version : on prend les fichiers frais (pas le cache HTTP) et on s'active tout de suite,
+	// sinon l'app de l'écran d'accueil d'iPhone garde l'ancienne version indéfiniment.
+	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CACHED_FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
 	event.waitUntil(caches.keys().then(
 		function (keys) {
 			// Remove old caches.
-			return Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));
+			const old = keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME);
+			return Promise.all(old.map((key) => caches.delete(key))).then(() => old.length);
 		}
-	).then(function () {
+	).then(function (nOld) {
 		// Enable navigation preload if available.
-		return ('navigationPreload' in self.registration) ? self.registration.navigationPreload.enable() : Promise.resolve();
+		return (('navigationPreload' in self.registration) ? self.registration.navigationPreload.enable() : Promise.resolve()).then(() => nOld);
+	}).then(function (nOld) {
+		// Mise à jour (une ancienne version était là) : on prend la main et on recharge les pages ouvertes avec la nouvelle version.
+		if (!nOld) { return undefined; }
+		return self.clients.claim().then(() => self.clients.matchAll({ type: 'window' })).then((all) => Promise.all(all.map((c) => c.navigate(c.url).catch(() => null))));
 	}));
 });
 
