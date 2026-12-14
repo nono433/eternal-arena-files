@@ -3197,8 +3197,6 @@ class World {
       const d = p.lgDist * step / 0.16;
       this.walk(p, p.x + Math.cos(p.lgA) * d, p.y + Math.sin(p.lgA) * d);
       p.lgT -= dt;
-    } else if (p.sdT > 0 && this.shadowMove) {
-      this.shadowMove(p, dt);   // mode histoire : bond de l'assassin
     } else if (p.dashT > 0) {
       const sp = R.DODGE.dist / R.DODGE.dur;
       const step = Math.min(dt, p.dashT);
@@ -4349,7 +4347,6 @@ const SHRINES = [
 ];
 const NIGHT_PERIOD = 600;   // secondes : un jour complet (nuit = les 40 % de la fin)
 const isNight = () => ((Date.now() / 1000 / NIGHT_PERIOD) % 1) >= 0.6;
-const SD_CD = 4, SD_DIST = 440;   // bond de l'assassin : recharge (s) et distance (unit\u00e9s, 1 unit\u00e9 = 2 cm)
 
 const PK_SLOW = Number(__penv.EA_PK_SLOW) > 0 ? Number(__penv.EA_PK_SLOW) : 1;   // test : ralentit les sauts pour les photographier
 const PK = { GRAV: 900, JUMP: 380, STEP: 30, REACH: 340, GRAB: 130, HIGH: 100 };   // gravit\u00e9, vitesse de saut (unit\u00e9s/s), marche franchissable, hauteur d'escalade max, port\u00e9e de prise
@@ -5053,21 +5050,9 @@ class StoryWorld extends World {
     }
   }
 
-  /** Assassin : \u00ab Pas de l'ombre \u00bb - bond fulgurant en ligne droite (8 m), invuln\u00e9rable pendant le bond, blesse ceux qu'on traverse. Recharge 4 s. */
+  /** Touche Q : \u00ab Onde de soin \u00bb du Soutien (les autres classes n'ont pas de pouvoir sur cette touche). */
   shadowStep(p) {
     if (p.story.cls === 'support') return this.healWave(p);
-    if (p.story.cls !== 'assassin') return;
-    if (!this.canAct(p) || p.dashT > 0 || p.ultT > 0 || p.climb || p.air || p.sdT > 0) return;
-    if (p.sdCd > 0) return;
-    let dx = p.input.mx, dy = p.input.my;
-    if (hyp(dx, dy) < 0.1) { dx = Math.cos(p.aim); dy = Math.sin(p.aim); }
-    const l = hyp(dx, dy) || 1;
-    p.sdDx = dx / l; p.sdDy = dy / l;
-    p.sdT = 0.2; p.sdHit = new Set();
-    p.sdCd = SD_CD * (1 - Math.min(60, p.st.sp.haste) / 100);
-    p.invuln = Math.max(p.invuln, 0.32);
-    p.mStep = -1; p.mCd = 0; p.mBuf = null;
-    this.emit({ e: 'dash', id: p.id, x: p.x, y: p.y, a: Math.atan2(p.sdDy, p.sdDx), tr: 3 });
   }
 
   /** Soigne un joueur (jamais plus que sa vie max) et l'annonce par un effet. */
@@ -5092,27 +5077,7 @@ class StoryWorld extends World {
     p.ult = Math.min(100, p.ult + 8);
   }
 
-  /** D\u00e9placement du bond (appel\u00e9 par la boucle de mouvement) : petits pas pour ne jamais traverser un mur. */
-  shadowMove(p, dt) {
-    const step = Math.min(dt, p.sdT);
-    const dist = SD_DIST / 0.2 * step;
-    const n = Math.max(1, Math.ceil(dist / 30));
-    const att = this.attOf(p);
-    for (let i = 0; i < n; i++) {
-      const ox = p.x, oy = p.y;
-      this.walk(p, ox + p.sdDx * dist / n, oy + p.sdDy * dist / n);
-      for (const t of this.targetsFor(p)) {
-        if (p.sdHit.has(t.id) || t.dead) continue;
-        if (hyp(t.x - p.x, t.y - p.y) > p.r + t.r + 50) continue;
-        p.sdHit.add(t.id);
-        const dealt = this.damage(p, att, t, 1.3, { kb: 160, k: 1 });
-        if (dealt) p.ult = Math.min(100, p.ult + R.STORY.ultHit);
-      }
-      if (hyp(p.x - ox, p.y - oy) < dist / n * 0.4) { p.sdT = 0; return; }   // mur : le bond s'arr\u00eate
-    }
-    p.sdT -= dt;
-    if (p.sdT <= 0) { p.sdT = 0; this.emit({ e: 'dash', id: p.id, x: p.x, y: p.y, a: Math.atan2(p.sdDy, p.sdDx), tr: 3 }); }
-  }
+
 
   dodge(p) {
     if (p.sdT > 0) return;
