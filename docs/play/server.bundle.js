@@ -4240,6 +4240,12 @@ for (const q of SIDE_QUESTS) Object.assign(q, pickText(TEXT.SIDE[q.id]));
 for (const k of Object.keys(CHAT)) delete CHAT[k];
 Object.assign(CHAT, TEXT.CHAT);
 const CHAPTER_TEXT = { 2: TEXT.CHAPTER2 };   // chapitres suivants : ajouter ici (3: TEXT.CHAPTER3, ...)
+const CHAPTER_NAMES = { 1: 'Le Gardien oubli\u00e9', 2: 'Le Seigneur des Lames' };
+/** Titre affich\u00e9 en haut \u00e0 gauche : \u00ab Chapitre 1 - Le Gardien oubli\u00e9 \u00bb, puis \u00ab Portes r\u00e9siduelles \u00bb pour la suite rejouable. */
+function chapterName(stage) {
+  stage = Math.max(1, stage | 0);
+  return CHAPTER_NAMES[stage] ? `Chapitre ${stage}  -  ${CHAPTER_NAMES[stage]}` : `Portes r\u00e9siduelles  -  manche ${stage - Object.keys(CHAPTER_NAMES).length}`;
+}
 const _mcache = {};
 /** Missions de l'\u00e9tape (chapitre) : le chapitre 1, puis les chapitres \u00e9crits, puis les Portes r\u00e9siduelles rejouables. */
 function missionsFor(stage) {
@@ -4260,7 +4266,7 @@ const chapterDone = (stage) => byStage(TEXT.CHAPTER_DONE, stage);
 function whisper(stage, mi) { const l = byStage(TEXT.WHISPERS, stage); return l[Math.min(mi | 0, l.length - 1)] || null; }
 
 const CITY = { doors: DOORS, rooms: ROOMS, walk: WALK, lots: LOTS, bounds: [BX0, BY0, BX1, BY1], k: K };
-_l.exports = { ROOMS, DOORS, K, CITY_R, GATE, NPCS, MISSIONS, SIDE_QUESTS, CHAT, CITY, buildObstacles, walkAt, TEXT, missionsFor, nextStageLines, chapterDone, whisper };
+_l.exports = { ROOMS, DOORS, K, CITY_R, GATE, NPCS, MISSIONS, SIDE_QUESTS, CHAT, CITY, buildObstacles, walkAt, TEXT, missionsFor, nextStageLines, chapterDone, whisper, chapterName };
 
 })();});var Cl=$((Cp,Il)=>{"use strict";x();y();var __penv=w.env;(()=>{'use strict';
 // ============================================================
@@ -4785,7 +4791,7 @@ class StoryWorld extends World {
       t: 'story', night: isNight() ? 1 : 0, mk: this.curMount(p), mo: this.ownedMounts(p).length,
       ch: CHESTS.filter((c) => !(S.chests || []).includes(c.id) && hyp(p.x - c.x, p.y - c.y) < 1500).map((c) => [c.x, c.y]), chn: (S.chests || []).length, cht: CHESTS.length,
       fts: SHRINES.map((s, i) => ({ i, n: s.n, x: s.x, y: s.y, u: (S.fts || []).includes(s.id) ? 1 : 0 })),
-      diff: S.diff == null ? 1 : S.diff | 0, mount: S.mount | 0, gold: S.gold | 0, lvl: S.lvl, xp: Math.floor(S.xp), xpn: R.storyXpToNext(S.lvl), stage: S.stage, wpn: S.wpn, cls: S.cls,
+      diff: S.diff == null ? 1 : S.diff | 0, mount: S.mount | 0, gold: S.gold | 0, lvl: S.lvl, xp: Math.floor(S.xp), xpn: R.storyXpToNext(S.lvl), stage: S.stage, wpn: S.wpn, cls: S.cls, chap: City.chapterName(S.stage),
       mi: S.mi | 0, qt, qo, qx, qy, qr, qn, sq, sqn: (this.side || this.q.state !== 'idle') ? [] : sqn, left: this.monsters.size,
       tr: S.tree || {}, tp: ST.free(S.tree || {}, S.lvl, S.bonusTp), tpm: ST.pointsTotal(S.lvl, S.bonusTp), tree: (full || p._treeCls !== S.cls) ? (p._treeCls = S.cls, ST.clientInfo(S.cls)) : undefined,
       npcs: full ? City.NPCS.map((n) => ({ id: n.id, name: n.name, role: n.role, x: n.x, y: n.y, skin: n.skin, a: n.a })) : undefined,
