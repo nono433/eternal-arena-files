@@ -206,48 +206,48 @@ const NEW_SKILLS = [
 ];
 // ---------- Comp\u00e9tences du mode histoire ----------
 // Chaque classe d'histoire a 7 comp\u00e9tences qui se d\u00e9bloquent toutes seules avec le niveau d'histoire
-// (pas de point \u00e0 d\u00e9penser) et se renforcent en montant de niveau. vk = effet visuel du client \u00e0 r\u00e9utiliser.
+// (pas de point \u00e0 d\u00e9penser) et se renforcent en montant de niveau. Le client dessine un effet propre \u00e0 chaque comp\u00e9tence (identifiant \u00ab st_... \u00bb).
 const STORY_SLOT_UNLOCK = [1, 3, 5, 8, 11, 14, 18];
 const STORY_SKILLS = {
   tank: [
-    { id: 'st_quake', name: 'Onde sismique', cd: 7, cost: 20, kind: 'circle', radius: 240, mult: 2.0, stun: 0.6, kb: 260, desc: 'Frappe le sol : blesse et \u00e9tourdit les ennemis autour de toi.' },
-    { id: 'st_charge', name: 'Charge du b\u00e9lier', cd: 9, cost: 22, kind: 'lunge', dist: 320, width: 70, mult: 1.8, stun: 0.9, invuln: 0.25, desc: 'Fonce droit devant : frappe et \u00e9tourdit tout sur ton passage.' },
-    { id: 'st_roar', name: 'Cri du titan', cd: 20, cost: 25, kind: 'warcry', vk: 'warcry', dur: 7, red: 0.35, atk: 0.2, desc: '-35 % de d\u00e9g\u00e2ts subis et +20 % d\'attaque pendant 7 s.' },
-    { id: 'st_axe', name: 'Hache volante', cd: 7, cost: 24, kind: 'proj', vk: 'javelin', range: 650, speed: 950, r: 18, mult: 2.4, pr: 'javelin', pierce: true, stun: 0.5, desc: 'Lance une hache qui traverse les ennemis.' },
-    { id: 'st_stone', name: 'Peau de roc', cd: 22, cost: 30, kind: 'barrier', vk: 'barrier', dur: 8, pct: 0.3, desc: 'Un bouclier de pierre absorbe 30 % de tes PV en d\u00e9g\u00e2ts pendant 8 s.' },
-    { id: 'st_fury', name: 'Furie', cd: 26, cost: 30, kind: 'buff', vk: 'rage', dur: 8, atk: 0.45, spd: 15, desc: '+45 % d\'attaque pendant 8 s.' },
-    { id: 'st_sky', name: 'Col\u00e8re du ciel', cd: 18, cost: 45, kind: 'meteor', range: 600, radius: 260, delay: 0.8, mult: 5.0, fx: 'meteor', desc: 'Un m\u00e9t\u00e9ore s\'\u00e9crase sur la zone vis\u00e9e.' },
+    { id: 'st_quake', name: 'Onde sismique', cd: 7, cost: 20, kind: 'circle', radius: 240, mult: 3.6, stun: 0.6, kb: 260, desc: 'Frappe le sol : blesse et \u00e9tourdit les ennemis autour de toi.' },
+    { id: 'st_charge', name: 'Charge du b\u00e9lier', cd: 9, cost: 22, kind: 'lunge', dist: 320, width: 80, mult: 3.2, stun: 0.9, invuln: 0.25, desc: 'Fonce droit devant : frappe et \u00e9tourdit tout sur ton passage.' },
+    { id: 'st_roar', name: 'Cri du titan', cd: 20, cost: 25, kind: 'warcry', dur: 7, red: 0.35, atk: 0.2, desc: '-35 % de d\u00e9g\u00e2ts subis et +20 % d\'attaque pendant 7 s.' },
+    { id: 'st_axe', name: 'Hache volante', cd: 7, cost: 24, kind: 'proj', range: 650, speed: 950, r: 18, mult: 3.8, pr: 'javelin', pierce: true, stun: 0.5, desc: 'Lance une hache qui traverse les ennemis.' },
+    { id: 'st_stone', name: 'Peau de roc', cd: 22, cost: 30, kind: 'barrier', dur: 8, pct: 0.3, desc: 'Un bouclier de pierre absorbe 30 % de tes PV en d\u00e9g\u00e2ts pendant 8 s.' },
+    { id: 'st_fury', name: 'Furie', cd: 26, cost: 30, kind: 'buff', dur: 8, atk: 0.45, spd: 15, desc: '+45 % d\'attaque pendant 8 s.' },
+    { id: 'st_sky', name: 'Col\u00e8re du ciel', cd: 18, cost: 45, kind: 'meteor', range: 600, radius: 260, delay: 0.8, mult: 9.0, fx: 'meteor', desc: 'Un m\u00e9t\u00e9ore s\'\u00e9crase sur la zone vis\u00e9e.' },
   ],
   mage: [
-    { id: 'st_bolts', name: 'Traits d\'arcane', cd: 4, cost: 18, kind: 'proj', vk: 'salvo', range: 720, speed: 900, r: 12, aoe: 70, mult: 1.3, count: 3, spread: 0.2, pr: 'bolt', desc: 'Trois traits d\'arcane explosifs en \u00e9ventail.' },
-    { id: 'st_frost', name: 'Nova de givre', cd: 9, cost: 28, kind: 'circle', vk: 'frost', radius: 250, mult: 1.8, slow: 0.45, slowT: 3, desc: 'Une onde de glace blesse et ralentit les ennemis autour de toi.' },
+    { id: 'st_bolts', name: 'Traits d\'arcane', cd: 4, cost: 18, kind: 'proj', range: 720, speed: 900, r: 12, aoe: 70, mult: 1.6, count: 3, spread: 0.2, pr: 'bolt', desc: 'Trois traits d\'arcane explosifs en \u00e9ventail.' },
+    { id: 'st_frost', name: 'Nova de givre', cd: 9, cost: 28, kind: 'circle', radius: 250, mult: 2.8, slow: 0.45, slowT: 3, desc: 'Une onde de glace blesse et ralentit les ennemis autour de toi.' },
     { id: 'st_blink', name: 'Pas de l\'ombre', cd: 8, cost: 18, kind: 'blink', dist: 320, invuln: 0.35, desc: 'Te t\u00e9l\u00e9porte vers l\'endroit vis\u00e9.' },
-    { id: 'st_fire', name: 'Boule de feu', cd: 6, cost: 30, kind: 'proj', vk: 'fireball', range: 820, speed: 760, r: 18, aoe: 140, mult: 3.2, pr: 'fireball', desc: 'Une boule de feu qui explose \u00e0 l\'impact.' },
-    { id: 'st_mana', name: 'Bouclier de mana', cd: 22, cost: 30, kind: 'barrier', vk: 'barrier', dur: 8, pct: 0.3, desc: 'Un bouclier magique absorbe 30 % de tes PV en d\u00e9g\u00e2ts pendant 8 s.' },
-    { id: 'st_surge', name: 'Surcharge arcanique', cd: 26, cost: 30, kind: 'buff', vk: 'rage', dur: 8, atk: 0.45, spd: 10, desc: '+45 % d\'attaque pendant 8 s.' },
-    { id: 'st_comet', name: 'Pluie de com\u00e8tes', cd: 16, cost: 45, kind: 'meteor', range: 650, radius: 260, delay: 0.8, mult: 5.2, fx: 'meteor', desc: 'Des com\u00e8tes s\'abattent sur la zone vis\u00e9e.' },
+    { id: 'st_fire', name: 'Boule de feu', cd: 6, cost: 30, kind: 'proj', range: 820, speed: 760, r: 18, aoe: 140, mult: 4.6, pr: 'fireball', desc: 'Une boule de feu qui explose \u00e0 l\'impact.' },
+    { id: 'st_mana', name: 'Bouclier de mana', cd: 22, cost: 30, kind: 'barrier', dur: 8, pct: 0.3, desc: 'Un bouclier magique absorbe 30 % de tes PV en d\u00e9g\u00e2ts pendant 8 s.' },
+    { id: 'st_surge', name: 'Surcharge arcanique', cd: 26, cost: 30, kind: 'buff', dur: 8, atk: 0.45, spd: 10, desc: '+45 % d\'attaque pendant 8 s.' },
+    { id: 'st_comet', name: 'Pluie de com\u00e8tes', cd: 16, cost: 45, kind: 'meteor', range: 650, radius: 260, delay: 0.8, mult: 9.0, fx: 'meteor', desc: 'Des com\u00e8tes s\'abattent sur la zone vis\u00e9e.' },
   ],
   archer: [
-    { id: 'st_volley', name: 'Vol\u00e9e', cd: 5, cost: 22, kind: 'proj', vk: 'volley', range: 780, speed: 1000, r: 9, mult: 1.1, count: 5, spread: 0.15, pr: 'arrow', pierce: true, desc: 'Cinq fl\u00e8ches per\u00e7antes en \u00e9ventail.' },
+    { id: 'st_volley', name: 'Vol\u00e9e', cd: 5, cost: 22, kind: 'proj', range: 780, speed: 1000, r: 9, mult: 1.3, count: 5, spread: 0.15, pr: 'arrow', pierce: true, desc: 'Cinq fl\u00e8ches per\u00e7antes en \u00e9ventail.' },
     { id: 'st_leap', name: 'Bond arri\u00e8re', cd: 9, cost: 20, kind: 'blink', dist: 300, back: true, invuln: 0.3, slow: 0.4, slowT: 2, slowR: 210, desc: 'Bondit en arri\u00e8re et ralentit les ennemis proches.' },
-    { id: 'st_snipe', name: 'Fl\u00e8che per\u00e7ante', cd: 9, cost: 28, kind: 'proj', vk: 'snipe', range: 1100, speed: 1500, r: 10, mult: 4.5, pr: 'arrow', pierce: true, crit: true, desc: 'Une fl\u00e8che \u00e0 tr\u00e8s longue port\u00e9e : coup critique garanti.' },
-    { id: 'st_trap', name: 'Pi\u00e8ge de glace', cd: 11, cost: 25, kind: 'circle', vk: 'frost', radius: 230, mult: 1.4, slow: 0.5, slowT: 3, desc: 'G\u00e8le le sol autour de toi : blesse et ralentit les ennemis.' },
-    { id: 'st_focus', name: '\u0152il de faucon', cd: 24, cost: 30, kind: 'buff', vk: 'rage', dur: 8, atk: 0.4, spd: 20, desc: '+40 % d\'attaque pendant 8 s.' },
+    { id: 'st_snipe', name: 'Fl\u00e8che per\u00e7ante', cd: 9, cost: 28, kind: 'proj', range: 1100, speed: 1500, r: 10, mult: 5.5, pr: 'arrow', pierce: true, crit: true, desc: 'Une fl\u00e8che \u00e0 tr\u00e8s longue port\u00e9e : coup critique garanti.' },
+    { id: 'st_trap', name: 'Pi\u00e8ge de glace', cd: 11, cost: 25, kind: 'circle', radius: 230, mult: 2.4, slow: 0.5, slowT: 3, desc: 'G\u00e8le le sol autour de toi : blesse et ralentit les ennemis.' },
+    { id: 'st_focus', name: '\u0152il de faucon', cd: 24, cost: 30, kind: 'buff', dur: 8, atk: 0.4, spd: 20, desc: '+40 % d\'attaque pendant 8 s.' },
     { id: 'st_bandage', name: 'Bandage', cd: 24, cost: 35, kind: 'heal', pct: 0.3, desc: 'Rend 30 % de tes PV.' },
-    { id: 'st_rain', name: 'Pluie de fl\u00e8ches', cd: 14, cost: 40, kind: 'meteor', range: 650, radius: 250, delay: 0.6, mult: 4.2, fx: 'rain', desc: 'Une pluie de fl\u00e8ches s\'abat sur la zone vis\u00e9e.' },
+    { id: 'st_rain', name: 'Pluie de fl\u00e8ches', cd: 14, cost: 40, kind: 'meteor', range: 650, radius: 250, delay: 0.6, mult: 7.0, fx: 'rain', desc: 'Une pluie de fl\u00e8ches s\'abat sur la zone vis\u00e9e.' },
   ],
   support: [
-    { id: 'st_light', name: '\u00c9clats de lumi\u00e8re', cd: 4, cost: 16, kind: 'proj', vk: 'salvo', range: 700, speed: 850, r: 12, aoe: 60, mult: 1.0, count: 3, spread: 0.18, pr: 'bolt', desc: 'Trois \u00e9clats de lumi\u00e8re en \u00e9ventail.' },
-    { id: 'st_prayer', name: 'Pri\u00e8re de soin', cd: 14, cost: 30, kind: 'heal', pct: 0.35, desc: 'Rend 35 % de tes PV.' },
-    { id: 'st_halo', name: 'Halo sacr\u00e9', cd: 9, cost: 25, kind: 'circle', radius: 260, mult: 1.5, slow: 0.35, slowT: 2, desc: 'Un cercle de lumi\u00e8re blesse et ralentit les ennemis autour de toi.' },
-    { id: 'st_ward', name: 'B\u00e9n\u00e9diction', cd: 20, cost: 30, kind: 'barrier', vk: 'barrier', dur: 8, pct: 0.3, desc: 'Une protection divine absorbe 30 % de tes PV en d\u00e9g\u00e2ts pendant 8 s.' },
+    { id: 'st_light', name: '\u00c9clats de lumi\u00e8re', cd: 4, cost: 16, kind: 'proj', range: 700, speed: 850, r: 12, aoe: 60, mult: 1.3, count: 3, spread: 0.18, pr: 'bolt', desc: 'Trois \u00e9clats de lumi\u00e8re en \u00e9ventail.' },
+    { id: 'st_prayer', name: 'Pri\u00e8re de soin', cd: 14, cost: 30, kind: 'heal', pct: 0.35, party: 650, desc: 'Rend 35 % de leurs PV \u00e0 toi et \u00e0 tes alli\u00e9s proches.' },
+    { id: 'st_halo', name: 'Halo sacr\u00e9', cd: 9, cost: 25, kind: 'circle', radius: 260, mult: 2.6, slow: 0.35, slowT: 2, desc: 'Un cercle de lumi\u00e8re blesse et ralentit les ennemis autour de toi.' },
+    { id: 'st_ward', name: 'B\u00e9n\u00e9diction', cd: 20, cost: 30, kind: 'barrier', dur: 8, pct: 0.3, desc: 'Une protection divine absorbe 30 % de tes PV en d\u00e9g\u00e2ts pendant 8 s.' },
     { id: 'st_step', name: 'Pas de lumi\u00e8re', cd: 8, cost: 18, kind: 'blink', dist: 300, invuln: 0.35, desc: 'Te t\u00e9l\u00e9porte vers l\'endroit vis\u00e9.' },
-    { id: 'st_hymn', name: 'Hymne de courage', cd: 22, cost: 30, kind: 'warcry', vk: 'warcry', dur: 8, red: 0.3, atk: 0.25, desc: '-30 % de d\u00e9g\u00e2ts subis et +25 % d\'attaque pendant 8 s.' },
-    { id: 'st_judge', name: 'Jugement', cd: 16, cost: 45, kind: 'meteor', range: 620, radius: 260, delay: 0.7, mult: 4.6, fx: 'meteor', desc: 'Une colonne de lumi\u00e8re frappe la zone vis\u00e9e.' },
+    { id: 'st_hymn', name: 'Hymne de courage', cd: 22, cost: 30, kind: 'warcry', dur: 8, red: 0.3, atk: 0.25, desc: '-30 % de d\u00e9g\u00e2ts subis et +25 % d\'attaque pendant 8 s.' },
+    { id: 'st_judge', name: 'Jugement', cd: 16, cost: 45, kind: 'meteor', range: 620, radius: 260, delay: 0.7, mult: 7.5, fx: 'meteor', desc: 'Une colonne de lumi\u00e8re frappe la zone vis\u00e9e.' },
   ],
 };
-/** Rang d'une comp\u00e9tence d'histoire : 1 au d\u00e9blocage, +1 tous les 2 niveaux d'histoire. */
-const storySkillRank = (lvl, slot) => ((lvl | 0) < STORY_SLOT_UNLOCK[slot] ? 0 : 1 + Math.floor(((lvl | 0) - STORY_SLOT_UNLOCK[slot]) / 2));
+/** Rang d'une comp\u00e9tence d'histoire : 1 au d\u00e9blocage, +1 tous les 3 niveaux d'histoire (+10 % d'efficacit\u00e9 par rang). */
+const storySkillRank = (lvl, slot) => ((lvl | 0) < STORY_SLOT_UNLOCK[slot] ? 0 : 1 + Math.floor(((lvl | 0) - STORY_SLOT_UNLOCK[slot]) / 3));
 const SKILL_DEFS = {};
 for (const sk of SKILLS) SKILL_DEFS[sk.id] = sk;
 for (const sk of NEW_SKILLS) SKILL_DEFS[sk.id] = sk;
@@ -1687,7 +1687,7 @@ class Player {
   me() {
     return {
       sy: { lvl: this.story.lvl, stage: this.story.stage, wpn: this.story.wpn, cls: this.story.cls },
-      ssk: this.inStory ? { k: this.storyKit().map((sk) => sk.id), n: this.storyKit().map((sk) => sk.name), d: this.storyKit().map((sk) => sk.desc), c: this.storyKit().map((sk) => sk.cd), u: R.STORY_SLOT_UNLOCK, r: this.storyRanks() } : undefined,
+      ssk: this.inStory ? { k: this.storyKit().map((sk) => sk.id), n: this.storyKit().map((sk) => sk.name), d: this.storyKit().map((sk) => sk.desc), c: this.storyKit().map((sk) => sk.cd), e: this.storyKit().map((sk) => sk.cost), u: R.STORY_SLOT_UNLOCK, r: this.storyRanks() } : undefined,
       id: this.id, name: this.name, level: this.level, xp: Math.floor(this.xp), xpn: R.xpToNext(this.level),
       gold: this.gold, crystals: this.crystals, materials: this.materials, stones: this.stones, relics: this.relics,
       potions: this.potions, adren: this.adren, plates: this.plates, rations: this.rations, drinks: this.drinks, sp: this.skillPoints, skills: this.skills,
@@ -2275,11 +2275,11 @@ class World {
     const a = p.aim;
     switch (sk.kind) {
       case 'cone':
-        this.emit({ e: 'sk', k: sk.vk || sk.id, id: p.id, x: p.x, y: p.y, a, r: sk.range, arc: sk.arc, tr: tier });
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: sk.range, arc: sk.arc, tr: tier });
         for (const t of this.targetsFor(p)) if (this.inCone(p.x, p.y, a, sk.range, sk.arc, t)) this.damage(p, att, t, sk.mult * rm, { kb: 260, parry: true });
         break;
       case 'circle':
-        this.emit({ e: 'sk', k: sk.vk || sk.id, id: p.id, x: p.x, y: p.y, a, r: sk.radius * rs, tr: tier });
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: sk.radius * rs, tr: tier });
         for (const t of this.targetsFor(p)) {
           if (hyp(t.x - p.x, t.y - p.y) <= sk.radius * rs + t.r) {
             const dealt = this.damage(p, att, t, sk.mult * rm, { kb: sk.kb || 200 });
@@ -2294,7 +2294,7 @@ class World {
         // une ou plusieurs fl\u00e8ches / projectiles en \u00e9ventail
         const n = (sk.count || 1) + (sk.count > 1 && tier >= 4 ? 1 : 0), spread = sk.spread || 0;   // palier Ma\u00eetre : une salve de plus
         const a2 = sk.crit ? { ...att, crit: 100 } : att; // \u00ab Tir pr\u00e9cis \u00bb : critique garanti
-        this.emit({ e: 'sk', k: sk.vk || sk.id, id: p.id, x: p.x, y: p.y, a, r: 0, tr: tier });
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: 0, tr: tier });
         for (let i = 0; i < n; i++) {
           this.spawnProjectile(p, a2, {
             a: a + (i - (n - 1) / 2) * spread, speed: sk.speed, range: sk.range, r: sk.r, aoe: sk.aoe ? sk.aoe * rs : sk.aoe, mult: sk.mult * rm, tier,
@@ -2306,24 +2306,24 @@ class World {
       case 'heal': {
         const pct = Math.min(0.85, (sk.pct + (rank - 1) * 0.005) * (1 + 0.05 * tb));
         p.hp = Math.min(p.maxHp, p.hp + p.maxHp * pct);
-        this.emit({ e: 'heal', id: p.id, x: p.x, y: p.y, tr: tier });
+        this.emit({ e: 'heal', id: p.id, x: p.x, y: p.y, tr: tier, k: sk.id });
         break;
       }
       case 'buff':
         p.rageT = sk.dur * (1 + 0.05 * tb);
         p.rageAtk = sk.atk * (1 + 0.02 * (rank - 1));
-        this.emit({ e: 'sk', k: sk.vk || sk.id, id: p.id, x: p.x, y: p.y, a, r: 90, tr: tier });
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: 90, tr: tier });
         break;
       case 'warcry':
         p.warT = sk.dur * (1 + 0.05 * tb);
         p.warRed = Math.min(0.6, sk.red + 0.004 * (rank - 1));
         p.warAtk = sk.atk * (1 + 0.02 * (rank - 1));
-        this.emit({ e: 'sk', k: sk.vk || sk.id, id: p.id, x: p.x, y: p.y, a, r: 130, tr: tier });
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: 130, tr: tier });
         break;
       case 'barrier':
         p.shield = p.maxHp * Math.min(0.8, sk.pct + (rank - 1) * 0.006);
         p.shieldT = sk.dur * (1 + 0.05 * tb);
-        this.emit({ e: 'sk', k: sk.vk || sk.id, id: p.id, x: p.x, y: p.y, a, r: 70, tr: tier });
+        this.emit({ e: 'sk', k: sk.id, id: p.id, x: p.x, y: p.y, a, r: 70, tr: tier });
         break;
       case 'meteor': {
         const d = clamp(Number(dist) || sk.range * 0.6, 60, sk.range);
@@ -2343,7 +2343,7 @@ class World {
         if (dc > lim) { nx *= lim / dc; ny *= lim / dc; }
         this.walkLine(p, nx, ny); nx = p.x; ny = p.y;
         p.invuln = Math.max(p.invuln, sk.invuln || 0);
-        this.emit({ e: 'blink', id: p.id, x: sx, y: sy, x2: nx, y2: ny, k: sk.vk || sk.id, tr: tier });
+        this.emit({ e: 'blink', id: p.id, x: sx, y: sy, x2: nx, y2: ny, k: sk.id, tr: tier });
         if (sk.blast && hyp(sx, sy) >= C.SAFE_RADIUS) {           // \u00ab Saut de recul \u00bb : explosion au point de d\u00e9part
           this.emit({ e: 'boom', x: sx, y: sy, r: sk.blast, k: 'shell' });
           for (const t of this.targetsFor(p)) {
@@ -2372,7 +2372,7 @@ class World {
         }
         this.walkLine(p, nx, ny);
         p.invuln = Math.max(p.invuln, sk.invuln || 0);
-        this.emit({ e: 'blink', id: p.id, x: sx, y: sy, x2: p.x, y2: p.y, k: sk.vk || sk.id });
+        this.emit({ e: 'blink', id: p.id, x: sx, y: sy, x2: p.x, y2: p.y, k: sk.id });
         break;
       }
       default: break;
@@ -5167,6 +5167,15 @@ class StoryWorld extends World {
     p.skills = { [sk.id]: rank };
     p.level = 9999;   // la v\u00e9rification du niveau des ar\u00e8nes ne s'applique pas ici
     try { super.castSkill(p, idx, dist); } finally { p.skills = sv.skills; p.level = sv.level; }
+    // Pri\u00e8re de soin : soigne aussi les alli\u00e9s proches (\u00e0 plusieurs)
+    if (sk.party && p.cds[idx] > before && this.multi) {
+      for (const q of this.players.values()) {
+        if (q === p || !q.alive || hyp(q.x - p.x, q.y - p.y) > sk.party) continue;
+        q.hp = Math.min(q.maxHp, q.hp + q.maxHp * sk.pct * (1 + (p.pas.heal || 0)));
+        q.dirty = true; q.meDirty = true;
+        this.emit({ e: 'heal', id: q.id, x: q.x, y: q.y, tr: 1, k: sk.id });
+      }
+    }
     if (p.cds[idx] > before) p.ult = Math.min(100, p.ult + R.STORY.ultSkill);
   }
 
