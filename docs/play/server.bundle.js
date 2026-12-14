@@ -1,7 +1,1062 @@
 "use strict";(()=>{var ic=Object.create;var mr=Object.defineProperty;var ac=Object.getOwnPropertyDescriptor;var oc=Object.getOwnPropertyNames;var lc=Object.getPrototypeOf,cc=Object.prototype.hasOwnProperty;var ie=(r,e,t)=>()=>{if(t)throw t[0];try{return r&&(e=r(r=0)),e}catch(s){throw t=[s],s}};var $=(r,e)=>()=>{try{return e||r((e={exports:{}}).exports,e),e.exports}catch(t){throw e=0,t}},it=(r,e)=>{for(var t in e)mr(r,t,{get:e[t],enumerable:!0})},ri=(r,e,t,s)=>{if(e&&typeof e=="object"||typeof e=="function")for(let n of oc(e))!cc.call(r,n)&&n!==t&&mr(r,n,{get:()=>e[n],enumerable:!(s=ac(e,n))||s.enumerable});return r};var ds=(r,e,t)=>(t=r!=null?ic(lc(r)):{},ri(e||!r||!r.__esModule?mr(t,"default",{value:r,enumerable:!0}):t,r)),de=r=>ri(mr({},"__esModule",{value:!0}),r);var si,uc,dc,hc,om,S,_,L,y=ie(()=>{si=r=>(...e)=>{let t=r(...e);return{id:t,unref(){return this},ref(){return this},[Symbol.toPrimitive](){return t}}},uc=globalThis.setInterval.bind(globalThis),dc=globalThis.setTimeout.bind(globalThis),hc=globalThis.clearInterval.bind(globalThis),om=globalThis.clearTimeout.bind(globalThis),S=si(uc),_=si(dc),L=r=>hc(r&&r.id!==void 0?r.id:r)});var ai=$(pr=>{"use strict";x();y();pr.byteLength=mc;pr.toByteArray=gc;pr.fromByteArray=bc;var Ie=[],be=[],fc=typeof Uint8Array<"u"?Uint8Array:Array,hs="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";for(at=0,ni=hs.length;at<ni;++at)Ie[at]=hs[at],be[hs.charCodeAt(at)]=at;var at,ni;be[45]=62;be[95]=63;function ii(r){var e=r.length;if(e%4>0)throw new Error("Invalid string. Length must be a multiple of 4");var t=r.indexOf("=");t===-1&&(t=e);var s=t===e?0:4-t%4;return[t,s]}function mc(r){var e=ii(r),t=e[0],s=e[1];return(t+s)*3/4-s}function pc(r,e,t){return(e+t)*3/4-t}function gc(r){var e,t=ii(r),s=t[0],n=t[1],i=new fc(pc(r,s,n)),a=0,o=n>0?s-4:s,l;for(l=0;l<o;l+=4)e=be[r.charCodeAt(l)]<<18|be[r.charCodeAt(l+1)]<<12|be[r.charCodeAt(l+2)]<<6|be[r.charCodeAt(l+3)],i[a++]=e>>16&255,i[a++]=e>>8&255,i[a++]=e&255;return n===2&&(e=be[r.charCodeAt(l)]<<2|be[r.charCodeAt(l+1)]>>4,i[a++]=e&255),n===1&&(e=be[r.charCodeAt(l)]<<10|be[r.charCodeAt(l+1)]<<4|be[r.charCodeAt(l+2)]>>2,i[a++]=e>>8&255,i[a++]=e&255),i}function yc(r){return Ie[r>>18&63]+Ie[r>>12&63]+Ie[r>>6&63]+Ie[r&63]}function xc(r,e,t){for(var s,n=[],i=e;i<t;i+=3)s=(r[i]<<16&16711680)+(r[i+1]<<8&65280)+(r[i+2]&255),n.push(yc(s));return n.join("")}function bc(r){for(var e,t=r.length,s=t%3,n=[],i=16383,a=0,o=t-s;a<o;a+=i)n.push(xc(r,a,a+i>o?o:a+i));return s===1?(e=r[t-1],n.push(Ie[e>>2]+Ie[e<<4&63]+"==")):s===2&&(e=(r[t-2]<<8)+r[t-1],n.push(Ie[e>>10]+Ie[e>>4&63]+Ie[e<<2&63]+"=")),n.join("")}});var oi=$(fs=>{x();y();fs.read=function(r,e,t,s,n){var i,a,o=n*8-s-1,l=(1<<o)-1,c=l>>1,u=-7,d=t?n-1:0,f=t?-1:1,h=r[e+d];for(d+=f,i=h&(1<<-u)-1,h>>=-u,u+=o;u>0;i=i*256+r[e+d],d+=f,u-=8);for(a=i&(1<<-u)-1,i>>=-u,u+=s;u>0;a=a*256+r[e+d],d+=f,u-=8);if(i===0)i=1-c;else{if(i===l)return a?NaN:(h?-1:1)*(1/0);a=a+Math.pow(2,s),i=i-c}return(h?-1:1)*a*Math.pow(2,i-s)};fs.write=function(r,e,t,s,n,i){var a,o,l,c=i*8-n-1,u=(1<<c)-1,d=u>>1,f=n===23?Math.pow(2,-24)-Math.pow(2,-77):0,h=s?0:i-1,m=s?1:-1,g=e<0||e===0&&1/e<0?1:0;for(e=Math.abs(e),isNaN(e)||e===1/0?(o=isNaN(e)?1:0,a=u):(a=Math.floor(Math.log(e)/Math.LN2),e*(l=Math.pow(2,-a))<1&&(a--,l*=2),a+d>=1?e+=f/l:e+=f*Math.pow(2,1-d),e*l>=2&&(a++,l/=2),a+d>=u?(o=0,a=u):a+d>=1?(o=(e*l-1)*Math.pow(2,n),a=a+d):(o=e*Math.pow(2,d-1)*Math.pow(2,n),a=0));n>=8;r[t+h]=o&255,h+=m,o/=256,n-=8);for(a=a<<n|o,c+=n;c>0;r[t+h]=a&255,h+=m,a/=256,c-=8);r[t+h-m]|=g*128}});var Es=$(Et=>{"use strict";x();y();var ms=ai(),wt=oi(),li=typeof Symbol=="function"&&typeof Symbol.for=="function"?Symbol.for("nodejs.util.inspect.custom"):null;Et.Buffer=p;Et.SlowBuffer=vc;Et.INSPECT_MAX_BYTES=50;var gr=2147483647;Et.kMaxLength=gr;p.TYPED_ARRAY_SUPPORT=wc();!p.TYPED_ARRAY_SUPPORT&&typeof console<"u"&&typeof console.error=="function"&&console.error("This browser lacks typed array (Uint8Array) support which is required by `buffer` v5.x. Use `buffer` v4.x if you require old browser support.");function wc(){try{let r=new Uint8Array(1),e={foo:function(){return 42}};return Object.setPrototypeOf(e,Uint8Array.prototype),Object.setPrototypeOf(r,e),r.foo()===42}catch{return!1}}Object.defineProperty(p.prototype,"parent",{enumerable:!0,get:function(){if(p.isBuffer(this))return this.buffer}});Object.defineProperty(p.prototype,"offset",{enumerable:!0,get:function(){if(p.isBuffer(this))return this.byteOffset}});function Ye(r){if(r>gr)throw new RangeError('The value "'+r+'" is invalid for option "size"');let e=new Uint8Array(r);return Object.setPrototypeOf(e,p.prototype),e}function p(r,e,t){if(typeof r=="number"){if(typeof e=="string")throw new TypeError('The "string" argument must be of type string. Received type number');return xs(r)}return hi(r,e,t)}p.poolSize=8192;function hi(r,e,t){if(typeof r=="string")return Ec(r,e);if(ArrayBuffer.isView(r))return Tc(r);if(r==null)throw new TypeError("The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type "+typeof r);if(Ce(r,ArrayBuffer)||r&&Ce(r.buffer,ArrayBuffer)||typeof SharedArrayBuffer<"u"&&(Ce(r,SharedArrayBuffer)||r&&Ce(r.buffer,SharedArrayBuffer)))return gs(r,e,t);if(typeof r=="number")throw new TypeError('The "value" argument must not be of type number. Received type number');let s=r.valueOf&&r.valueOf();if(s!=null&&s!==r)return p.from(s,e,t);let n=kc(r);if(n)return n;if(typeof Symbol<"u"&&Symbol.toPrimitive!=null&&typeof r[Symbol.toPrimitive]=="function")return p.from(r[Symbol.toPrimitive]("string"),e,t);throw new TypeError("The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type "+typeof r)}p.from=function(r,e,t){return hi(r,e,t)};Object.setPrototypeOf(p.prototype,Uint8Array.prototype);Object.setPrototypeOf(p,Uint8Array);function fi(r){if(typeof r!="number")throw new TypeError('"size" argument must be of type number');if(r<0)throw new RangeError('The value "'+r+'" is invalid for option "size"')}function Mc(r,e,t){return fi(r),r<=0?Ye(r):e!==void 0?typeof t=="string"?Ye(r).fill(e,t):Ye(r).fill(e):Ye(r)}p.alloc=function(r,e,t){return Mc(r,e,t)};function xs(r){return fi(r),Ye(r<0?0:bs(r)|0)}p.allocUnsafe=function(r){return xs(r)};p.allocUnsafeSlow=function(r){return xs(r)};function Ec(r,e){if((typeof e!="string"||e==="")&&(e="utf8"),!p.isEncoding(e))throw new TypeError("Unknown encoding: "+e);let t=mi(r,e)|0,s=Ye(t),n=s.write(r,e);return n!==t&&(s=s.slice(0,n)),s}function ps(r){let e=r.length<0?0:bs(r.length)|0,t=Ye(e);for(let s=0;s<e;s+=1)t[s]=r[s]&255;return t}function Tc(r){if(Ce(r,Uint8Array)){let e=new Uint8Array(r);return gs(e.buffer,e.byteOffset,e.byteLength)}return ps(r)}function gs(r,e,t){if(e<0||r.byteLength<e)throw new RangeError('"offset" is outside of buffer bounds');if(r.byteLength<e+(t||0))throw new RangeError('"length" is outside of buffer bounds');let s;return e===void 0&&t===void 0?s=new Uint8Array(r):t===void 0?s=new Uint8Array(r,e):s=new Uint8Array(r,e,t),Object.setPrototypeOf(s,p.prototype),s}function kc(r){if(p.isBuffer(r)){let e=bs(r.length)|0,t=Ye(e);return t.length===0||r.copy(t,0,0,e),t}if(r.length!==void 0)return typeof r.length!="number"||Ms(r.length)?Ye(0):ps(r);if(r.type==="Buffer"&&Array.isArray(r.data))return ps(r.data)}function bs(r){if(r>=gr)throw new RangeError("Attempt to allocate Buffer larger than maximum size: 0x"+gr.toString(16)+" bytes");return r|0}function vc(r){return+r!=r&&(r=0),p.alloc(+r)}p.isBuffer=function(e){return e!=null&&e._isBuffer===!0&&e!==p.prototype};p.compare=function(e,t){if(Ce(e,Uint8Array)&&(e=p.from(e,e.offset,e.byteLength)),Ce(t,Uint8Array)&&(t=p.from(t,t.offset,t.byteLength)),!p.isBuffer(e)||!p.isBuffer(t))throw new TypeError('The "buf1", "buf2" arguments must be one of type Buffer or Uint8Array');if(e===t)return 0;let s=e.length,n=t.length;for(let i=0,a=Math.min(s,n);i<a;++i)if(e[i]!==t[i]){s=e[i],n=t[i];break}return s<n?-1:n<s?1:0};p.isEncoding=function(e){switch(String(e).toLowerCase()){case"hex":case"utf8":case"utf-8":case"ascii":case"latin1":case"binary":case"base64":case"ucs2":case"ucs-2":case"utf16le":case"utf-16le":return!0;default:return!1}};p.concat=function(e,t){if(!Array.isArray(e))throw new TypeError('"list" argument must be an Array of Buffers');if(e.length===0)return p.alloc(0);let s;if(t===void 0)for(t=0,s=0;s<e.length;++s)t+=e[s].length;let n=p.allocUnsafe(t),i=0;for(s=0;s<e.length;++s){let a=e[s];if(Ce(a,Uint8Array))i+a.length>n.length?(p.isBuffer(a)||(a=p.from(a)),a.copy(n,i)):Uint8Array.prototype.set.call(n,a,i);else if(p.isBuffer(a))a.copy(n,i);else throw new TypeError('"list" argument must be an Array of Buffers');i+=a.length}return n};function mi(r,e){if(p.isBuffer(r))return r.length;if(ArrayBuffer.isView(r)||Ce(r,ArrayBuffer))return r.byteLength;if(typeof r!="string")throw new TypeError('The "string" argument must be one of type string, Buffer, or ArrayBuffer. Received type '+typeof r);let t=r.length,s=arguments.length>2&&arguments[2]===!0;if(!s&&t===0)return 0;let n=!1;for(;;)switch(e){case"ascii":case"latin1":case"binary":return t;case"utf8":case"utf-8":return ys(r).length;case"ucs2":case"ucs-2":case"utf16le":case"utf-16le":return t*2;case"hex":return t>>>1;case"base64":return Ti(r).length;default:if(n)return s?-1:ys(r).length;e=(""+e).toLowerCase(),n=!0}}p.byteLength=mi;function Sc(r,e,t){let s=!1;if((e===void 0||e<0)&&(e=0),e>this.length||((t===void 0||t>this.length)&&(t=this.length),t<=0)||(t>>>=0,e>>>=0,t<=e))return"";for(r||(r="utf8");;)switch(r){case"hex":return Pc(this,e,t);case"utf8":case"utf-8":return gi(this,e,t);case"ascii":return Cc(this,e,t);case"latin1":case"binary":return Dc(this,e,t);case"base64":return Nc(this,e,t);case"ucs2":case"ucs-2":case"utf16le":case"utf-16le":return Bc(this,e,t);default:if(s)throw new TypeError("Unknown encoding: "+r);r=(r+"").toLowerCase(),s=!0}}p.prototype._isBuffer=!0;function ot(r,e,t){let s=r[e];r[e]=r[t],r[t]=s}p.prototype.swap16=function(){let e=this.length;if(e%2!==0)throw new RangeError("Buffer size must be a multiple of 16-bits");for(let t=0;t<e;t+=2)ot(this,t,t+1);return this};p.prototype.swap32=function(){let e=this.length;if(e%4!==0)throw new RangeError("Buffer size must be a multiple of 32-bits");for(let t=0;t<e;t+=4)ot(this,t,t+3),ot(this,t+1,t+2);return this};p.prototype.swap64=function(){let e=this.length;if(e%8!==0)throw new RangeError("Buffer size must be a multiple of 64-bits");for(let t=0;t<e;t+=8)ot(this,t,t+7),ot(this,t+1,t+6),ot(this,t+2,t+5),ot(this,t+3,t+4);return this};p.prototype.toString=function(){let e=this.length;return e===0?"":arguments.length===0?gi(this,0,e):Sc.apply(this,arguments)};p.prototype.toLocaleString=p.prototype.toString;p.prototype.equals=function(e){if(!p.isBuffer(e))throw new TypeError("Argument must be a Buffer");return this===e?!0:p.compare(this,e)===0};p.prototype.inspect=function(){let e="",t=Et.INSPECT_MAX_BYTES;return e=this.toString("hex",0,t).replace(/(.{2})/g,"$1 ").trim(),this.length>t&&(e+=" ... "),"<Buffer "+e+">"};li&&(p.prototype[li]=p.prototype.inspect);p.prototype.compare=function(e,t,s,n,i){if(Ce(e,Uint8Array)&&(e=p.from(e,e.offset,e.byteLength)),!p.isBuffer(e))throw new TypeError('The "target" argument must be one of type Buffer or Uint8Array. Received type '+typeof e);if(t===void 0&&(t=0),s===void 0&&(s=e?e.length:0),n===void 0&&(n=0),i===void 0&&(i=this.length),t<0||s>e.length||n<0||i>this.length)throw new RangeError("out of range index");if(n>=i&&t>=s)return 0;if(n>=i)return-1;if(t>=s)return 1;if(t>>>=0,s>>>=0,n>>>=0,i>>>=0,this===e)return 0;let a=i-n,o=s-t,l=Math.min(a,o),c=this.slice(n,i),u=e.slice(t,s);for(let d=0;d<l;++d)if(c[d]!==u[d]){a=c[d],o=u[d];break}return a<o?-1:o<a?1:0};function pi(r,e,t,s,n){if(r.length===0)return-1;if(typeof t=="string"?(s=t,t=0):t>2147483647?t=2147483647:t<-2147483648&&(t=-2147483648),t=+t,Ms(t)&&(t=n?0:r.length-1),t<0&&(t=r.length+t),t>=r.length){if(n)return-1;t=r.length-1}else if(t<0)if(n)t=0;else return-1;if(typeof e=="string"&&(e=p.from(e,s)),p.isBuffer(e))return e.length===0?-1:ci(r,e,t,s,n);if(typeof e=="number")return e=e&255,typeof Uint8Array.prototype.indexOf=="function"?n?Uint8Array.prototype.indexOf.call(r,e,t):Uint8Array.prototype.lastIndexOf.call(r,e,t):ci(r,[e],t,s,n);throw new TypeError("val must be string, number or Buffer")}function ci(r,e,t,s,n){let i=1,a=r.length,o=e.length;if(s!==void 0&&(s=String(s).toLowerCase(),s==="ucs2"||s==="ucs-2"||s==="utf16le"||s==="utf-16le")){if(r.length<2||e.length<2)return-1;i=2,a/=2,o/=2,t/=2}function l(u,d){return i===1?u[d]:u.readUInt16BE(d*i)}let c;if(n){let u=-1;for(c=t;c<a;c++)if(l(r,c)===l(e,u===-1?0:c-u)){if(u===-1&&(u=c),c-u+1===o)return u*i}else u!==-1&&(c-=c-u),u=-1}else for(t+o>a&&(t=a-o),c=t;c>=0;c--){let u=!0;for(let d=0;d<o;d++)if(l(r,c+d)!==l(e,d)){u=!1;break}if(u)return c}return-1}p.prototype.includes=function(e,t,s){return this.indexOf(e,t,s)!==-1};p.prototype.indexOf=function(e,t,s){return pi(this,e,t,s,!0)};p.prototype.lastIndexOf=function(e,t,s){return pi(this,e,t,s,!1)};function Ac(r,e,t,s){t=Number(t)||0;let n=r.length-t;s?(s=Number(s),s>n&&(s=n)):s=n;let i=e.length;s>i/2&&(s=i/2);let a;for(a=0;a<s;++a){let o=parseInt(e.substr(a*2,2),16);if(Ms(o))return a;r[t+a]=o}return a}function _c(r,e,t,s){return yr(ys(e,r.length-t),r,t,s)}function Rc(r,e,t,s){return yr(Fc(e),r,t,s)}function Lc(r,e,t,s){return yr(Ti(e),r,t,s)}function Oc(r,e,t,s){return yr($c(e,r.length-t),r,t,s)}p.prototype.write=function(e,t,s,n){if(t===void 0)n="utf8",s=this.length,t=0;else if(s===void 0&&typeof t=="string")n=t,s=this.length,t=0;else if(isFinite(t))t=t>>>0,isFinite(s)?(s=s>>>0,n===void 0&&(n="utf8")):(n=s,s=void 0);else throw new Error("Buffer.write(string, encoding, offset[, length]) is no longer supported");let i=this.length-t;if((s===void 0||s>i)&&(s=i),e.length>0&&(s<0||t<0)||t>this.length)throw new RangeError("Attempt to write outside buffer bounds");n||(n="utf8");let a=!1;for(;;)switch(n){case"hex":return Ac(this,e,t,s);case"utf8":case"utf-8":return _c(this,e,t,s);case"ascii":case"latin1":case"binary":return Rc(this,e,t,s);case"base64":return Lc(this,e,t,s);case"ucs2":case"ucs-2":case"utf16le":case"utf-16le":return Oc(this,e,t,s);default:if(a)throw new TypeError("Unknown encoding: "+n);n=(""+n).toLowerCase(),a=!0}};p.prototype.toJSON=function(){return{type:"Buffer",data:Array.prototype.slice.call(this._arr||this,0)}};function Nc(r,e,t){return e===0&&t===r.length?ms.fromByteArray(r):ms.fromByteArray(r.slice(e,t))}function gi(r,e,t){t=Math.min(r.length,t);let s=[],n=e;for(;n<t;){let i=r[n],a=null,o=i>239?4:i>223?3:i>191?2:1;if(n+o<=t){let l,c,u,d;switch(o){case 1:i<128&&(a=i);break;case 2:l=r[n+1],(l&192)===128&&(d=(i&31)<<6|l&63,d>127&&(a=d));break;case 3:l=r[n+1],c=r[n+2],(l&192)===128&&(c&192)===128&&(d=(i&15)<<12|(l&63)<<6|c&63,d>2047&&(d<55296||d>57343)&&(a=d));break;case 4:l=r[n+1],c=r[n+2],u=r[n+3],(l&192)===128&&(c&192)===128&&(u&192)===128&&(d=(i&15)<<18|(l&63)<<12|(c&63)<<6|u&63,d>65535&&d<1114112&&(a=d))}}a===null?(a=65533,o=1):a>65535&&(a-=65536,s.push(a>>>10&1023|55296),a=56320|a&1023),s.push(a),n+=o}return Ic(s)}var ui=4096;function Ic(r){let e=r.length;if(e<=ui)return String.fromCharCode.apply(String,r);let t="",s=0;for(;s<e;)t+=String.fromCharCode.apply(String,r.slice(s,s+=ui));return t}function Cc(r,e,t){let s="";t=Math.min(r.length,t);for(let n=e;n<t;++n)s+=String.fromCharCode(r[n]&127);return s}function Dc(r,e,t){let s="";t=Math.min(r.length,t);for(let n=e;n<t;++n)s+=String.fromCharCode(r[n]);return s}function Pc(r,e,t){let s=r.length;(!e||e<0)&&(e=0),(!t||t<0||t>s)&&(t=s);let n="";for(let i=e;i<t;++i)n+=Hc[r[i]];return n}function Bc(r,e,t){let s=r.slice(e,t),n="";for(let i=0;i<s.length-1;i+=2)n+=String.fromCharCode(s[i]+s[i+1]*256);return n}p.prototype.slice=function(e,t){let s=this.length;e=~~e,t=t===void 0?s:~~t,e<0?(e+=s,e<0&&(e=0)):e>s&&(e=s),t<0?(t+=s,t<0&&(t=0)):t>s&&(t=s),t<e&&(t=e);let n=this.subarray(e,t);return Object.setPrototypeOf(n,p.prototype),n};function te(r,e,t){if(r%1!==0||r<0)throw new RangeError("offset is not uint");if(r+e>t)throw new RangeError("Trying to access beyond buffer length")}p.prototype.readUintLE=p.prototype.readUIntLE=function(e,t,s){e=e>>>0,t=t>>>0,s||te(e,t,this.length);let n=this[e],i=1,a=0;for(;++a<t&&(i*=256);)n+=this[e+a]*i;return n};p.prototype.readUintBE=p.prototype.readUIntBE=function(e,t,s){e=e>>>0,t=t>>>0,s||te(e,t,this.length);let n=this[e+--t],i=1;for(;t>0&&(i*=256);)n+=this[e+--t]*i;return n};p.prototype.readUint8=p.prototype.readUInt8=function(e,t){return e=e>>>0,t||te(e,1,this.length),this[e]};p.prototype.readUint16LE=p.prototype.readUInt16LE=function(e,t){return e=e>>>0,t||te(e,2,this.length),this[e]|this[e+1]<<8};p.prototype.readUint16BE=p.prototype.readUInt16BE=function(e,t){return e=e>>>0,t||te(e,2,this.length),this[e]<<8|this[e+1]};p.prototype.readUint32LE=p.prototype.readUInt32LE=function(e,t){return e=e>>>0,t||te(e,4,this.length),(this[e]|this[e+1]<<8|this[e+2]<<16)+this[e+3]*16777216};p.prototype.readUint32BE=p.prototype.readUInt32BE=function(e,t){return e=e>>>0,t||te(e,4,this.length),this[e]*16777216+(this[e+1]<<16|this[e+2]<<8|this[e+3])};p.prototype.readBigUInt64LE=We(function(e){e=e>>>0,Mt(e,"offset");let t=this[e],s=this[e+7];(t===void 0||s===void 0)&&Gt(e,this.length-8);let n=t+this[++e]*2**8+this[++e]*2**16+this[++e]*2**24,i=this[++e]+this[++e]*2**8+this[++e]*2**16+s*2**24;return BigInt(n)+(BigInt(i)<<BigInt(32))});p.prototype.readBigUInt64BE=We(function(e){e=e>>>0,Mt(e,"offset");let t=this[e],s=this[e+7];(t===void 0||s===void 0)&&Gt(e,this.length-8);let n=t*2**24+this[++e]*2**16+this[++e]*2**8+this[++e],i=this[++e]*2**24+this[++e]*2**16+this[++e]*2**8+s;return(BigInt(n)<<BigInt(32))+BigInt(i)});p.prototype.readIntLE=function(e,t,s){e=e>>>0,t=t>>>0,s||te(e,t,this.length);let n=this[e],i=1,a=0;for(;++a<t&&(i*=256);)n+=this[e+a]*i;return i*=128,n>=i&&(n-=Math.pow(2,8*t)),n};p.prototype.readIntBE=function(e,t,s){e=e>>>0,t=t>>>0,s||te(e,t,this.length);let n=t,i=1,a=this[e+--n];for(;n>0&&(i*=256);)a+=this[e+--n]*i;return i*=128,a>=i&&(a-=Math.pow(2,8*t)),a};p.prototype.readInt8=function(e,t){return e=e>>>0,t||te(e,1,this.length),this[e]&128?(255-this[e]+1)*-1:this[e]};p.prototype.readInt16LE=function(e,t){e=e>>>0,t||te(e,2,this.length);let s=this[e]|this[e+1]<<8;return s&32768?s|4294901760:s};p.prototype.readInt16BE=function(e,t){e=e>>>0,t||te(e,2,this.length);let s=this[e+1]|this[e]<<8;return s&32768?s|4294901760:s};p.prototype.readInt32LE=function(e,t){return e=e>>>0,t||te(e,4,this.length),this[e]|this[e+1]<<8|this[e+2]<<16|this[e+3]<<24};p.prototype.readInt32BE=function(e,t){return e=e>>>0,t||te(e,4,this.length),this[e]<<24|this[e+1]<<16|this[e+2]<<8|this[e+3]};p.prototype.readBigInt64LE=We(function(e){e=e>>>0,Mt(e,"offset");let t=this[e],s=this[e+7];(t===void 0||s===void 0)&&Gt(e,this.length-8);let n=this[e+4]+this[e+5]*2**8+this[e+6]*2**16+(s<<24);return(BigInt(n)<<BigInt(32))+BigInt(t+this[++e]*2**8+this[++e]*2**16+this[++e]*2**24)});p.prototype.readBigInt64BE=We(function(e){e=e>>>0,Mt(e,"offset");let t=this[e],s=this[e+7];(t===void 0||s===void 0)&&Gt(e,this.length-8);let n=(t<<24)+this[++e]*2**16+this[++e]*2**8+this[++e];return(BigInt(n)<<BigInt(32))+BigInt(this[++e]*2**24+this[++e]*2**16+this[++e]*2**8+s)});p.prototype.readFloatLE=function(e,t){return e=e>>>0,t||te(e,4,this.length),wt.read(this,e,!0,23,4)};p.prototype.readFloatBE=function(e,t){return e=e>>>0,t||te(e,4,this.length),wt.read(this,e,!1,23,4)};p.prototype.readDoubleLE=function(e,t){return e=e>>>0,t||te(e,8,this.length),wt.read(this,e,!0,52,8)};p.prototype.readDoubleBE=function(e,t){return e=e>>>0,t||te(e,8,this.length),wt.read(this,e,!1,52,8)};function he(r,e,t,s,n,i){if(!p.isBuffer(r))throw new TypeError('"buffer" argument must be a Buffer instance');if(e>n||e<i)throw new RangeError('"value" argument is out of bounds');if(t+s>r.length)throw new RangeError("Index out of range")}p.prototype.writeUintLE=p.prototype.writeUIntLE=function(e,t,s,n){if(e=+e,t=t>>>0,s=s>>>0,!n){let o=Math.pow(2,8*s)-1;he(this,e,t,s,o,0)}let i=1,a=0;for(this[t]=e&255;++a<s&&(i*=256);)this[t+a]=e/i&255;return t+s};p.prototype.writeUintBE=p.prototype.writeUIntBE=function(e,t,s,n){if(e=+e,t=t>>>0,s=s>>>0,!n){let o=Math.pow(2,8*s)-1;he(this,e,t,s,o,0)}let i=s-1,a=1;for(this[t+i]=e&255;--i>=0&&(a*=256);)this[t+i]=e/a&255;return t+s};p.prototype.writeUint8=p.prototype.writeUInt8=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,1,255,0),this[t]=e&255,t+1};p.prototype.writeUint16LE=p.prototype.writeUInt16LE=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,2,65535,0),this[t]=e&255,this[t+1]=e>>>8,t+2};p.prototype.writeUint16BE=p.prototype.writeUInt16BE=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,2,65535,0),this[t]=e>>>8,this[t+1]=e&255,t+2};p.prototype.writeUint32LE=p.prototype.writeUInt32LE=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,4,4294967295,0),this[t+3]=e>>>24,this[t+2]=e>>>16,this[t+1]=e>>>8,this[t]=e&255,t+4};p.prototype.writeUint32BE=p.prototype.writeUInt32BE=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,4,4294967295,0),this[t]=e>>>24,this[t+1]=e>>>16,this[t+2]=e>>>8,this[t+3]=e&255,t+4};function yi(r,e,t,s,n){Ei(e,s,n,r,t,7);let i=Number(e&BigInt(4294967295));r[t++]=i,i=i>>8,r[t++]=i,i=i>>8,r[t++]=i,i=i>>8,r[t++]=i;let a=Number(e>>BigInt(32)&BigInt(4294967295));return r[t++]=a,a=a>>8,r[t++]=a,a=a>>8,r[t++]=a,a=a>>8,r[t++]=a,t}function xi(r,e,t,s,n){Ei(e,s,n,r,t,7);let i=Number(e&BigInt(4294967295));r[t+7]=i,i=i>>8,r[t+6]=i,i=i>>8,r[t+5]=i,i=i>>8,r[t+4]=i;let a=Number(e>>BigInt(32)&BigInt(4294967295));return r[t+3]=a,a=a>>8,r[t+2]=a,a=a>>8,r[t+1]=a,a=a>>8,r[t]=a,t+8}p.prototype.writeBigUInt64LE=We(function(e,t=0){return yi(this,e,t,BigInt(0),BigInt("0xffffffffffffffff"))});p.prototype.writeBigUInt64BE=We(function(e,t=0){return xi(this,e,t,BigInt(0),BigInt("0xffffffffffffffff"))});p.prototype.writeIntLE=function(e,t,s,n){if(e=+e,t=t>>>0,!n){let l=Math.pow(2,8*s-1);he(this,e,t,s,l-1,-l)}let i=0,a=1,o=0;for(this[t]=e&255;++i<s&&(a*=256);)e<0&&o===0&&this[t+i-1]!==0&&(o=1),this[t+i]=(e/a>>0)-o&255;return t+s};p.prototype.writeIntBE=function(e,t,s,n){if(e=+e,t=t>>>0,!n){let l=Math.pow(2,8*s-1);he(this,e,t,s,l-1,-l)}let i=s-1,a=1,o=0;for(this[t+i]=e&255;--i>=0&&(a*=256);)e<0&&o===0&&this[t+i+1]!==0&&(o=1),this[t+i]=(e/a>>0)-o&255;return t+s};p.prototype.writeInt8=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,1,127,-128),e<0&&(e=255+e+1),this[t]=e&255,t+1};p.prototype.writeInt16LE=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,2,32767,-32768),this[t]=e&255,this[t+1]=e>>>8,t+2};p.prototype.writeInt16BE=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,2,32767,-32768),this[t]=e>>>8,this[t+1]=e&255,t+2};p.prototype.writeInt32LE=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,4,2147483647,-2147483648),this[t]=e&255,this[t+1]=e>>>8,this[t+2]=e>>>16,this[t+3]=e>>>24,t+4};p.prototype.writeInt32BE=function(e,t,s){return e=+e,t=t>>>0,s||he(this,e,t,4,2147483647,-2147483648),e<0&&(e=4294967295+e+1),this[t]=e>>>24,this[t+1]=e>>>16,this[t+2]=e>>>8,this[t+3]=e&255,t+4};p.prototype.writeBigInt64LE=We(function(e,t=0){return yi(this,e,t,-BigInt("0x8000000000000000"),BigInt("0x7fffffffffffffff"))});p.prototype.writeBigInt64BE=We(function(e,t=0){return xi(this,e,t,-BigInt("0x8000000000000000"),BigInt("0x7fffffffffffffff"))});function bi(r,e,t,s,n,i){if(t+s>r.length)throw new RangeError("Index out of range");if(t<0)throw new RangeError("Index out of range")}function wi(r,e,t,s,n){return e=+e,t=t>>>0,n||bi(r,e,t,4,34028234663852886e22,-34028234663852886e22),wt.write(r,e,t,s,23,4),t+4}p.prototype.writeFloatLE=function(e,t,s){return wi(this,e,t,!0,s)};p.prototype.writeFloatBE=function(e,t,s){return wi(this,e,t,!1,s)};function Mi(r,e,t,s,n){return e=+e,t=t>>>0,n||bi(r,e,t,8,17976931348623157e292,-17976931348623157e292),wt.write(r,e,t,s,52,8),t+8}p.prototype.writeDoubleLE=function(e,t,s){return Mi(this,e,t,!0,s)};p.prototype.writeDoubleBE=function(e,t,s){return Mi(this,e,t,!1,s)};p.prototype.copy=function(e,t,s,n){if(!p.isBuffer(e))throw new TypeError("argument should be a Buffer");if(s||(s=0),!n&&n!==0&&(n=this.length),t>=e.length&&(t=e.length),t||(t=0),n>0&&n<s&&(n=s),n===s||e.length===0||this.length===0)return 0;if(t<0)throw new RangeError("targetStart out of bounds");if(s<0||s>=this.length)throw new RangeError("Index out of range");if(n<0)throw new RangeError("sourceEnd out of bounds");n>this.length&&(n=this.length),e.length-t<n-s&&(n=e.length-t+s);let i=n-s;return this===e&&typeof Uint8Array.prototype.copyWithin=="function"?this.copyWithin(t,s,n):Uint8Array.prototype.set.call(e,this.subarray(s,n),t),i};p.prototype.fill=function(e,t,s,n){if(typeof e=="string"){if(typeof t=="string"?(n=t,t=0,s=this.length):typeof s=="string"&&(n=s,s=this.length),n!==void 0&&typeof n!="string")throw new TypeError("encoding must be a string");if(typeof n=="string"&&!p.isEncoding(n))throw new TypeError("Unknown encoding: "+n);if(e.length===1){let a=e.charCodeAt(0);(n==="utf8"&&a<128||n==="latin1")&&(e=a)}}else typeof e=="number"?e=e&255:typeof e=="boolean"&&(e=Number(e));if(t<0||this.length<t||this.length<s)throw new RangeError("Out of range index");if(s<=t)return this;t=t>>>0,s=s===void 0?this.length:s>>>0,e||(e=0);let i;if(typeof e=="number")for(i=t;i<s;++i)this[i]=e;else{let a=p.isBuffer(e)?e:p.from(e,n),o=a.length;if(o===0)throw new TypeError('The value "'+e+'" is invalid for argument "value"');for(i=0;i<s-t;++i)this[i+t]=a[i%o]}return this};var bt={};function ws(r,e,t){bt[r]=class extends t{constructor(){super(),Object.defineProperty(this,"message",{value:e.apply(this,arguments),writable:!0,configurable:!0}),this.name=`${this.name} [${r}]`,this.stack,delete this.name}get code(){return r}set code(n){Object.defineProperty(this,"code",{configurable:!0,enumerable:!0,value:n,writable:!0})}toString(){return`${this.name} [${r}]: ${this.message}`}}}ws("ERR_BUFFER_OUT_OF_BOUNDS",function(r){return r?`${r} is outside of buffer bounds`:"Attempt to access memory outside buffer bounds"},RangeError);ws("ERR_INVALID_ARG_TYPE",function(r,e){return`The "${r}" argument must be of type number. Received type ${typeof e}`},TypeError);ws("ERR_OUT_OF_RANGE",function(r,e,t){let s=`The value of "${r}" is out of range.`,n=t;return Number.isInteger(t)&&Math.abs(t)>2**32?n=di(String(t)):typeof t=="bigint"&&(n=String(t),(t>BigInt(2)**BigInt(32)||t<-(BigInt(2)**BigInt(32)))&&(n=di(n)),n+="n"),s+=` It must be ${e}. Received ${n}`,s},RangeError);function di(r){let e="",t=r.length,s=r[0]==="-"?1:0;for(;t>=s+4;t-=3)e=`_${r.slice(t-3,t)}${e}`;return`${r.slice(0,t)}${e}`}function Uc(r,e,t){Mt(e,"offset"),(r[e]===void 0||r[e+t]===void 0)&&Gt(e,r.length-(t+1))}function Ei(r,e,t,s,n,i){if(r>t||r<e){let a=typeof e=="bigint"?"n":"",o;throw i>3?e===0||e===BigInt(0)?o=`>= 0${a} and < 2${a} ** ${(i+1)*8}${a}`:o=`>= -(2${a} ** ${(i+1)*8-1}${a}) and < 2 ** ${(i+1)*8-1}${a}`:o=`>= ${e}${a} and <= ${t}${a}`,new bt.ERR_OUT_OF_RANGE("value",o,r)}Uc(s,n,i)}function Mt(r,e){if(typeof r!="number")throw new bt.ERR_INVALID_ARG_TYPE(e,"number",r)}function Gt(r,e,t){throw Math.floor(r)!==r?(Mt(r,t),new bt.ERR_OUT_OF_RANGE(t||"offset","an integer",r)):e<0?new bt.ERR_BUFFER_OUT_OF_BOUNDS:new bt.ERR_OUT_OF_RANGE(t||"offset",`>= ${t?1:0} and <= ${e}`,r)}var qc=/[^+/0-9A-Za-z-_]/g;function jc(r){if(r=r.split("=")[0],r=r.trim().replace(qc,""),r.length<2)return"";for(;r.length%4!==0;)r=r+"=";return r}function ys(r,e){e=e||1/0;let t,s=r.length,n=null,i=[];for(let a=0;a<s;++a){if(t=r.charCodeAt(a),t>55295&&t<57344){if(!n){if(t>56319){(e-=3)>-1&&i.push(239,191,189);continue}else if(a+1===s){(e-=3)>-1&&i.push(239,191,189);continue}n=t;continue}if(t<56320){(e-=3)>-1&&i.push(239,191,189),n=t;continue}t=(n-55296<<10|t-56320)+65536}else n&&(e-=3)>-1&&i.push(239,191,189);if(n=null,t<128){if((e-=1)<0)break;i.push(t)}else if(t<2048){if((e-=2)<0)break;i.push(t>>6|192,t&63|128)}else if(t<65536){if((e-=3)<0)break;i.push(t>>12|224,t>>6&63|128,t&63|128)}else if(t<1114112){if((e-=4)<0)break;i.push(t>>18|240,t>>12&63|128,t>>6&63|128,t&63|128)}else throw new Error("Invalid code point")}return i}function Fc(r){let e=[];for(let t=0;t<r.length;++t)e.push(r.charCodeAt(t)&255);return e}function $c(r,e){let t,s,n,i=[];for(let a=0;a<r.length&&!((e-=2)<0);++a)t=r.charCodeAt(a),s=t>>8,n=t%256,i.push(n),i.push(s);return i}function Ti(r){return ms.toByteArray(jc(r))}function yr(r,e,t,s){let n;for(n=0;n<s&&!(n+t>=e.length||n>=r.length);++n)e[n+t]=r[n];return n}function Ce(r,e){return r instanceof e||r!=null&&r.constructor!=null&&r.constructor.name!=null&&r.constructor.name===e.name}function Ms(r){return r!==r}var Hc=(function(){let r="0123456789abcdef",e=new Array(256);for(let t=0;t<16;++t){let s=t*16;for(let n=0;n<16;++n)e[s+n]=r[t]+r[n]}return e})();function We(r){return typeof BigInt>"u"?Kc:r}function Kc(){throw new Error("BigInt not supported")}});var ki,A,zc,Yc,w,x=ie(()=>{ki=ds(Es()),A=ki.Buffer,zc={},Yc=performance.now(),w={env:{PORT:"3811",HOST:"127.0.0.1",DB_PATH:"/data/eternal-arena.db",EA_BACKUP_HOURS:"0",EA_BACKUP_DIR:"/data/backups"},versions:{node:"22.13.0"},pid:1,platform:"linux",argv:["node","/server/index.js"],hrtime:Object.assign(()=>{let r=performance.now();return[Math.floor(r/1e3),Math.floor(r%1e3*1e6)]},{bigint:()=>BigInt(Math.round((performance.now()-Yc)*1e6))}),exit(){console.log("[serveur] exit ignor\xE9")},on(r,e){return zc[r]=e,w},cwd:()=>"/",nextTick:(r,...e)=>queueMicrotask(()=>r(...e))}});var Si={};it(Si,{createServer:()=>vi,default:()=>Gc});function vi(){return{on(){return this},listen(r,e,t){return t&&_(t,0),this},close(){}}}var Gc,Ai=ie(()=>{x();y();Gc={createServer:vi}});var Vt={};it(Vt,{copyFileSync:()=>Oi,default:()=>Wc,existsSync:()=>Wt,mkdirSync:()=>_i,readFile:()=>Di,readFileSync:()=>Li,readdirSync:()=>Ci,renameSync:()=>Ni,unlinkSync:()=>Ii,writeFileSync:()=>Ri});function Ri(r,e){De()[r]=typeof e=="string"?e:new TextDecoder().decode(e),globalThis.__filesDirty=!0}function Li(r,e){if(!Wt(r))throw xr("ENOENT",r);let t=De()[r];return e?t:A.from(t)}function Oi(r,e){if(!Wt(r))throw xr("ENOENT",r);De()[e]=De()[r],globalThis.__filesDirty=!0}function Ni(r,e){if(!Wt(r))throw xr("ENOENT",r);De()[e]=De()[r],delete De()[r],globalThis.__filesDirty=!0}function Ii(r){delete De()[r],globalThis.__filesDirty=!0}function Ci(r){let e=r.replace(/\/$/,"")+"/";return Object.keys(De()).filter(t=>t.startsWith(e)).map(t=>t.slice(e.length).split("/")[0])}function Di(r,e){e(xr("ENOENT",r))}var De,xr,_i,Wt,Wc,Xt=ie(()=>{x();y();De=()=>globalThis.__FILES||(globalThis.__FILES={}),xr=(r,e)=>Object.assign(new Error(`${r}: ${e}`),{code:r}),_i=()=>{},Wt=r=>Object.prototype.hasOwnProperty.call(De(),r);Wc={mkdirSync:_i,existsSync:Wt,writeFileSync:Ri,readFileSync:Li,copyFileSync:Oi,renameSync:Ni,unlinkSync:Ii,readdirSync:Ci,readFile:Di}});var kt=$((km,Bi)=>{"use strict";x();y();function Pe(r){if(typeof r!="string")throw new TypeError("Path must be a string. Received "+JSON.stringify(r))}function Pi(r,e){for(var t="",s=0,n=-1,i=0,a,o=0;o<=r.length;++o){if(o<r.length)a=r.charCodeAt(o);else{if(a===47)break;a=47}if(a===47){if(!(n===o-1||i===1))if(n!==o-1&&i===2){if(t.length<2||s!==2||t.charCodeAt(t.length-1)!==46||t.charCodeAt(t.length-2)!==46){if(t.length>2){var l=t.lastIndexOf("/");if(l!==t.length-1){l===-1?(t="",s=0):(t=t.slice(0,l),s=t.length-1-t.lastIndexOf("/")),n=o,i=0;continue}}else if(t.length===2||t.length===1){t="",s=0,n=o,i=0;continue}}e&&(t.length>0?t+="/..":t="..",s=2)}else t.length>0?t+="/"+r.slice(n+1,o):t=r.slice(n+1,o),s=o-n-1;n=o,i=0}else a===46&&i!==-1?++i:i=-1}return t}function Vc(r,e){var t=e.dir||e.root,s=e.base||(e.name||"")+(e.ext||"");return t?t===e.root?t+s:t+r+s:s}var Tt={resolve:function(){for(var e="",t=!1,s,n=arguments.length-1;n>=-1&&!t;n--){var i;n>=0?i=arguments[n]:(s===void 0&&(s=w.cwd()),i=s),Pe(i),i.length!==0&&(e=i+"/"+e,t=i.charCodeAt(0)===47)}return e=Pi(e,!t),t?e.length>0?"/"+e:"/":e.length>0?e:"."},normalize:function(e){if(Pe(e),e.length===0)return".";var t=e.charCodeAt(0)===47,s=e.charCodeAt(e.length-1)===47;return e=Pi(e,!t),e.length===0&&!t&&(e="."),e.length>0&&s&&(e+="/"),t?"/"+e:e},isAbsolute:function(e){return Pe(e),e.length>0&&e.charCodeAt(0)===47},join:function(){if(arguments.length===0)return".";for(var e,t=0;t<arguments.length;++t){var s=arguments[t];Pe(s),s.length>0&&(e===void 0?e=s:e+="/"+s)}return e===void 0?".":Tt.normalize(e)},relative:function(e,t){if(Pe(e),Pe(t),e===t||(e=Tt.resolve(e),t=Tt.resolve(t),e===t))return"";for(var s=1;s<e.length&&e.charCodeAt(s)===47;++s);for(var n=e.length,i=n-s,a=1;a<t.length&&t.charCodeAt(a)===47;++a);for(var o=t.length,l=o-a,c=i<l?i:l,u=-1,d=0;d<=c;++d){if(d===c){if(l>c){if(t.charCodeAt(a+d)===47)return t.slice(a+d+1);if(d===0)return t.slice(a+d)}else i>c&&(e.charCodeAt(s+d)===47?u=d:d===0&&(u=0));break}var f=e.charCodeAt(s+d),h=t.charCodeAt(a+d);if(f!==h)break;f===47&&(u=d)}var m="";for(d=s+u+1;d<=n;++d)(d===n||e.charCodeAt(d)===47)&&(m.length===0?m+="..":m+="/..");return m.length>0?m+t.slice(a+u):(a+=u,t.charCodeAt(a)===47&&++a,t.slice(a))},_makeLong:function(e){return e},dirname:function(e){if(Pe(e),e.length===0)return".";for(var t=e.charCodeAt(0),s=t===47,n=-1,i=!0,a=e.length-1;a>=1;--a)if(t=e.charCodeAt(a),t===47){if(!i){n=a;break}}else i=!1;return n===-1?s?"/":".":s&&n===1?"//":e.slice(0,n)},basename:function(e,t){if(t!==void 0&&typeof t!="string")throw new TypeError('"ext" argument must be a string');Pe(e);var s=0,n=-1,i=!0,a;if(t!==void 0&&t.length>0&&t.length<=e.length){if(t.length===e.length&&t===e)return"";var o=t.length-1,l=-1;for(a=e.length-1;a>=0;--a){var c=e.charCodeAt(a);if(c===47){if(!i){s=a+1;break}}else l===-1&&(i=!1,l=a+1),o>=0&&(c===t.charCodeAt(o)?--o===-1&&(n=a):(o=-1,n=l))}return s===n?n=l:n===-1&&(n=e.length),e.slice(s,n)}else{for(a=e.length-1;a>=0;--a)if(e.charCodeAt(a)===47){if(!i){s=a+1;break}}else n===-1&&(i=!1,n=a+1);return n===-1?"":e.slice(s,n)}},extname:function(e){Pe(e);for(var t=-1,s=0,n=-1,i=!0,a=0,o=e.length-1;o>=0;--o){var l=e.charCodeAt(o);if(l===47){if(!i){s=o+1;break}continue}n===-1&&(i=!1,n=o+1),l===46?t===-1?t=o:a!==1&&(a=1):t!==-1&&(a=-1)}return t===-1||n===-1||a===0||a===1&&t===n-1&&t===s+1?"":e.slice(t,n)},format:function(e){if(e===null||typeof e!="object")throw new TypeError('The "pathObject" argument must be of type Object. Received type '+typeof e);return Vc("/",e)},parse:function(e){Pe(e);var t={root:"",dir:"",base:"",ext:"",name:""};if(e.length===0)return t;var s=e.charCodeAt(0),n=s===47,i;n?(t.root="/",i=1):i=0;for(var a=-1,o=0,l=-1,c=!0,u=e.length-1,d=0;u>=i;--u){if(s=e.charCodeAt(u),s===47){if(!c){o=u+1;break}continue}l===-1&&(c=!1,l=u+1),s===46?a===-1?a=u:d!==1&&(d=1):a!==-1&&(d=-1)}return a===-1||l===-1||d===0||d===1&&a===l-1&&a===o+1?l!==-1&&(o===0&&n?t.base=t.name=e.slice(1,l):t.base=t.name=e.slice(o,l)):(o===0&&n?(t.name=e.slice(1,a),t.base=e.slice(1,l)):(t.name=e.slice(o,a),t.base=e.slice(o,l)),t.ext=e.slice(a,l)),o>0?t.dir=e.slice(0,o-1):n&&(t.dir="/"),t},sep:"/",delimiter:":",win32:null,posix:null};Tt.posix=Tt;Bi.exports=Tt});function Ui(r,e,t,s){let n=Xc(t),i=Jc(t);r.setUint32(e,s?i:n,s),r.setUint32(e+4,s?n:i,s)}var Xc,Jc,qi=ie(()=>{x();y();Xc=r=>r/2**32|0,Jc=r=>r>>>0});function ji(r){return r instanceof Uint8Array||ArrayBuffer.isView(r)&&r.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in r&&r.BYTES_PER_ELEMENT===1}function fe(r,e=""){if(typeof r!="number")throw new TypeError(Ts(e)+"expected number, got "+typeof r);if(!Number.isSafeInteger(r)||r<0)throw new RangeError(Ts(e)+"expected integer >= 0, got "+r);return r}function vt(r,e,t=""){if(ji(r)&&(e===void 0||r.length===e))return r;e!==void 0&&fe(e,"length");let s=ji(r),n=e!==void 0?` of length ${e}`:"",i=s?`length=${r.length}`:`type=${typeof r}`,a=Ts(t)+"expected Uint8Array"+n+", got "+i;throw s?new RangeError(a):new TypeError(a)}function br(r){if(typeof r!="function"||typeof r.create!="function")throw new TypeError("expected hash wrapped by utils.createHasher");if(fe(r.outputLen),fe(r.blockLen),r.outputLen<1||r.blockLen<1)throw new Error("hash blockLen / outputLen must be >= 1")}function St(r,e=!0){if(r.destroyed)throw new Error("hash was destroyed");if(e&&r.finished)throw new Error("digest() was already called")}function wr(r,e){vt(r,void 0,"output");let t=e.outputLen;if(!(r.length>=t))throw new RangeError('"output" expected length >= '+t)}function Mr(r){return new Uint32Array(r.buffer,r.byteOffset,Math.floor(r.byteLength/4))}function pe(...r){for(let e=0;e<r.length;e++)r[e].fill(0)}function At(r){return new DataView(r.buffer,r.byteOffset,r.byteLength)}function ve(r,e){return r<<32-e|r>>>e}function j(r,e){return r<<e|r>>>32-e>>>0}function eu(r){return r<<24&4278190080|r<<8&16711680|r>>>8&65280|r>>>24&255}function tu(r){for(let e=0;e<r.length;e++)r[e]=eu(r[e]);return r}function ru(r){if(typeof r!="string")throw new TypeError("string expected");let e=new TextEncoder().encode(r);try{return new Uint8Array(e)}finally{pe(e)}}function vs(r,e=""){return typeof r=="string"?ru(r):vt(r,void 0,e)}function Jt(r,e,t="opts"){return Fi(r,"defaults"),e!==void 0&&Fi(e,t),Object.assign(Object.create(null),r,e)}function $i(r,e={}){if(typeof r!="function")throw new TypeError('"hashCons" expected function, got type='+typeof r);e=Jt({},e,"info");let t=(n,i)=>r(i).update(n).digest(),s=r(void 0);return t.outputLen=s.outputLen,t.blockLen=s.blockLen,t.canXOF=s.canXOF,t.create=n=>r(n),Object.assign(t,e),Object.freeze(t)}var Ts,Qc,Fi,Zc,ks,Hi,_t=ie(()=>{x();y();Ts=r=>r?`"${r}" `:"";Qc=(r,e)=>{if(r===null||typeof r!="object"||Array.isArray(r))throw new TypeError((e==="object"?"":`"${e}" `)+"expected object, got type="+typeof r)},Fi=(r,e)=>{Qc(r,e);let t=Object.getPrototypeOf(r);if(t!==Object.prototype&&t!==null)throw new TypeError(`"${e}" expected plain object`);if(Object.hasOwn(r,"__proto__"))throw new TypeError(`"${e}.__proto__" is not allowed`)};Zc=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;ks=Zc?r=>r:tu;Hi=r=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,r])})});function Ki(r,e,t){return r&e^~r&t}function zi(r,e,t){return r&e^r&t^e&t}var Er,Yi,Gi=ie(()=>{x();y();qi();_t();Er=class{blockLen;outputLen;canXOF=!1;padOffset;isLE;buffer;view;finished=!1;length=0;pos=0;destroyed=!1;constructor(e,t,s,n){this.blockLen=e,this.outputLen=t,this.padOffset=s,this.isLE=n,this.buffer=new Uint8Array(e),this.view=At(this.buffer)}update(e){St(this),vt(e);let{view:t,buffer:s,blockLen:n}=this,i=e.length,a=!1;for(let o=0;o<i;){let l=Math.min(n-this.pos,i-o);if(l===n){let c=At(e);for(;n<=i-o;o+=n)this.process(c,o);a=!0;continue}s.set(o===0&&l===i?e:e.subarray(o,o+l),this.pos),this.pos+=l,o+=l,this.pos===n&&(this.process(t,0),this.pos=0,a=!0)}return this.length+=e.length,a&&this.roundClean(),this}digestInto(e){St(this),wr(e,this),this.finished=!0;let{buffer:t,view:s,blockLen:n,isLE:i}=this,{pos:a}=this;t[a++]=128,t.fill(0,a),this.padOffset>n-a&&(this.process(s,0),t.fill(0)),Ui(s,n-8,this.length*8,i),this.process(s,0),this.roundClean();let o=e===t?s:At(e),l=this.outputLen,c=l/4,u=this.get();if(l%4||c>u.length)throw new Error("invalid outputLen");for(let d=0;d<c;d++)o.setUint32(4*d,u[d],i)}digest(){let{buffer:e,outputLen:t}=this;this.digestInto(e);let s=e.slice(0,t);return this.destroy(),s}_cloneIntoMeta(e){let{buffer:t,length:s,finished:n,destroyed:i,pos:a}=this;return e.destroyed=i,e.finished=n,e.length=s,e.pos=a,a&&e.buffer.set(t),e}clone(){return this._cloneInto()}},Yi=Uint32Array.from([1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225])});var su,Ve,Ss,As,Rt,_s=ie(()=>{x();y();Gi();_t();su=Uint32Array.from([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]),Ve=new Uint32Array(64),Ss=class extends Er{A=0;B=0;C=0;D=0;E=0;F=0;G=0;H=0;constructor(e,t){super(64,e,8,!1),this.A=t[0]|0,this.B=t[1]|0,this.C=t[2]|0,this.D=t[3]|0,this.E=t[4]|0,this.F=t[5]|0,this.G=t[6]|0,this.H=t[7]|0}get(){let{A:e,B:t,C:s,D:n,E:i,F:a,G:o,H:l}=this;return[e,t,s,n,i,a,o,l]}set(e,t,s,n,i,a,o,l){this.A=e|0,this.B=t|0,this.C=s|0,this.D=n|0,this.E=i|0,this.F=a|0,this.G=o|0,this.H=l|0}_cloneInto(e){return(e||=new this.constructor).set(...this.get()),this._cloneIntoMeta(e)}process(e,t){for(let d=0;d<16;d++,t+=4)Ve[d]=e.getUint32(t,!1);for(let d=16;d<64;d++){let f=Ve[d-15],h=Ve[d-2],m=ve(f,7)^ve(f,18)^f>>>3,g=ve(h,17)^ve(h,19)^h>>>10;Ve[d]=g+Ve[d-7]+m+Ve[d-16]|0}let{A:s,B:n,C:i,D:a,E:o,F:l,G:c,H:u}=this;for(let d=0;d<64;d++){let f=ve(o,6)^ve(o,11)^ve(o,25),h=u+f+Ki(o,l,c)+su[d]+Ve[d]|0,g=(ve(s,2)^ve(s,13)^ve(s,22))+zi(s,n,i)|0;u=c,c=l,l=o,o=a+h|0,a=i,i=n,n=s,s=h+g|0}s=s+this.A|0,n=n+this.B|0,i=i+this.C|0,a=a+this.D|0,o=o+this.E|0,l=l+this.F|0,c=c+this.G|0,u=u+this.H|0,this.set(s,n,i,a,o,l,c,u)}roundClean(){pe(Ve)}destroy(){this.destroyed=!0,this.set(0,0,0,0,0,0,0,0),pe(this.buffer)}},As=class extends Ss{constructor(){super(32,Yi)}},Rt=$i(()=>new As,Hi(1))});var Tr,kr,Rs=ie(()=>{x();y();_t();Tr=class{oHash;iHash;blockLen;outputLen;canXOF=!1;finished=!1;destroyed=!1;constructor(e,t){if(br(e),vt(t,void 0,"key"),this.iHash=e.create(),typeof this.iHash.update!="function")throw new Error("expected Hash instance");this.blockLen=this.iHash.blockLen,this.outputLen=this.iHash.outputLen;let s=this.blockLen,n=new Uint8Array(s);n.set(t.length>s?e.create().update(t).digest():t);for(let i=0;i<n.length;i++)n[i]^=54;this.iHash.update(n),this.oHash=e.create();for(let i=0;i<n.length;i++)n[i]^=106;this.oHash.update(n),pe(n)}update(e){return St(this),this.iHash.update(e),this}digestInto(e){St(this),wr(e,this),this.finished=!0;let t=e.subarray(0,this.outputLen);this.iHash.digestInto(t),this.oHash.update(t),this.oHash.digestInto(t),this.destroy()}digest(){let e=new Uint8Array(this.oHash.outputLen);return this.digestInto(e),e}_cloneInto(e){e||=Object.create(Object.getPrototypeOf(this),{});let{oHash:t,iHash:s,finished:n,destroyed:i,blockLen:a,outputLen:o,canXOF:l}=this;return e=e,e.finished=n,e.destroyed=i,e.blockLen=a,e.outputLen=o,e.canXOF=l,e.oHash=t._cloneInto(e.oHash),e.iHash=s._cloneInto(e.iHash),e}clone(){return this._cloneInto()}destroy(){this.destroyed=!0,this.oHash.destroy(),this.iHash.destroy()}},kr=(()=>{let r=((e,t,s)=>new Tr(e,t).update(s).digest());return r.create=(e,t)=>new Tr(e,t),r})()});function iu(r,e,t,s){br(r);let n=Jt({dkLen:32,asyncTick:10},s),{c:i,dkLen:a,asyncTick:o}=n;if(fe(i,"c"),fe(a,"dkLen"),fe(o,"asyncTick"),i<1)throw new Error('"c" (iterations) must be >= 1');if(a<1)throw new Error('"dkLen" must be >= 1');if(a>(2**32-1)*r.outputLen)throw new Error("derived key too long");let l=vs(e,"password");try{let c=vs(t,"salt");try{let u=new Uint8Array(a),{iHash:d,oHash:f,outputLen:h}=kr.create(r,l),m=new Uint8Array(h),g=au(d,f,c,m);return{c:i,dkLen:a,asyncTick:o,DK:u,outputLen:h,eng:g}}finally{typeof t=="string"&&pe(c)}}finally{typeof e=="string"&&pe(l)}}function au(r,e,t,s){let n=new Uint8Array(4),i=At(n),a=r._cloneInto().update(t),o=e._cloneInto(),l=r._cloneInto,c=e._cloneInto;return{u1:(u,d)=>{i.setInt32(0,u,!1),a._cloneInto(o).update(n).digestInto(s),e._cloneInto(o).update(s).digestInto(s),d.set(s.subarray(0,d.length))},rounds:(u,d)=>{for(let f=1;f<u;f++){l.call(r,o).update(s).digestInto(s),c.call(e,o).update(s).digestInto(s);for(let h=0;h<d.length;h++)d[h]^=s[h]}},output:u=>(r.destroy(),e.destroy(),a.destroy(),o.destroy(),pe(s),u)}}function Ls(r,e,t,s){let{c:n,dkLen:i,DK:a,outputLen:o,eng:l}=iu(r,e,t,s);for(let c=1,u=0;u<i;c++,u+=o){let d=a.subarray(u,u+o);l.u1(c,d),l.rounds(n,d)}return l.output(a)}var Wi=ie(()=>{x();y();Rs();_t()});function Vi(r,e,t,s,n,i){let a=r[e++]^t[s++],o=r[e++]^t[s++],l=r[e++]^t[s++],c=r[e++]^t[s++],u=r[e++]^t[s++],d=r[e++]^t[s++],f=r[e++]^t[s++],h=r[e++]^t[s++],m=r[e++]^t[s++],g=r[e++]^t[s++],b=r[e++]^t[s++],E=r[e++]^t[s++],R=r[e++]^t[s++],I=r[e++]^t[s++],q=r[e++]^t[s++],F=r[e++]^t[s++],P=a,ee=o,oe=l,K=c,_e=u,ce=d,ue=f,xe=h,ke=m,Re=g,Le=b,Oe=E,Ke=R,ze=I,me=q,Ne=F;for(let ti=0;ti<8;ti+=2)_e^=j(P+Ke|0,7),ke^=j(_e+P|0,9),Ke^=j(ke+_e|0,13),P^=j(Ke+ke|0,18),Re^=j(ce+ee|0,7),ze^=j(Re+ce|0,9),ee^=j(ze+Re|0,13),ce^=j(ee+ze|0,18),me^=j(Le+ue|0,7),oe^=j(me+Le|0,9),ue^=j(oe+me|0,13),Le^=j(ue+oe|0,18),K^=j(Ne+Oe|0,7),xe^=j(K+Ne|0,9),Oe^=j(xe+K|0,13),Ne^=j(Oe+xe|0,18),ee^=j(P+K|0,7),oe^=j(ee+P|0,9),K^=j(oe+ee|0,13),P^=j(K+oe|0,18),ue^=j(ce+_e|0,7),xe^=j(ue+ce|0,9),_e^=j(xe+ue|0,13),ce^=j(_e+xe|0,18),Oe^=j(Le+Re|0,7),ke^=j(Oe+Le|0,9),Re^=j(ke+Oe|0,13),Le^=j(Re+ke|0,18),Ke^=j(Ne+me|0,7),ze^=j(Ke+Ne|0,9),me^=j(ze+Ke|0,13),Ne^=j(me+ze|0,18);n[i++]=a+P|0,n[i++]=o+ee|0,n[i++]=l+oe|0,n[i++]=c+K|0,n[i++]=u+_e|0,n[i++]=d+ce|0,n[i++]=f+ue|0,n[i++]=h+xe|0,n[i++]=m+ke|0,n[i++]=g+Re|0,n[i++]=b+Le|0,n[i++]=E+Oe|0,n[i++]=R+Ke|0,n[i++]=I+ze|0,n[i++]=q+me|0,n[i++]=F+Ne|0}function Os(r,e,t,s,n){let i=s+0,a=s+16*n;for(let o=0;o<16;o++)t[a+o]=r[e+(2*n-1)*16+o];for(let o=0;o<n;o++,i+=16,e+=16)Vi(t,a,r,e,t,i),o>0&&(a+=16),Vi(t,i,r,e+=16,t,a)}function lu(r,e,t){let s=Jt({dkLen:32,asyncTick:10,maxmem:ou},t),{N:n,r:i,p:a,dkLen:o,asyncTick:l,maxmem:c,onProgress:u}=s;if(fe(n,"N"),fe(i,"r"),fe(a,"p"),fe(o,"dkLen"),fe(l,"asyncTick"),fe(c,"maxmem"),u!==void 0&&typeof u!="function")throw new Error('"onProgress" must be a function');if(i<1)throw new Error('"r" expected integer >= 1');let d=128*i,f=d/4,h=Math.pow(2,32);if(n<=1||(n&n-1)!==0||n>h)throw new Error('"N" expected a power of 2, and 2^1 <= N <= 2^32');if(a<1||a>(h-1)*32/d)throw new Error('"p" expected integer 1..((2^32 - 1) * 32) / (128 * r)');if(o<1||o>(h-1)*32)throw new Error('"dkLen" expected integer 1..(2^32 - 1) * 32');let m=d*(n+a+1);if(m>c)throw new Error('"maxmem" limit was hit: memUsed(128*r*(N+p+1))='+m+", maxmem="+c);let g=Ls(Rt,r,e,{c:1,dkLen:d*a}),b=Mr(g),E=Mr(new Uint8Array(d*n)),R=Mr(new Uint8Array(d)),I=()=>{};if(u){let q=2*n*a,F=Math.max(Math.floor(q/1e4),1),P=0;I=()=>{if(P++,u&&(!(P%F)||P===q))try{u(P/q)}catch(ee){throw pe(g,E,R),ee}}}return{N:n,r:i,p:a,dkLen:o,blockSize32:f,V:E,B32:b,B:g,tmp:R,blockMixCb:I,asyncTick:l}}function cu(r,e,t,s,n){let i=Ls(Rt,r,t,{c:1,dkLen:e});return pe(t,s,n),i}function Xi(r,e,t){let{N:s,r:n,p:i,dkLen:a,blockSize32:o,V:l,B32:c,B:u,tmp:d,blockMixCb:f}=lu(r,e,t);ks(c);for(let h=0;h<i;h++){let m=o*h;for(let g=0;g<o;g++)l[g]=c[m+g];for(let g=0,b=0;g<s-1;g++)Os(l,b,l,b+=o,n),f();Os(l,(s-1)*o,c,m,n),f();for(let g=0;g<s;g++){let b=(c[m+o-16]&s-1)>>>0;for(let E=0;E<o;E++)d[E]=c[m+E]^l[b*o+E];Os(d,0,c,m,n),f()}}return ks(c),cu(r,a,u,l,d)}var ou,Ji=ie(()=>{x();y();Wi();_s();_t();ou=1024*(2**20+1+1)});var Ot={};it(Ot,{createHash:()=>ea,createHmac:()=>ta,default:()=>uu,randomBytes:()=>ra,scrypt:()=>na,timingSafeEqual:()=>sa});function Zi(r){return Lt.Buffer.concat(r.map(e=>Lt.Buffer.from(Ns(e))))}function ea(r){if(r!=="sha256")throw new Error("hash non g\xE9r\xE9 : "+r);let e=[];return{update(t){return e.push(t),this},digest(t){return Qi(Rt(Zi(e)),t)}}}function ta(r,e){if(r!=="sha256")throw new Error("hmac non g\xE9r\xE9 : "+r);let t=[];return{update(s){return t.push(s),this},digest(s){return Qi(kr(Rt,Ns(e),Zi(t)),s)}}}function ra(r){let e=new Uint8Array(r);return crypto.getRandomValues(e),Lt.Buffer.from(e)}function sa(r,e){if(r.length!==e.length)return!1;let t=0;for(let s=0;s<r.length;s++)t|=r[s]^e[s];return t===0}function na(r,e,t,s){_(()=>{try{s(null,Lt.Buffer.from(Xi(Ns(r),e,{N:1024,r:8,p:1,dkLen:t})))}catch(n){s(n)}},0)}var Lt,Ns,Qi,uu,Nt=ie(()=>{x();y();_s();Rs();Ji();Lt=ds(Es()),Ns=r=>typeof r=="string"?new TextEncoder().encode(r):r,Qi=(r,e)=>{let t=Lt.Buffer.from(r);return e?t.toString(e):t};uu={createHash:ea,createHmac:ta,randomBytes:ra,timingSafeEqual:sa,scrypt:na}});var aa={};it(aa,{default:()=>du,promisify:()=>ia});function ia(r){return(...e)=>new Promise((t,s)=>r(...e,(n,i)=>n?s(n):t(i)))}var du,oa=ie(()=>{x();y();du={promisify:ia}});var xa=$((m1,Is)=>{"use strict";x();y();var It=typeof Reflect=="object"?Reflect:null,la=It&&typeof It.apply=="function"?It.apply:function(e,t,s){return Function.prototype.apply.call(e,t,s)},vr;It&&typeof It.ownKeys=="function"?vr=It.ownKeys:Object.getOwnPropertySymbols?vr=function(e){return Object.getOwnPropertyNames(e).concat(Object.getOwnPropertySymbols(e))}:vr=function(e){return Object.getOwnPropertyNames(e)};function hu(r){console&&console.warn&&console.warn(r)}var ua=Number.isNaN||function(e){return e!==e};function H(){H.init.call(this)}Is.exports=H;Is.exports.once=gu;H.EventEmitter=H;H.prototype._events=void 0;H.prototype._eventsCount=0;H.prototype._maxListeners=void 0;var ca=10;function Sr(r){if(typeof r!="function")throw new TypeError('The "listener" argument must be of type Function. Received type '+typeof r)}Object.defineProperty(H,"defaultMaxListeners",{enumerable:!0,get:function(){return ca},set:function(r){if(typeof r!="number"||r<0||ua(r))throw new RangeError('The value of "defaultMaxListeners" is out of range. It must be a non-negative number. Received '+r+".");ca=r}});H.init=function(){(this._events===void 0||this._events===Object.getPrototypeOf(this)._events)&&(this._events=Object.create(null),this._eventsCount=0),this._maxListeners=this._maxListeners||void 0};H.prototype.setMaxListeners=function(e){if(typeof e!="number"||e<0||ua(e))throw new RangeError('The value of "n" is out of range. It must be a non-negative number. Received '+e+".");return this._maxListeners=e,this};function da(r){return r._maxListeners===void 0?H.defaultMaxListeners:r._maxListeners}H.prototype.getMaxListeners=function(){return da(this)};H.prototype.emit=function(e){for(var t=[],s=1;s<arguments.length;s++)t.push(arguments[s]);var n=e==="error",i=this._events;if(i!==void 0)n=n&&i.error===void 0;else if(!n)return!1;if(n){var a;if(t.length>0&&(a=t[0]),a instanceof Error)throw a;var o=new Error("Unhandled error."+(a?" ("+a.message+")":""));throw o.context=a,o}var l=i[e];if(l===void 0)return!1;if(typeof l=="function")la(l,this,t);else for(var c=l.length,u=ga(l,c),s=0;s<c;++s)la(u[s],this,t);return!0};function ha(r,e,t,s){var n,i,a;if(Sr(t),i=r._events,i===void 0?(i=r._events=Object.create(null),r._eventsCount=0):(i.newListener!==void 0&&(r.emit("newListener",e,t.listener?t.listener:t),i=r._events),a=i[e]),a===void 0)a=i[e]=t,++r._eventsCount;else if(typeof a=="function"?a=i[e]=s?[t,a]:[a,t]:s?a.unshift(t):a.push(t),n=da(r),n>0&&a.length>n&&!a.warned){a.warned=!0;var o=new Error("Possible EventEmitter memory leak detected. "+a.length+" "+String(e)+" listeners added. Use emitter.setMaxListeners() to increase limit");o.name="MaxListenersExceededWarning",o.emitter=r,o.type=e,o.count=a.length,hu(o)}return r}H.prototype.addListener=function(e,t){return ha(this,e,t,!1)};H.prototype.on=H.prototype.addListener;H.prototype.prependListener=function(e,t){return ha(this,e,t,!0)};function fu(){if(!this.fired)return this.target.removeListener(this.type,this.wrapFn),this.fired=!0,arguments.length===0?this.listener.call(this.target):this.listener.apply(this.target,arguments)}function fa(r,e,t){var s={fired:!1,wrapFn:void 0,target:r,type:e,listener:t},n=fu.bind(s);return n.listener=t,s.wrapFn=n,n}H.prototype.once=function(e,t){return Sr(t),this.on(e,fa(this,e,t)),this};H.prototype.prependOnceListener=function(e,t){return Sr(t),this.prependListener(e,fa(this,e,t)),this};H.prototype.removeListener=function(e,t){var s,n,i,a,o;if(Sr(t),n=this._events,n===void 0)return this;if(s=n[e],s===void 0)return this;if(s===t||s.listener===t)--this._eventsCount===0?this._events=Object.create(null):(delete n[e],n.removeListener&&this.emit("removeListener",e,s.listener||t));else if(typeof s!="function"){for(i=-1,a=s.length-1;a>=0;a--)if(s[a]===t||s[a].listener===t){o=s[a].listener,i=a;break}if(i<0)return this;i===0?s.shift():mu(s,i),s.length===1&&(n[e]=s[0]),n.removeListener!==void 0&&this.emit("removeListener",e,o||t)}return this};H.prototype.off=H.prototype.removeListener;H.prototype.removeAllListeners=function(e){var t,s,n;if(s=this._events,s===void 0)return this;if(s.removeListener===void 0)return arguments.length===0?(this._events=Object.create(null),this._eventsCount=0):s[e]!==void 0&&(--this._eventsCount===0?this._events=Object.create(null):delete s[e]),this;if(arguments.length===0){var i=Object.keys(s),a;for(n=0;n<i.length;++n)a=i[n],a!=="removeListener"&&this.removeAllListeners(a);return this.removeAllListeners("removeListener"),this._events=Object.create(null),this._eventsCount=0,this}if(t=s[e],typeof t=="function")this.removeListener(e,t);else if(t!==void 0)for(n=t.length-1;n>=0;n--)this.removeListener(e,t[n]);return this};function ma(r,e,t){var s=r._events;if(s===void 0)return[];var n=s[e];return n===void 0?[]:typeof n=="function"?t?[n.listener||n]:[n]:t?pu(n):ga(n,n.length)}H.prototype.listeners=function(e){return ma(this,e,!0)};H.prototype.rawListeners=function(e){return ma(this,e,!1)};H.listenerCount=function(r,e){return typeof r.listenerCount=="function"?r.listenerCount(e):pa.call(r,e)};H.prototype.listenerCount=pa;function pa(r){var e=this._events;if(e!==void 0){var t=e[r];if(typeof t=="function")return 1;if(t!==void 0)return t.length}return 0}H.prototype.eventNames=function(){return this._eventsCount>0?vr(this._events):[]};function ga(r,e){for(var t=new Array(e),s=0;s<e;++s)t[s]=r[s];return t}function mu(r,e){for(;e+1<r.length;e++)r[e]=r[e+1];r.pop()}function pu(r){for(var e=new Array(r.length),t=0;t<e.length;++t)e[t]=r[t].listener||r[t];return e}function gu(r,e){return new Promise(function(t,s){function n(a){r.removeListener(e,i),s(a)}function i(){typeof r.removeListener=="function"&&r.removeListener("error",n),t([].slice.call(arguments))}ya(r,e,i,{once:!0}),e!=="error"&&yu(r,n,{once:!0})})}function yu(r,e,t){typeof r.on=="function"&&ya(r,"error",e,t)}function ya(r,e,t,s){if(typeof r.on=="function")s.once?r.once(e,t):r.on(e,t);else if(typeof r.addEventListener=="function")r.addEventListener(e,function n(i){s.once&&r.removeEventListener(e,n),t(i)});else throw new TypeError('The "emitter" argument must be of type EventEmitter. Received type '+typeof r)}});var ba={};it(ba,{WebSocketServer:()=>Ar,default:()=>xu});var Ds,Qt,Ct,Cs,Ar,xu,wa=ie(()=>{x();y();Ds=ds(xa()),Qt=new Map,Ct=null,Cs=class extends Ds.EventEmitter{constructor(e){super(),this.id=e,this.readyState=1,this.bufferedAmount=0,this.isAlive=!0}send(e){this.readyState===1&&self.postMessage({t:"msg",id:this.id,d:String(e)})}ping(){this.emit("pong")}close(){this._end()}terminate(){this._end()}_end(){this.readyState!==3&&(this.readyState=3,Qt.delete(this.id),Ct&&Ct.clients.delete(this),self.postMessage({t:"close",id:this.id}),this.emit("close"))}},Ar=class extends Ds.EventEmitter{constructor(){super(),this.clients=new Set,Ct=this,globalThis.__wss=this}close(){}};globalThis.__wsOpen=r=>{let e=new Cs(r);Qt.set(r,e),Ct.clients.add(e),Ct.emit("connection",e,{headers:{},socket:{remoteAddress:"127.0.0.1"}})};globalThis.__wsMsg=(r,e)=>{let t=Qt.get(r);t&&t.emit("message",e,!1)};globalThis.__wsClose=r=>{let e=Qt.get(r);e&&(e.readyState=3,Qt.delete(r),Ct.clients.delete(e),e.emit("close"))};xu={WebSocketServer:Ar}});var Ea={};it(Ea,{default:()=>bu,tmpdir:()=>Ma});var Ma,bu,Ta=ie(()=>{x();y();Ma=()=>"/tmp",bu={tmpdir:Ma}});var Na=$((M1,Oa)=>{"use strict";x();y();var Us=(Nt(),de(Ot)),Xe=(Xt(),de(Vt)),wu=(Ta(),de(Ea)),Aa=kt(),Rr=r=>Us.createHash("sha256").update(r).digest("hex"),_r=(r,e)=>Us.createHmac("sha256",r).update(e).digest(),ka=r=>r.split("/").map(e=>encodeURIComponent(e).replace(/[!'()*]/g,t=>"%"+t.charCodeAt(0).toString(16).toUpperCase())).join("/"),lt=A.from("SQLite format 3\0","latin1");function qs(r=w.env){let e=(r.EA_S3_ENDPOINT||"").trim().replace(/\/+$/,"");if(!e)return null;let t={endpoint:e,bucket:(r.EA_S3_BUCKET||"").trim(),keyId:(r.EA_S3_KEY_ID||"").trim(),secret:(r.EA_S3_SECRET||"").trim(),region:(r.EA_S3_REGION||"auto").trim(),object:(r.EA_S3_OBJECT||"eternal-arena.db").trim(),minutes:Math.max(1,Number(r.EA_S3_MINUTES)||5)},s=[["EA_S3_BUCKET",t.bucket],["EA_S3_KEY_ID",t.keyId],["EA_S3_SECRET",t.secret]].filter(([,n])=>!n).map(([n])=>n);if(s.length)throw new Error(`Sauvegarde dans le nuage : il manque ${s.join(", ")} (variables d'environnement).`);return t}function _a({method:r,url:e,headers:t,payloadHash:s,keyId:n,secret:i,region:a,service:o="s3",amzDate:l}){let c=new URL(e),u=l.slice(0,8),d=Object.keys(t).map(F=>F.toLowerCase()).sort(),f=Object.fromEntries(Object.entries(t).map(([F,P])=>[F.toLowerCase(),String(P).trim()])),h=d.map(F=>`${F}:${f[F]}
 `).join(""),m=d.join(";"),g=[...c.searchParams.entries()].sort(([F],[P])=>F<P?-1:F>P?1:0).map(([F,P])=>`${encodeURIComponent(F)}=${encodeURIComponent(P)}`).join("&"),b=[r,c.pathname,g,h,m,s].join(`
 `),E=`${u}/${a}/${o}/aws4_request`,R=["AWS4-HMAC-SHA256",l,E,Rr(b)].join(`
-`),I=_r(_r(_r(_r("AWS4"+i,u),a),o),"aws4_request"),q=Us.createHmac("sha256",I).update(R).digest("hex");return`AWS4-HMAC-SHA256 Credential=${n}/${E}, SignedHeaders=${m}, Signature=${q}`}async function Ra(r,e,t,s=2e4,n=r.object){let i=`${r.endpoint}/${ka(r.bucket)}/${ka(n)}`,a=new URL(i),o=t||A.alloc(0),l=Rr(o),c=new Date().toISOString().replace(/[:-]|\.\d{3}/g,""),u={host:a.host,"x-amz-content-sha256":l,"x-amz-date":c};return u.Authorization=_a({method:e,url:i,headers:u,payloadHash:l,keyId:r.keyId,secret:r.secret,region:r.region,amzDate:c}),delete u.host,await fetch(i,{method:e,headers:u,body:t||void 0,signal:AbortSignal.timeout(s)})}var Ps=(r,e)=>{let t=r===403?" (cl\xE9 refus\xE9e : v\xE9rifiez EA_S3_KEY_ID, EA_S3_SECRET, EA_S3_REGION et les droits de la cl\xE9)":r===404&&/NoSuchBucket/i.test(e)?" (le bucket n'existe pas : v\xE9rifiez EA_S3_BUCKET)":"";return`r\xE9ponse ${r}${t} ${String(e).slice(0,160)}`.trim()};async function La(r){let e=await Ra(r,"GET",null,6e4);if(e.status===404){let s=await e.text();if(/NoSuchBucket/i.test(s))throw new Error(Ps(404,s));return null}if(!e.ok)throw new Error(Ps(e.status,await e.text()));let t=A.from(await e.arrayBuffer());if(t.length<lt.length||!t.subarray(0,lt.length).equals(lt))throw new Error("le fichier du nuage n'est pas une base SQLite valide : d\xE9marrage annul\xE9 pour ne rien \xE9craser");return t}async function Bs(r,e,t=r.object){if(e.length<lt.length||!e.subarray(0,lt.length).equals(lt))throw new Error("fichier \xE0 envoyer invalide (pas une base SQLite)");let s=await Ra(r,"PUT",e,6e4,t);if(!s.ok)throw new Error(Ps(s.status,await s.text()))}async function Mu(r,e=w.env,t=3){let s=qs(e);if(!s)return"Sauvegarde dans le nuage : d\xE9sactiv\xE9e.";if(Xe.existsSync(r)&&Xe.statSync(r).size>0)return"Base locale d\xE9j\xE0 pr\xE9sente : pas de restauration depuis le nuage.";let n;for(let i=1;i<=t;i++)try{let a=await La(s);if(!a)return"Aucune sauvegarde dans le nuage pour l'instant : d\xE9marrage avec une base neuve.";Xe.mkdirSync(Aa.dirname(r),{recursive:!0});let o=`${r}.restore-${w.pid}`;return Xe.writeFileSync(o,a),Xe.renameSync(o,r),`Base restaur\xE9e depuis le nuage (${(a.length/1024).toFixed(0)} Ko).`}catch(a){n=a,i<t&&await new Promise(o=>_(o,2e3*i))}throw new Error(`Impossible de r\xE9cup\xE9rer la base depuis le nuage : ${n&&n.message}`)}var va=null,Sa=new Map;async function Eu(r,e=w.env){let t=qs(e);if(!t)return{skipped:"d\xE9sactiv\xE9"};let s=Aa.join(wu.tmpdir(),`ea-cloud-${w.pid}.db`);try{Xe.unlinkSync(s)}catch{}r.exec(`VACUUM INTO '${s.replace(/'/g,"''")}'`);try{let n=Xe.readFileSync(s),i=Rr(n);if(i===va)return{skipped:"inchang\xE9"};await Bs(t,n),va=i;let a=new Date,o=t.object.replace(/\.db$/,""),l=[`${o}.heure${String(a.getUTCHours()).padStart(2,"0")}.db`,`${o}.jour${a.getUTCDay()}.db`];for(let c of l)if(Sa.get(c)!==a.toISOString().slice(0,13))try{await Bs(t,n,c),Sa.set(c,a.toISOString().slice(0,13))}catch(u){console.error("Copie d'historique impossible :",u.message)}return{sent:n.length}}finally{try{Xe.unlinkSync(s)}catch{}}}Oa.exports={settings:qs,sign:_a,sha256:Rr,restoreIfNeeded:Mu,pushSnapshot:Eu,download:La,upload:Bs,SQLITE_HEADER:lt}});var we=$((k1,Ca)=>{"use strict";x();y();var Ia=kt(),ct=w.env,Se=(r,e)=>ct[r]!==void 0&&ct[r]!==""?Number(ct[r]):e;Ca.exports={PORT:Se("PORT",3e3),HOST:ct.HOST||"0.0.0.0",DB_PATH:ct.DB_PATH||Ia.join("/server","..","data","eternal-arena.db"),AUTOSAVE_SEC:Se("EA_AUTOSAVE_SEC",4),BACKUP_DIR:ct.EA_BACKUP_DIR||Ia.join("/server","..","data","backups"),BACKUP_HOURS:Se("EA_BACKUP_HOURS",6),BACKUP_KEEP:Se("EA_BACKUP_KEEP",8),TICK_RATE:20,MAX_PLAYERS:Se("EA_MAX_PLAYERS",100),ARENA_RADIUS:2200,PVE_RADIUS:7800,SAFE_RADIUS:180,VIEW_RADIUS:1500,NEWBIE_LEVEL:Se("EA_NEWBIE_LEVEL",5),PVP_DAMAGE_MULT:.5,MAX_MONSTERS:140,MONSTERS_PER_PLAYER:7,ZONE_BOSS_RESPAWN:Se("EA_ZB_RESPAWN",420),BOSS_INTERVAL:Se("EA_BOSS_INTERVAL",480),BOSS_FIRST_DELAY:Se("EA_BOSS_FIRST",150),BOSS_LIFETIME:600,SHOP_ROTATION_MIN:Se("EA_SHOP_ROTATION_MIN",30),INVENTORY_SIZE:80,REWARD_INTERVAL:Se("EA_REWARD_INTERVAL",24*3600),MAX_PAYLOAD:4096,SESSION_DAYS:14,TRUST_PROXY:ct.TRUST_PROXY==="1"}});var Me=$((A1,Ja)=>{"use strict";x();y();var Tu=[{key:"common",name:"Standard",color:"#b9b9b9",mult:1,affixes:0,base:500},{key:"uncommon",name:"R\xE9glementaire",color:"#52d96b",mult:1.35,affixes:1,base:260},{key:"rare",name:"Tactique",color:"#4aa8ff",mult:1.9,affixes:2,base:130},{key:"epic",name:"Sp\xE9cial",color:"#b46bff",mult:2.8,affixes:3,base:60},{key:"legendary",name:"\xC9lite",color:"#ffa629",mult:4.2,affixes:4,base:10},{key:"mythic",name:"Classifi\xE9",color:"#ff4766",mult:6.5,affixes:5,base:2.5},{key:"divine",name:"Top secret",color:"#fff2a8",mult:10,affixes:6,base:.3},{key:"unique",name:"Prototype",color:"#2ff3ff",mult:16,affixes:6,base:.03}],ku=["weapon","armor","helmet","boots","ring1","ring2","amulet"],vu={weapon:"Arme",armor:"Armure",helmet:"Casque",boots:"Bottes",ring1:"Anneau",ring2:"Anneau",amulet:"Amulette"},$s={sword:{slot:"weapon",name:"Couteaux de combat",atkMul:1},axe:{slot:"weapon",name:"Fusil \xE0 pompe",atkMul:1.25},spear:{slot:"weapon",name:"Lance-missiles",atkMul:1.05},bow:{slot:"weapon",name:"Fusil de pr\xE9cision",atkMul:.95},staff:{slot:"weapon",name:"Arme \xE0 plasma",atkMul:1.1},pistol1:{slot:"weapon",name:"Pistolet r\xE9glementaire",atkMul:1},pistol2:{slot:"weapon",name:"Pistolet lourd",atkMul:1},pistol3:{slot:"weapon",name:"Pistolet silencieux",atkMul:1},smg1:{slot:"weapon",name:"Pistolet-mitrailleur",atkMul:1},smg2:{slot:"weapon",name:"Mitraillette lourde",atkMul:1},ar1:{slot:"weapon",name:"Fusil d'assaut",atkMul:1},ar2:{slot:"weapon",name:"Carabine",atkMul:1},ar3:{slot:"weapon",name:"Fusil tactique",atkMul:1},ar6:{slot:"weapon",name:"Fusil de combat",atkMul:1},sniper1:{slot:"weapon",name:"Fusil de reconnaissance",atkMul:1},sniper3:{slot:"weapon",name:"Fusil anti-mat\xE9riel",atkMul:1},cross1:{slot:"weapon",name:"Arbal\xE8te tactique",atkMul:1},cross2:{slot:"weapon",name:"Arbal\xE8te explosive",atkMul:1},gren0:{slot:"weapon",name:"Grenade \xE0 main",atkMul:1},gren1:{slot:"weapon",name:"Lance-grenades",atkMul:1},gren3:{slot:"weapon",name:"Lance-grenades lourd",atkMul:1},smg3:{slot:"weapon",name:"Mitraillette compacte",atkMul:1},smg4:{slot:"weapon",name:"Mitraillette d'assaut",atkMul:1},ar7:{slot:"weapon",name:"Carabine tactique",atkMul:1},ar8:{slot:"weapon",name:"Fusil modulaire",atkMul:1},sniper4:{slot:"weapon",name:"Fusil de pr\xE9cision silencieux",atkMul:1},ar9:{slot:"weapon",name:"Fusil d'assaut lourd",atkMul:1},ar10:{slot:"weapon",name:"Fusil \xE9claireur",atkMul:1},dmr1:{slot:"weapon",name:"Fusil DMR silencieux",atkMul:1},lmg1:{slot:"weapon",name:"Mitrailleuse longue port\xE9e",atkMul:1},smg5:{slot:"weapon",name:"Mitraillette tactique",atkMul:1},sniper5:{slot:"weapon",name:"Fusil de tireur d'\xE9lite",atkMul:1},ar11:{slot:"weapon",name:"Fusil d'assaut orange",atkMul:1},ar12:{slot:"weapon",name:"Fusil \xE0 plasma",atkMul:1},dmr2:{slot:"weapon",name:"Fusil de pr\xE9cision DMR",atkMul:1},cannon1:{slot:"weapon",name:"Canon \xE0 plasma lourd",atkMul:1},pistol4:{slot:"weapon",name:"Pistolet de service",atkMul:1},sniper6:{slot:"weapon",name:"Fusil \xE0 lunette orange",atkMul:1},sg1:{slot:"weapon",name:"Fusil \xE0 pompe tactique",atkMul:1},armor:{slot:"armor",name:"Gilet pare-balles"},helmet:{slot:"helmet",name:"Casque tactique"},boots:{slot:"boots",name:"Rangers"},ring:{slot:"ring",name:"Insigne"},amulet:{slot:"amulet",name:"Plaque d'identit\xE9"}},Su=Object.keys($s),Da=["none","sword","axe","spear","bow","staff","pistol1","pistol2","pistol3","smg1","smg2","ar1","ar2","ar3","ar6","sniper1","sniper3","cross1","cross2","gren0","gren1","gren3","smg3","smg4","ar7","ar8","sniper4","ar9","ar10","dmr1","lmg1","smg5","sniper5","ar11","ar12","dmr2","cannon1","pistol4","sniper6","sg1"],Nr={none:{kind:"proj",range:380,speed:760,r:8,interval:.5,mult:.6,pr:"stone"},sword:{kind:"proj",range:540,speed:1150,r:8,interval:.34,mult:.78,pr:"knife",critBonus:18},axe:{kind:"proj",range:600,speed:760,r:14,interval:.8,mult:1.55,pr:"shell",aoe:90,nearDist:200,nearMult:1.3},spear:{kind:"proj",range:820,speed:1100,r:10,interval:.6,mult:1.25,pr:"javelin",pierce:!0,finStun:.9},bow:{kind:"proj",range:740,speed:1e3,r:9,interval:.55,mult:1.12,pr:"arrow",farDist:380,farMult:1.3},staff:{kind:"proj",range:580,speed:680,r:14,interval:.75,mult:1.3,pr:"bolt",aoe:70,energyHit:2.5},pistol1:{kind:"proj",range:540,speed:1300,r:8,interval:.3,mult:.66,pr:"pellet"},pistol2:{kind:"proj",range:580,speed:1250,r:10,interval:.62,mult:1.4,pr:"pellet",critBonus:12},pistol3:{kind:"proj",range:520,speed:1400,r:7,interval:.26,mult:.6,pr:"pellet",critBonus:25},smg1:{kind:"proj",range:460,speed:1250,r:7,interval:.16,mult:.36,pr:"pellet"},smg2:{kind:"proj",range:500,speed:1250,r:7,interval:.24,mult:.27,pr:"pellet",count:2,spread:.07},ar1:{kind:"proj",range:640,speed:1300,r:8,interval:.26,mult:.62,pr:"pellet"},ar2:{kind:"proj",range:620,speed:1350,r:8,interval:.22,mult:.52,pr:"pellet",critBonus:8},ar3:{kind:"proj",range:700,speed:1300,r:8,interval:.42,mult:.3,pr:"pellet",count:3,spread:.04},ar6:{kind:"proj",range:740,speed:1250,r:10,interval:.5,mult:1.15,pr:"pellet",pierce:!0},sniper1:{kind:"proj",range:900,speed:1700,r:8,interval:.78,mult:1.45,pr:"arrow",farDist:400,farMult:1.3},sniper3:{kind:"proj",range:1e3,speed:1800,r:9,interval:1.25,mult:2.55,pr:"arrow",pierce:!0,finStun:.7},cross1:{kind:"proj",range:780,speed:1100,r:9,interval:.68,mult:1.3,pr:"arrow",pierce:!0},cross2:{kind:"proj",range:640,speed:950,r:12,interval:.95,mult:1.6,pr:"shell",aoe:85},gren0:{kind:"proj",range:430,speed:650,r:12,interval:.85,mult:1.6,pr:"shell",aoe:110},gren1:{kind:"proj",range:640,speed:820,r:13,interval:1,mult:1.9,pr:"shell",aoe:100},gren3:{kind:"proj",range:620,speed:760,r:15,interval:1.25,mult:2.4,pr:"shell",aoe:135,nearDist:180,nearMult:1.2},smg3:{kind:"proj",range:430,speed:1250,r:7,interval:.13,mult:.29,pr:"pellet"},smg4:{kind:"proj",range:480,speed:1250,r:7,interval:.17,mult:.42,pr:"pellet",critBonus:5},ar7:{kind:"proj",range:620,speed:1300,r:8,interval:.2,mult:.46,pr:"pellet"},ar8:{kind:"proj",range:660,speed:1300,r:8,interval:.3,mult:.82,pr:"pellet"},sniper4:{kind:"proj",range:980,speed:1750,r:8,interval:.95,mult:1.95,pr:"arrow",farDist:400,farMult:1.3},ar9:{kind:"proj",range:600,speed:1250,r:10,interval:.46,mult:1,pr:"pellet",pierce:!0},ar10:{kind:"proj",range:820,speed:1400,r:8,interval:.36,mult:.85,pr:"pellet",critBonus:10},dmr1:{kind:"proj",range:860,speed:1500,r:8,interval:.55,mult:1.25,pr:"pellet",critBonus:12},lmg1:{kind:"proj",range:700,speed:1300,r:8,interval:.14,mult:.34,pr:"pellet"},smg5:{kind:"proj",range:470,speed:1250,r:7,interval:.15,mult:.38,pr:"pellet",critBonus:6},sniper5:{kind:"proj",range:1020,speed:1800,r:8,interval:1.05,mult:2.15,pr:"arrow",farDist:420,farMult:1.3},ar11:{kind:"proj",range:680,speed:1300,r:8,interval:.24,mult:.58,pr:"pellet",critBonus:8},ar12:{kind:"proj",range:720,speed:1200,r:11,interval:.48,mult:1.1,pr:"bolt",aoe:60},dmr2:{kind:"proj",range:880,speed:1500,r:8,interval:.55,mult:1.15,pr:"arrow",critBonus:6},cannon1:{kind:"proj",range:640,speed:1e3,r:13,interval:.95,mult:1.75,pr:"bolt",aoe:80},pistol4:{kind:"proj",range:520,speed:1250,r:7,interval:.34,mult:.62,pr:"pellet",critBonus:10},sg1:{kind:"proj",range:460,speed:1100,r:10,interval:.85,mult:.62,pr:"pellet",count:5,spread:.11,nearDist:160,nearMult:1.25},sniper6:{kind:"proj",range:1080,speed:1850,r:8,interval:1.2,mult:2.45,pr:"arrow",farDist:440,farMult:1.35}},Au={0:["de recrue","de r\xE9serve","d'entra\xEEnement","de surplus","de caserne"],1:["de patrouille","du fantassin","r\xE9glementaire","de campagne"],2:["des Forces sp\xE9ciales","du Commando","de reconnaissance","du Faucon"],3:["de l'Ombre","du Blitz","de l'Op\xE9ration Temp\xEAte","du Cr\xE9puscule"],4:["du Colonel","de l'Aube rouge","du R\xE9giment d'\xE9lite","du Ph\xE9nix"],5:["du Quartier g\xE9n\xE9ral","de l'Apocalypse","du Black Ops","de la Zone interdite"],6:["du Haut commandement","de la Derni\xE8re ligne","du Projet \xC9clipse","du G\xE9n\xE9ral"]},_u={sword:"Lames Fant\xF4mes Alpha",axe:"Fusil \xE0 pompe \xAB Dragon \xBB",spear:"Perce-Ciel",bow:"Faucon Noir",staff:"Plasma Prototype X",pistol1:"Colt du G\xE9n\xE9ral",pistol2:"Marteau de Guerre",pistol3:"Murmure",smg1:"Temp\xEAte de plomb",smg2:"Faucheuse",ar1:"Kalash Dor\xE9e",ar2:"Vip\xE8re",ar3:"Trident",ar6:"Fl\xE9au",sniper1:"\u0152il de Lynx",sniper3:"Jugement Dernier",cross1:"Silence de Mort",cross2:"Foudre Noire",gren0:"Ananas Dor\xE9",gren1:"Pluie de Feu",gren3:"Apocalypse",smg3:"Gu\xEApe Rouge",smg4:"Cyclone Pourpre",ar7:"Aigle Royal",ar8:"Chim\xE8re",sniper4:"Spectre",ar9:"Marteau de Thor",ar10:"Radar Fant\xF4me",dmr1:"Souffle Glac\xE9",lmg1:"Titan \xC9ternel",smg5:"Frelon Bleu",sniper5:"\u0152il de Faucon",ar11:"Flamme Orange",ar12:"\xC9clair Vert",dmr2:"Sentinelle",cannon1:"\xC9crase-Lune",pistol4:"Dernier Mot",sniper6:"Braise du D\xE9sert",sg1:"Brise-Porte",armor:"Gilet du Dernier Rempart",helmet:"Casque du Commandant",boots:"Rangers Silencieux",ring:"Insigne du Serment",amulet:"C\u0153ur du Bunker"},Pa={lifesteal:{name:"Transfusion",desc:r=>`Vous soigne de ${r}% des d\xE9g\xE2ts inflig\xE9s`,base:5,perUp:.4,cap:30},thorns:{name:"Contre-mesures",desc:r=>`Renvoie ${r}% des d\xE9g\xE2ts re\xE7us`,base:20,perUp:1.5,cap:70},execute:{name:"Tir d'ach\xE8vement",desc:r=>`+${r}% de d\xE9g\xE2ts sur les cibles sous 30% de vie`,base:35,perUp:2,cap:120},haste:{name:"Surcadence",desc:r=>`-${r}% de temps de recharge`,base:15,perUp:.8,cap:45}},Ru=Object.keys(Pa),Lu=25,Ba=[{id:"fan",name:"Rafale de couteaux",unlock:1,cd:4,cost:18,kind:"proj",range:560,speed:1150,r:9,mult:1.05,count:3,spread:.16,pr:"knife",desc:"Trois dagues lanc\xE9es en \xE9ventail."},{id:"javelin",name:"Missile Javelin",unlock:5,cd:7,cost:25,kind:"proj",range:900,speed:1300,r:12,mult:2.4,pr:"javelin",pierce:!0,stun:.8,desc:"Un javelot qui traverse les ennemis et les \xE9tourdit."},{id:"fireball",name:"Roquette incendiaire",unlock:10,cd:6,cost:30,kind:"proj",range:820,speed:760,r:18,aoe:135,mult:3.3,desc:"Projectile explosif \xE0 longue port\xE9e."},{id:"frost",name:"Grenade cryog\xE9nique",unlock:20,cd:11,cost:35,kind:"circle",radius:255,mult:1.9,slow:.45,slowT:3,desc:"Onde de glace qui ralentit les ennemis de 45%."},{id:"heal",name:"Kit de soins",unlock:30,cd:24,cost:40,kind:"heal",pct:.35,desc:"Rend 35% de vos points de vie."},{id:"rage",name:"Stimulants",unlock:40,cd:30,cost:30,kind:"buff",dur:8,atk:.45,spd:20,desc:"+45% d'attaque et +20% de vitesse pendant 8 s."},{id:"meteor",name:"Frappe a\xE9rienne",unlock:60,cd:16,cost:50,kind:"meteor",range:540,radius:215,delay:.9,mult:5,desc:"Appelle un m\xE9t\xE9ore sur la zone vis\xE9e (impact apr\xE8s 0,9 s)."}],Ou=[{id:"grenade",name:"Grenade",cd:4,cost:18,kind:"proj",range:520,speed:700,r:14,aoe:150,mult:2.4,pr:"shell",desc:"Une grenade qui explose au contact ou en fin de course."},{id:"shrapnel",name:"Mitraille",cd:7,cost:25,kind:"proj",range:360,speed:1100,r:9,mult:.75,count:7,spread:.13,pr:"pellet",desc:"Sept plombs en \xE9ventail : d\xE9vastateur de pr\xE8s, inutile de loin."},{id:"recoil",name:"Saut propuls\xE9",cd:9,cost:25,kind:"blink",dist:280,back:!0,invuln:.3,blast:190,mult:2.2,stun:.9,desc:"Un tir au sol vous propulse en arri\xE8re : l'explosion blesse et \xE9tourdit les ennemis proches."},{id:"warcry",name:"Ordre de bataille",cd:26,cost:30,kind:"warcry",dur:7,red:.35,atk:.2,desc:"-35% de d\xE9g\xE2ts subis et +20% d'attaque pendant 7 s."},{id:"bombard",name:"Bombardement d'artillerie",cd:18,cost:45,kind:"meteor",range:600,radius:280,delay:.8,mult:3.8,fx:"bomb",desc:"Une pluie d'obus s'abat sur la zone vis\xE9e (impact apr\xE8s 0,8 s)."},{id:"blink",name:"Saut tactique",cd:9,cost:20,kind:"blink",dist:320,invuln:.35,desc:"Vous t\xE9l\xE9porte vers l'endroit vis\xE9 (jusqu'\xE0 320 de distance)."},{id:"salvo",name:"Salve \xE0 plasma",cd:6,cost:30,kind:"proj",range:720,speed:820,r:13,aoe:85,mult:1.5,count:3,spread:.24,pr:"bolt",desc:"Trois traits arcaniques explosifs en \xE9ventail."},{id:"barrier",name:"Bouclier \xE9nerg\xE9tique",cd:24,cost:35,kind:"barrier",dur:8,pct:.3,desc:"Un bouclier absorbe des d\xE9g\xE2ts (30% de vos PV max) pendant 8 s."},{id:"volley",name:"Rafale de pr\xE9cision",cd:6,cost:28,kind:"proj",range:780,speed:1e3,r:9,mult:1.15,count:5,spread:.15,pr:"arrow",pierce:!0,desc:"Cinq fl\xE8ches perforantes en \xE9ventail."},{id:"snipe",name:"Tir de sniper",cd:10,cost:30,kind:"proj",range:1100,speed:1500,r:10,mult:4.8,pr:"arrow",pierce:!0,crit:!0,desc:"Une fl\xE8che perforante \xE0 tr\xE8s longue port\xE9e : coup critique garanti."},{id:"leap",name:"Repli tactique",cd:10,cost:22,kind:"blink",dist:300,back:!0,invuln:.3,slow:.4,slowT:2,slowR:210,desc:"Bondit en arri\xE8re et ralentit les ennemis proches de 40%."},{id:"rain",name:"Tir de barrage",cd:14,cost:40,kind:"meteor",range:650,radius:250,delay:.6,mult:4.2,fx:"rain",desc:"Une pluie de fl\xE8ches s'abat sur la zone vis\xE9e (impact apr\xE8s 0,6 s)."}],Hs={};for(let r of Ba)Hs[r.id]=r;for(let r of Ou)Hs[r.id]=r;var js=[1,5,10,20,30,40,60],Ks={adventurer:{name:"\xC9claireur",role:"Polyvalent \xB7 Couteaux et missiles",color:"#d9b45a",desc:"Touche-\xE0-tout : rafale de couteaux, missile qui \xE9tourdit, roquettes incendiaires et grenades cryo. Aucune faiblesse, aucune sp\xE9cialit\xE9.",mods:{hp:1,atk:1,def:1,crit:0,cdmg:0,spd:0},weapons:["pistol1","pistol2","ar1","ar3","smg3","ar7","smg5","ar11"],kit:["fan","javelin","fireball","frost","heal","rage","meteor"],skillMods:{},passive:{id:"resourceful",name:"D\xE9brouillard",desc:"+10% d'exp\xE9rience et +10% de cr\xE9dits gagn\xE9s sur les monstres.",xp:1.1,gold:1.1},starter:"pistol4"},warrior:{name:"Grenadier",role:"Explosifs \xB7 R\xE9sistant",color:"#e0503a",desc:"Fusil \xE0 pompe, grenades et obus : beaucoup de vie, une grosse d\xE9fense, des explosions de zone. Parfait pour apprendre la parade.",mods:{hp:1.25,atk:.95,def:1.2,crit:0,cdmg:0,spd:0},weapons:["axe","smg2","ar6","gren0","gren3","ar9","lmg1"],kit:["grenade","shrapnel","recoil","warcry","heal","rage","bombard"],skillMods:{grenade:{dmg:1.2},shrapnel:{dmg:1.2},rage:{cd:.8},bombard:{dmg:1.1}},passive:{id:"ironskin",name:"Blindage lourd",desc:"-10% de d\xE9g\xE2ts subis et parade 25% plus longue.",dmgTaken:.9,parryWindow:1.25},starter:"sg1"},mage:{name:"Ing\xE9nieur",role:"Technologie \xB7 Fragile",color:"#7a6bff",desc:"Armes \xE0 \xE9nergie tr\xE8s puissantes mais peu de blindage : il faut rester mobile. \xC9nergie qui revient vite, \xE9quipements moins chers.",mods:{hp:.8,atk:1.2,def:.85,crit:3,cdmg:10,spd:0},weapons:["staff","cross2","gren1","smg1","pistol3","smg4","ar10","ar12"],kit:["fireball","frost","blink","salvo","barrier","rage","meteor"],skillMods:{fireball:{dmg:1.2},salvo:{dmg:1.15},meteor:{dmg:1.25},frost:{cd:.85}},passive:{id:"arcane",name:"R\xE9acteur compact",desc:"\xC9nergie +60% plus vite et comp\xE9tences 10% moins ch\xE8res.",energyRegen:1.6,skillCost:.9},starter:"smg5"},archer:{name:"Sniper",role:"Distance \xB7 Mobile",color:"#4fbf5a",desc:"Frappe de loin, se d\xE9place vite et vise les points faibles. Les cibles \xE9loign\xE9es subissent bien plus de d\xE9g\xE2ts.",mods:{hp:.9,atk:1.1,def:.9,crit:6,cdmg:0,spd:6},weapons:["bow","sniper1","sniper3","cross1","ar2","sniper4","dmr1","ar8","sniper5"],kit:["volley","snipe","leap","frost","heal","rage","rain"],skillMods:{volley:{dmg:1.1},snipe:{dmg:1.15},rain:{dmg:1.2},leap:{cd:.85}},passive:{id:"eagle",name:"Lunette thermique",desc:"+25% de d\xE9g\xE2ts sur les cibles \xE0 plus de 320 de distance.",farDmg:1.25,farDist:320},starter:"ar11"}},Nu=Object.keys(Ks),Iu="adventurer",Cu={adventurer:{smash:"fan",whirl:"javelin"},warrior:{smash:"grenade",whirl:"shrapnel",rush:"recoil",quake:"bombard"}},Du=1,zs=10,Ua={dmg:{name:"Calibre",per:8,unit:"% de d\xE9g\xE2ts",desc:"Augmente les d\xE9g\xE2ts de chaque tir."},rof:{name:"Cadence de tir",per:4,unit:"% de tirs en plus",desc:"Tu tires plus vite."},mag:{name:"Chargeur",per:12,unit:"% de munitions",desc:"Plus de balles avant de devoir recharger."},reload:{name:"Rechargement",per:6,unit:"% plus rapide",desc:"Le rechargement est plus court."},recoil:{name:"Recul",per:8,unit:"% de recul en moins",desc:"Les tirs restent pr\xE9cis quand tu tires en rafale."},range:{name:"Port\xE9e",per:5,unit:"% de port\xE9e",desc:"Tes tirs vont plus loin."},crit:{name:"Viseur",per:1.5,unit:"% de critique",desc:"Plus de chances de coup critique."}},qa=Object.keys(Ua),Pu=r=>Math.min(zs,2+Math.floor(r/5));function Bu(r,e){return{gold:Math.round((40+e*8)*Math.pow(1.5,r)),mat:2+3*r}}function Uu(r,e){let t=Nr[r]||Nr.none,s=l=>Math.min(zs,(e&&e[l])|0),n=Math.max(3,Math.min(40,Math.round(5/t.interval))),i=Math.max(1,Math.round(n*(1+.12*s("mag")))),a=1.3+.03*n,o=(.01+.02*Math.min(1,t.mult))*(1-.08*s("recoil"));return{interval:t.interval/(1+.04*s("rof")),magBase:n,mag:i,reloadBase:a,reload:a*(1-.06*s("reload")),bloomPerShot:o,bloomMax:.2*(1-.06*s("recoil")),rangeMul:1+.05*s("range"),dmgMul:1+.08*s("dmg"),crit:1.5*s("crit"),recoilMul:1-.08*s("recoil")}}var qu=r=>Math.min(5,Math.floor(qa.reduce((e,t)=>e+((r&&r[t])|0),0)/10)),Ir={pistol4:1,sg1:1,smg5:1,ar11:1,ar12:12,dmr2:25,cannon1:40,sniper5:55,sniper6:70},ja=[1,1,1,1,1,1,1,1,1,1,1,1],ju=["","Soldat blanc","Armure bleue n\xE9on","Pilote bleu","Ombre noire","Combinaison noire et bleue","Assassin dor\xE9","Voyageur dor\xE9","Ma\xEEtre dor\xE9","Ombre rouge","Gar\xE7on anime","Tenue myst\xE8re"],Fu=1,Lr={nature:10,feu:20,glace:30,foudre:40,terre:50},$u=10,Zt={parry:3,charge:8},Or={adren:12,plate:16,ration:20,drink:25},Cr=[1,8,16,26,40];function Fa(r){let e=Nr[r];if(!e)return"";let t=[];return t.push(`${(1/e.interval).toFixed(1).replace(".",",")} tir(s) par seconde`),e.count&&t.push(`${e.count} projectiles par tir`),e.aoe&&t.push("explosion de zone"),e.pierce&&t.push("traverse les ennemis"),e.farMult&&t.push("+30% de d\xE9g\xE2ts \xE0 longue distance"),e.critBonus&&t.push(`+${e.critBonus}% de critique`),t.join(" \xB7 ")}function Hu(r,e,t){let s=[],n=i=>i>e&&i<=t;r.forEach((i,a)=>{n(js[a])&&a>0&&s.push({lv:js[a],k:"skill",n:i.name,d:i.desc+" Apprends-la avec un point de comp\xE9tence."})});for(let i of Da)i==="none"||i==="sword"||n(Ir[i]||1)&&s.push({lv:Ir[i],k:"weapon",n:$s[i].name,d:Fa(i)+". Peut maintenant \xEAtre \xE9quip\xE9e et appara\xEEtre en butin."});ja.forEach((i,a)=>{a>0&&n(i)&&i>1&&s.push({lv:i,k:"skin",n:ju[a]||"Apparence "+a,d:"Une nouvelle apparence est disponible dans le menu (Apparence)."})});for(let i of Object.keys(Lr))n(Lr[i])&&s.push({lv:Lr[i],k:"element",n:"\xC9l\xE9ment "+Pr[i].name,d:Pr[i].desc+" Choisis-le puis am\xE9liore-le dans le magasin (onglet \xC9l\xE9ments) : il gagne un nouveau pouvoir aux rangs 10, 25 et 50."});n(Zt.parry)&&s.push({lv:Zt.parry,k:"ability",n:"Parade",d:"Appuie juste avant l'impact d'une attaque : le coup est annul\xE9, l'ennemi est \xE9tourdi, tu r\xE9cup\xE8res de l'\xE9nergie et ta prochaine attaque est renforc\xE9e."}),n(Zt.charge)&&s.push({lv:Zt.charge,k:"ability",n:"Attaque charg\xE9e",d:"Maintiens le tir puis rel\xE2che : plus tu charges, plus le coup est puissant. \xC0 charge compl\xE8te, il \xE9tourdit la cible et ne peut pas \xEAtre par\xE9."});for(let i of Object.keys(Or))n(Or[i])&&s.push({lv:Or[i],k:"ability",n:Dr[i].name,d:Dr[i].desc+" \xC0 acheter \xE0 l'intendance (touche B)."});return Cr.forEach((i,a)=>{a>0&&n(i)&&s.push({lv:i,k:"ability",n:"Arbre de comp\xE9tences : palier "+(a+1),d:"Les talents du palier "+(a+1)+" de l'arbre de comp\xE9tences sont accessibles (il faut aussi avoir d\xE9pens\xE9 assez de points dans la branche)."})}),n(5)&&s.push({lv:5,k:"feature",n:"Combat entre joueurs",d:"\xC0 partir du niveau 5, les autres joueurs peuvent t'attaquer et tu peux les attaquer (PvP)."}),s.sort((i,a)=>i.lv-a.lv)}for(let r of Object.values(Ks))r.weapons=Object.keys(Ir);function Ku(r){return 500+120*r}var zu=200,Fs=[1,10,30,60,100],Yu=["Standard","Am\xE9lior\xE9","\xC9lite","Ma\xEEtre","L\xE9gendaire"],Gu=r=>{let e=1;for(let t=0;t<Fs.length;t++)r>=Fs[t]&&(e=t+1);return e},Wu=r=>1+.1*(Math.max(1,r)-1),Vu={cost:25,cd:.9,dist:240,dur:.18,invuln:.38},Xu={pct:.4,cd:8},Dr={adren:{name:"Injection d'adr\xE9naline",col:"adren",cd:30,dur:12,atk:.35,price:r=>30+8*r,desc:"+35 % de d\xE9g\xE2ts et plus de vitesse pendant 12 s."},plate:{name:"Plaque de blindage",col:"plates",cd:30,dur:15,pct:.3,price:r=>25+7*r,desc:"Bouclier de 30 % de vos PV max pendant 15 s."},ration:{name:"Ration de combat",col:"rations",cd:25,dur:10,regen:.03,price:r=>20+5*r,desc:"R\xE9g\xE9n\xE8re 3 % de vos PV max par seconde pendant 10 s."},drink:{name:"Boisson \xE9nerg\xE9tique",col:"drinks",cd:20,price:r=>15+4*r,desc:"Recharge toute votre \xE9nergie d'un coup."}},Ju=Object.keys(Dr),Qu={cost:10,window:.32,cd:.9,successCd:.25,arc:220,grace:.45,energy:22,riposte:2.5,riposteMult:1.6,stun:{normal:2,elite:1.4,boss:.9,player:.7},stunDmg:1.35,bossImmunity:4,reflectMult:1.4,moveMult:.5},Zu={steps:3,grace:.55,stepBonus:.15,finishMult:1.8,finishRecover:1.35,finishRange:1.2,streakStep:.01,streakCap:.2,kbFinish:260},e0={min:.3,max:1.1,cost:20,cd:1,base:1.4,gain:2.4,range:1.3,arcAdd:25,kb:380,fullStun:1,moveMult:.45,holdLimit:6};function t0(r){return!(!r||r.shape==="zone"||r.shape==="summon"||r.danger||r.shape==="circle"&&r.radius>=190)}var r0=18,s0=250;function n0(r){return Math.floor(60*Math.pow(r,1.7)+40)}function i0(r){return Math.floor(90+70*Math.pow(r,1.5))}function a0(r){let e=r-1;return{hp:100+40*e,atk:12+3.2*e,def:4+1.6*e,crit:5,cdmg:150}}var $a=3,Ha=[{id:"assaut",name:"Assaut",color:"#e0503a",desc:"D\xE9g\xE2ts, critiques, \xE9limination"},{id:"blindage",name:"Blindage",color:"#7fa05a",desc:"Vie, d\xE9fense, survie"},{id:"tactique",name:"Tactique",color:"#4aa8ff",desc:"Mobilit\xE9, \xE9nergie, r\xE9cup\xE9ration, butin"}],Ka=[0,5,10,15,25],Dt={pui:{branch:"assaut",tier:0,max:60,cost:1,name:"Puissance de feu",desc:"+1,5 attaque par rang",fx:{atk:1.5}},cdm:{branch:"assaut",tier:1,max:20,cost:1,name:"Munitions perforantes",desc:"+2 % de d\xE9g\xE2ts critiques par rang",fx:{cdmg:2}},fin:{branch:"assaut",tier:2,max:10,cost:1,name:"\xC9limination",desc:"+2 % de d\xE9g\xE2ts sur les cibles sous 30 % de vie, par rang",fx:{execute:2}},far:{branch:"assaut",tier:3,max:10,cost:1,name:"Tir de pr\xE9cision",desc:"+2 % de d\xE9g\xE2ts sur les cibles \xE0 plus de 320 de distance, par rang",fx:{farDmg:.02}},raf:{branch:"assaut",tier:4,max:5,cost:3,name:"Tir soutenu",desc:"+4 % de d\xE9g\xE2ts sur tout, par rang",fx:{dmgPct:.04}},vit:{branch:"blindage",tier:0,max:60,cost:1,name:"Endurance",desc:"+20 PV par rang",fx:{hp:20}},rob:{branch:"blindage",tier:0,max:60,cost:1,name:"Blindage l\xE9ger",desc:"+1 d\xE9fense par rang",fx:{def:1}},rgn:{branch:"blindage",tier:1,max:10,cost:1,name:"Trousse de secours",desc:"R\xE9g\xE9n\xE8re 0,15 % de ta vie par seconde, par rang",fx:{regen:.0015}},thr:{branch:"blindage",tier:2,max:10,cost:1,name:"Plaques r\xE9actives",desc:"Renvoie +2 % des d\xE9g\xE2ts re\xE7us, par rang",fx:{thorns:2}},red:{branch:"blindage",tier:3,max:10,cost:1,name:"Gilet lourd",desc:"-1 % de d\xE9g\xE2ts subis, par rang",fx:{dmgRed:.01}},fort:{branch:"blindage",tier:4,max:5,cost:3,name:"Forteresse",desc:"+4 % de PV maximum, par rang",fx:{hpPct:.04}},agi:{branch:"tactique",tier:0,max:40,cost:1,name:"Mobilit\xE9",desc:"+0,15 % de vitesse par rang",fx:{spd:.15}},nrg:{branch:"tactique",tier:0,max:15,cost:1,name:"Batteries d'appoint",desc:"+3 % de vitesse de recharge de l'\xE9nergie, par rang",fx:{energyRegen:.03}},rel:{branch:"tactique",tier:1,max:10,cost:1,name:"Recharge des comp\xE9tences",desc:"-1,5 % de temps de recharge des comp\xE9tences, par rang",fx:{haste:1.5}},log:{branch:"tactique",tier:2,max:10,cost:1,name:"Logistique",desc:"+2 % d'exp\xE9rience et +3 % de cr\xE9dits sur les monstres, par rang",fx:{xp:.02,gold:.03}},ls:{branch:"tactique",tier:3,max:10,cost:1,name:"M\xE9dic embarqu\xE9",desc:"Te soigne de 0,8 % des d\xE9g\xE2ts inflig\xE9s, par rang",fx:{lifesteal:.8}},cmd:{branch:"tactique",tier:4,max:5,cost:3,name:"Commandement",desc:"-3 % de co\xFBt en \xE9nergie des comp\xE9tences, par rang",fx:{skillCost:.03}}},za=Object.keys(Dt),o0=Dt,l0=1e9;function c0(r){return Math.max(0,(r-1)*$a)}function Ya(r,e,t){let s=0;for(let n of za)Dt[n].branch===e&&n!==t&&(s+=(r[n]|0)*Dt[n].cost);return s}function u0(r,e,t=9999){let s=Dt[e];if(!s)return"N\u0153ud inconnu.";if(t<Cr[s.tier])return`Ce palier de l'arbre se d\xE9bloque au niveau ${Cr[s.tier]}.`;if((r[e]|0)>=s.max)return"Rang maximum atteint.";let n=Ka[s.tier];return Ya(r,s.branch,e)<n?`Il faut ${n} points d\xE9pens\xE9s dans la branche ${Ha.find(i=>i.id===s.branch).name} pour ouvrir ce palier.`:""}var Pr={nature:{name:"Biologique",desc:"Vole des points de vie en proportion des d\xE9g\xE2ts inflig\xE9s.",color:"nature"},feu:{name:"Incendiaire",desc:"Enflamme les cibles touch\xE9es : br\xFBlure en d\xE9g\xE2ts par seconde.",color:"feu"},glace:{name:"Cryog\xE9nique",desc:"Ralentit les monstres touch\xE9s.",color:"glace"},foudre:{name:"\xC9lectrique",desc:"Chance de d\xE9charger un arc \xE9lectrique sur d'autres cibles proches.",color:"foudre"},terre:{name:"Blind\xE9",desc:"R\xE9duit tous les d\xE9g\xE2ts que tu re\xE7ois.",color:"terre"}},d0=Object.keys(Pr),Ga=50,Wa=[10,25,50],Be=r=>Math.round(r*1e3)/10;function Va(r,e){e=Math.max(1,Math.min(Ga,e|0||1));let t=e-1;switch(r){case"nature":{let s=.06+.003*t;return e>=50&&(s*=1.3),{lifesteal:s,killHeal:e>=25?.04:0}}case"feu":{let s=.3+.01*t;return e>=50&&(s*=1.4),{burn:s,burnT:3+(e>=10?1:0),spread:e>=25?.5:0,spreadR:260}}case"glace":return{slow:Math.min(.75,.35+.006*t),slowT:1.5+.03*t,freeze:e>=50?.2:e>=25?.1:0,bossSlow:e>=50};case"foudre":return{chain:Math.min(.65,.25+.008*t),chainMult:.6+.005*t,chains:1+(e>=10?1:0)+(e>=25?1:0)+(e>=50?1:0),chainR:320};case"terre":return{dmgTaken:1-Math.min(.4,.12+.0025*t+(e>=50?.04:0)),reflect:e>=50?.3:e>=25?.15:0}}return{}}function h0(r,e){let t=Va(r,e),s=[];return r==="nature"&&(s.push(`Vol de vie : ${Be(t.lifesteal)} % des d\xE9g\xE2ts`),t.killHeal&&s.push(`Un monstre tu\xE9 te rend ${Be(t.killHeal)} % de tes PV max`)),r==="feu"&&(s.push(`Br\xFBlure : ${Be(t.burn)} % des d\xE9g\xE2ts par seconde pendant ${t.burnT} s`),t.spread&&s.push(`La br\xFBlure se propage aux monstres proches (${Be(t.spread)} %)`)),r==="glace"&&(s.push(`Ralentit de ${Be(t.slow)} % pendant ${t.slowT.toFixed(1)} s`),t.freeze&&s.push(`${Be(t.freeze)} % de chances de geler la cible 1 s`),t.bossSlow&&s.push("Ralentit aussi les boss (moiti\xE9 moins)")),r==="foudre"&&s.push(`${Be(t.chain)} % de chances de foudroyer jusqu'\xE0 ${t.chains} cible${t.chains>1?"s":""} proches (${Be(t.chainMult)} % des d\xE9g\xE2ts)`),r==="terre"&&(s.push(`D\xE9g\xE2ts re\xE7us r\xE9duits de ${Be(1-t.dmgTaken)} %`),t.reflect&&s.push(`Renvoie ${Be(t.reflect)} % des d\xE9g\xE2ts subis aux monstres`)),s}function f0(r){return{gold:Math.floor(150*Math.pow(r,1.5)),crystals:1+Math.floor(r/4),relics:Wa.includes(r+1)?1:0}}function m0(r){return 100+40*r}function p0(r){return 50+25*r}function g0(r){return 20+6*r}function y0(r){return 40+9*r}function x0(r){return 60+12*r}var Ue={slime:{name:"Boue toxique",tier:"normal",weight:30,hpM:1,atkM:1,defM:.5,speed:95,r:24,aggro:330,xpM:1,goldM:1,drop:.05,maxRar:3,abilities:[{id:"splat",shape:"circle",radius:64,range:56,wind:.55,rec:.5,cd:1.6,mult:1}]},goblin:{name:"Mercenaire",tier:"normal",weight:25,hpM:.9,atkM:1,defM:.7,speed:175,r:20,aggro:400,xpM:1.1,goldM:1.2,drop:.055,maxRar:3,abilities:[{id:"stab",shape:"cone",range:64,arc:80,wind:.4,rec:.4,cd:1.1,mult:1},{id:"throw",shape:"proj",range:400,minRange:170,wind:.55,rec:.5,cd:3.5,mult:.8,speed:540,pr:"dagger"}]},skeleton:{name:"Soldat zombie",tier:"normal",weight:20,hpM:1.1,atkM:1.1,defM:.9,speed:140,r:21,aggro:450,keep:[230,380],xpM:1.3,goldM:1.3,drop:.06,maxRar:3,abilities:[{id:"slash",shape:"cone",range:64,arc:90,wind:.45,rec:.4,cd:1.4,mult:1},{id:"arrow",shape:"proj",range:540,minRange:120,wind:.7,rec:.4,cd:2.2,mult:1,speed:720,pr:"arrow"}]},wolf:{name:"Chien de guerre",tier:"normal",weight:18,hpM:1,atkM:1.2,defM:.6,speed:235,r:22,aggro:480,xpM:1.4,goldM:1.1,drop:.055,maxRar:3,abilities:[{id:"bite",shape:"cone",range:60,arc:90,wind:.3,rec:.3,cd:1,mult:1},{id:"lunge",shape:"lunge",range:360,minRange:150,wind:.6,rec:.7,cd:5,mult:1.7,dist:310,dur:.24}]},golem:{name:"Robot de si\xE8ge",tier:"elite",weight:5,hpM:5.5,atkM:1.6,defM:2.2,speed:85,r:46,aggro:450,xpM:6,goldM:5,drop:.22,maxRar:5,bias:1.15,crystal:.2,stone:.3,abilities:[{id:"smash",shape:"cone",range:115,arc:100,wind:.8,rec:.6,cd:2,mult:1.2},{id:"slam",shape:"circle",radius:195,range:170,wind:1.1,rec:.8,cd:6,mult:2}]},dragon:{name:"Drone lourd",tier:"elite",weight:1.2,hpM:11,atkM:2,defM:1.8,speed:150,r:58,aggro:560,xpM:14,goldM:10,drop:.4,maxRar:6,bias:1.2,crystal:.6,stone:.5,abilities:[{id:"tail",shape:"circle",radius:150,range:140,wind:.5,rec:.4,cd:3,mult:1.3},{id:"breath",shape:"cone",range:410,arc:64,minRange:110,wind:1,rec:.8,cd:7,mult:2.2},{id:"fireball",shape:"proj",range:720,minRange:230,wind:.8,rec:.5,cd:5,mult:1.6,speed:540,aoe:115,pr:"fireball"}]},goblin_king:{name:"Grakh, Chef de milice",tier:"boss",base:"goblin",hpM:21,atkM:2,defM:1.5,speed:190,r:54,aggro:1400,xpM:30,goldM:40,drop:1,maxRar:7,bias:1,crystal:1,stone:1,relic:.6,abilities:[{id:"stab",shape:"cone",range:100,arc:110,wind:.5,rec:.4,cd:1.5,mult:1},{id:"charge",shape:"lunge",range:620,minRange:220,wind:.8,rec:.9,cd:7,mult:2,dist:540,dur:.38},{id:"quake",shape:"circle",radius:270,range:230,wind:1,rec:.7,cd:8,mult:1.8},{id:"summon",shape:"summon",range:900,minion:"goblin",count:3,wind:1,rec:.6,cd:16,mult:0}]},lich:{name:"Mortharion, G\xE9n\xE9ral zombie",tier:"boss",base:"skeleton",hpM:24,atkM:2.1,defM:1.3,speed:150,r:46,aggro:1400,keep:[260,420],xpM:35,goldM:45,drop:1,maxRar:7,bias:1,crystal:1,stone:1,relic:.7,abilities:[{id:"bolt",shape:"proj",range:700,minRange:0,wind:.5,rec:.3,cd:1.8,mult:1.2,speed:620,aoe:85,pr:"shadow"},{id:"volley",shape:"proj",range:650,minRange:0,wind:.9,rec:.5,cd:6,mult:1,speed:560,count:5,spread:56,pr:"shadow"},{id:"nova",shape:"circle",radius:340,range:330,wind:1.3,rec:.7,cd:9,mult:2.3},{id:"rain",shape:"zone",range:800,minRange:0,radius:120,count:4,scatter:200,wind:1.2,rec:.6,cd:11,mult:1.8},{id:"summon",shape:"summon",range:900,minion:"skeleton",count:3,wind:1,rec:.6,cd:18,mult:0}]},titan:{name:"Gorund, Titan blind\xE9",tier:"boss",base:"golem",hpM:36,atkM:2.3,defM:3,speed:105,r:80,aggro:1400,xpM:45,goldM:55,drop:1,maxRar:7,bias:1.05,crystal:1,stone:1,relic:.8,abilities:[{id:"smash",shape:"cone",range:170,arc:120,wind:.8,rec:.6,cd:2.2,mult:1.2},{id:"slam",shape:"circle",radius:330,range:260,wind:1.3,rec:.9,cd:7,mult:2.2},{id:"boulder",shape:"proj",range:850,minRange:260,wind:1,rec:.6,cd:6,mult:1.7,speed:480,aoe:150,pr:"boulder"}]},oni:{name:"Kurogane, Oni de fer",tier:"boss",base:"titan",hpM:40,atkM:2.4,defM:2.6,speed:150,r:74,aggro:1400,xpM:55,goldM:65,drop:1,maxRar:7,bias:1.08,crystal:1,stone:1,relic:.9,abilities:[{id:"club",shape:"cone",range:165,arc:110,wind:.8,rec:.6,cd:2,mult:1.3},{id:"rush",shape:"lunge",range:640,minRange:240,wind:.9,rec:.9,cd:8,mult:2.1,dist:560,dur:.4},{id:"stomp",shape:"circle",radius:320,range:250,wind:1.2,rec:.8,cd:7,mult:2.2},{id:"rocks",shape:"proj",range:820,minRange:250,wind:1,rec:.6,cd:6,mult:1.6,speed:500,aoe:140,count:3,spread:30,pr:"boulder"}]},kitsune:{name:"Tamamo, Renarde spectrale",tier:"boss",base:"lich",hpM:34,atkM:2.3,defM:1.5,speed:185,r:58,aggro:1500,xpM:55,goldM:65,drop:1,maxRar:7,bias:1.08,crystal:1,stone:1,relic:.9,abilities:[{id:"claw",shape:"cone",range:110,arc:100,wind:.4,rec:.3,cd:1.6,mult:1.1},{id:"dash",shape:"lunge",range:600,minRange:200,wind:.6,rec:.7,cd:6,mult:1.8,dist:520,dur:.28},{id:"foxfire",shape:"proj",range:760,minRange:0,wind:.7,rec:.4,cd:4,mult:1.2,speed:600,aoe:95,count:5,spread:60,pr:"fireball"},{id:"flames",shape:"zone",range:850,minRange:0,radius:125,count:5,scatter:240,wind:1.2,rec:.6,cd:11,mult:1.9},{id:"summon",shape:"summon",range:900,minion:"wolf",count:3,wind:1,rec:.6,cd:18,mult:0}]},ancient_dragon:{name:"Vyrnax, Drone Alpha",tier:"boss",base:"dragon",hpM:47,atkM:2.5,defM:2.2,speed:175,r:84,aggro:1500,xpM:60,goldM:70,drop:1,maxRar:7,bias:1.1,crystal:1,stone:1,relic:1,abilities:[{id:"tail",shape:"circle",radius:190,range:170,wind:.5,rec:.4,cd:3,mult:1.3},{id:"breath",shape:"cone",range:560,arc:78,minRange:130,wind:1.1,rec:.8,cd:7,mult:2.4},{id:"fireball",shape:"proj",range:800,minRange:260,wind:.8,rec:.5,cd:5,mult:1.7,speed:560,aoe:125,count:3,spread:36,pr:"fireball"},{id:"meteors",shape:"zone",range:900,minRange:0,radius:135,count:5,scatter:260,wind:1.3,rec:.7,cd:12,mult:2}]},sniper:{name:"Tireur d'\xE9lite",tier:"normal",weight:22,hpM:.75,atkM:1.5,defM:.6,speed:150,r:21,aggro:720,keep:[380,560],xpM:1.7,goldM:1.5,drop:.06,maxRar:4,abilities:[{id:"shot",shape:"proj",range:780,minRange:160,wind:1,rec:.6,cd:2.6,mult:1.9,speed:1100,pr:"arrow"},{id:"pistol",shape:"cone",range:62,arc:80,wind:.35,rec:.35,cd:1.1,mult:.8}]},charger:{name:"Mutant enrag\xE9",tier:"normal",weight:22,hpM:1.5,atkM:1.3,defM:.8,speed:270,r:24,aggro:520,xpM:1.8,goldM:1.4,drop:.06,maxRar:4,abilities:[{id:"claw",shape:"cone",range:66,arc:100,wind:.3,rec:.3,cd:.9,mult:1},{id:"rush",shape:"lunge",range:460,minRange:180,wind:.5,rec:.7,cd:4.5,mult:2,dist:420,dur:.26}]},bomber:{name:"Robot kamikaze",tier:"normal",weight:16,hpM:.85,atkM:1.5,defM:.9,speed:215,r:26,aggro:500,xpM:1.9,goldM:1.5,drop:.06,maxRar:4,abilities:[{id:"blast",shape:"circle",radius:175,range:120,wind:1,rec:.6,cd:4,mult:2.6}]},commando:{name:"Commando fant\xF4me",tier:"normal",weight:24,hpM:1.25,atkM:1.5,defM:1.1,speed:225,r:22,aggro:600,keep:[200,380],xpM:2.2,goldM:1.7,drop:.065,maxRar:5,abilities:[{id:"slash",shape:"cone",range:72,arc:90,wind:.3,rec:.3,cd:1,mult:1},{id:"burst",shape:"proj",range:540,minRange:100,wind:.6,rec:.4,cd:3.2,mult:.9,speed:820,count:3,spread:20,pr:"arrow"}]},tank:{name:"Char d'assaut",tier:"elite",weight:5,hpM:7,atkM:1.8,defM:2.8,speed:95,r:54,aggro:620,xpM:9,goldM:7,drop:.3,maxRar:6,bias:1.15,crystal:.35,stone:.4,abilities:[{id:"cannon",shape:"proj",range:780,minRange:200,wind:1,rec:.6,cd:4.5,mult:1.8,speed:520,aoe:130,pr:"boulder"},{id:"crush",shape:"circle",radius:175,range:150,wind:.9,rec:.7,cd:5,mult:1.8}]},spectre:{name:"Cyber-spectre",tier:"elite",weight:4,hpM:6,atkM:2.2,defM:1.6,speed:200,r:36,aggro:700,xpM:12,goldM:9,drop:.35,maxRar:7,bias:1.2,crystal:.5,stone:.5,abilities:[{id:"beam",shape:"cone",range:480,arc:40,minRange:80,wind:.8,rec:.6,cd:3,mult:2.2},{id:"pulse",shape:"circle",radius:235,range:200,wind:1,rec:.7,cd:7,mult:2.2}]},colosse:{name:"Colosse blind\xE9",tier:"elite",weight:3,hpM:12,atkM:2.4,defM:3.2,speed:90,r:66,aggro:640,xpM:16,goldM:12,drop:.45,maxRar:7,bias:1.25,crystal:.7,stone:.6,abilities:[{id:"smash",shape:"cone",range:140,arc:110,wind:.8,rec:.6,cd:2,mult:1.3},{id:"slam",shape:"circle",radius:270,range:220,wind:1.2,rec:.8,cd:6,mult:2.4},{id:"rockets",shape:"proj",range:720,minRange:200,wind:.9,rec:.5,cd:6,mult:1.2,speed:560,aoe:100,count:4,spread:40,pr:"fireball"}]},zb_sergent:{name:"Sergent Rouille",tier:"boss",zoneBoss:!0,zone:1,base:"goblin",hpM:14,atkM:1.8,defM:1.3,speed:185,r:44,aggro:900,xpM:14,goldM:16,drop:1,maxRar:5,bias:1,crystal:1,stone:1,relic:.15,abilities:[{id:"stab",shape:"cone",range:90,arc:110,wind:.5,rec:.4,cd:1.5,mult:1},{id:"charge",shape:"lunge",range:560,minRange:200,wind:.8,rec:.9,cd:7,mult:1.9,dist:480,dur:.36},{id:"summon",shape:"summon",range:800,minion:"goblin",count:2,wind:1,rec:.6,cd:16,mult:0}]},zb_capitaine:{name:"Capitaine Vip\xE8re",tier:"boss",zoneBoss:!0,zone:2,base:"sniper",hpM:16,atkM:2,defM:1.2,speed:170,r:40,aggro:1100,keep:[320,520],xpM:22,goldM:24,drop:1,maxRar:6,bias:1,crystal:1,stone:1,relic:.25,abilities:[{id:"shot",shape:"proj",range:900,minRange:0,wind:.8,rec:.4,cd:2,mult:1.6,speed:1e3,pr:"arrow"},{id:"volley",shape:"proj",range:780,minRange:0,wind:.9,rec:.5,cd:6,mult:1,speed:800,count:5,spread:48,pr:"arrow"},{id:"rain",shape:"zone",range:800,minRange:0,radius:110,count:4,scatter:180,wind:1.2,rec:.6,cd:11,mult:1.6}]},zb_colonel:{name:"Colonel Marteau",tier:"boss",zoneBoss:!0,zone:3,base:"tank",hpM:22,atkM:2.2,defM:2.4,speed:120,r:70,aggro:1100,xpM:32,goldM:34,drop:1,maxRar:6,bias:1.05,crystal:1,stone:1,relic:.35,abilities:[{id:"smash",shape:"cone",range:150,arc:120,wind:.8,rec:.6,cd:2.2,mult:1.2},{id:"slam",shape:"circle",radius:300,range:240,wind:1.2,rec:.9,cd:7,mult:2.2},{id:"cannon",shape:"proj",range:850,minRange:240,wind:1,rec:.6,cd:5,mult:1.7,speed:500,aoe:140,pr:"boulder"},{id:"summon",shape:"summon",range:900,minion:"charger",count:2,wind:1,rec:.6,cd:17,mult:0}]},zb_general:{name:"G\xE9n\xE9ral Spectre",tier:"boss",zoneBoss:!0,zone:4,base:"spectre",hpM:28,atkM:2.4,defM:1.8,speed:190,r:52,aggro:1200,xpM:45,goldM:48,drop:1,maxRar:7,bias:1.1,crystal:1,stone:1,relic:.5,abilities:[{id:"beam",shape:"cone",range:560,arc:44,minRange:0,wind:.8,rec:.5,cd:3,mult:2.2},{id:"pulse",shape:"circle",radius:290,range:260,wind:1.1,rec:.7,cd:7,mult:2.4},{id:"meteors",shape:"zone",range:900,minRange:0,radius:130,count:5,scatter:240,wind:1.3,rec:.7,cd:11,mult:2},{id:"summon",shape:"summon",range:900,minion:"commando",count:3,wind:1,rec:.6,cd:16,mult:0}]},zb_empereur:{name:"Empereur du N\xE9ant",tier:"boss",zoneBoss:!0,zone:5,base:"colosse",hpM:40,atkM:2.7,defM:3,speed:150,r:96,aggro:1300,xpM:80,goldM:90,drop:1,maxRar:7,bias:1.15,crystal:1,stone:1,relic:1,abilities:[{id:"smash",shape:"cone",range:190,arc:130,wind:.8,rec:.6,cd:2.2,mult:1.3},{id:"slam",shape:"circle",radius:360,range:290,wind:1.3,rec:.9,cd:7,mult:2.4},{id:"rockets",shape:"proj",range:900,minRange:220,wind:.9,rec:.5,cd:5,mult:1.4,speed:600,aoe:115,count:5,spread:50,pr:"fireball"},{id:"meteors",shape:"zone",range:950,minRange:0,radius:140,count:6,scatter:280,wind:1.3,rec:.7,cd:10,mult:2.2},{id:"summon",shape:"summon",range:900,minion:"spectre",count:2,wind:1,rec:.6,cd:20,mult:0}]},s_grunt:{name:"Soldat de l'Ombre",tier:"normal",story:!0,hpM:.4,atkM:.9,defM:.6,speed:185,r:20,aggro:2e3,xpM:1,goldM:0,drop:0,maxRar:0,abilities:[{id:"cut",shape:"cone",range:70,arc:90,wind:.5,rec:.3,cd:3,mult:.9,then:"cut2"},{id:"cut2",shape:"cone",range:78,arc:110,wind:.45,rec:.9,cd:3,mult:1,chainOnly:!0},{id:"rush",shape:"lunge",range:330,minRange:150,wind:.65,rec:.6,cd:5,mult:1.3,dist:260,dur:.24},{id:"overhead",shape:"cone",range:85,arc:70,wind:.95,rec:.7,cd:7,mult:1.9}]},s_archer:{name:"Archer spectral",tier:"normal",story:!0,hpM:.3,atkM:.85,defM:.5,speed:160,r:19,aggro:2e3,keep:[260,420],xpM:1.1,goldM:0,drop:0,maxRar:0,abilities:[{id:"volley",shape:"proj",range:620,minRange:120,wind:.75,rec:.5,cd:2.4,mult:.8,speed:640,pr:"arrow",count:3,spread:18},{id:"kick",shape:"cone",range:60,arc:100,wind:.45,rec:.4,cd:2,mult:.7}]},s_assassin:{name:"Lame furtive",tier:"normal",story:!0,hpM:.35,atkM:1.15,defM:.6,speed:230,r:19,aggro:2e3,xpM:1.3,goldM:0,drop:0,maxRar:0,abilities:[{id:"flurry",shape:"cone",range:66,arc:80,wind:.36,rec:.2,cd:2.4,mult:.85,then:"flurry2"},{id:"flurry2",shape:"cone",range:70,arc:90,wind:.32,rec:.3,cd:2.4,mult:.85,then:"retreat",chainOnly:!0},{id:"retreat",shape:"circle",radius:90,range:90,wind:.34,rec:.9,cd:2.4,mult:.7,chainOnly:!0},{id:"blink",shape:"lunge",range:380,minRange:120,wind:.32,rec:.7,cd:4.5,mult:1.6,dist:320,dur:.16,danger:!0},{id:"cross",shape:"circle",radius:120,range:90,wind:.5,rec:.6,cd:5.5,mult:1.2}]},s_brute:{name:"Brute cuirass\xE9e",tier:"elite",story:!0,hpM:.9,atkM:1.4,defM:1.4,speed:120,r:34,aggro:2e3,xpM:3,goldM:0,drop:0,maxRar:0,abilities:[{id:"smash",shape:"cone",range:100,arc:120,wind:.8,rec:.5,cd:4,mult:1.6,then:"backhand"},{id:"backhand",shape:"cone",range:110,arc:150,wind:.55,rec:1,cd:4,mult:1.3,chainOnly:!0},{id:"quake",shape:"circle",radius:170,range:120,wind:.62,rec:.9,cd:6,mult:1.9,danger:!0},{id:"charge",shape:"lunge",range:420,minRange:180,wind:.9,rec:1,cd:7,mult:1.8,dist:380,dur:.4}]},s_knight:{name:"Chevalier de la Porte",tier:"elite",story:!0,hpM:1.2,atkM:1.5,defM:1.6,speed:175,r:28,aggro:2e3,xpM:4,goldM:0,drop:0,maxRar:0,abilities:[{id:"combo",shape:"cone",range:90,arc:110,wind:.5,rec:.25,cd:3.2,mult:1.1,then:"combo2"},{id:"combo2",shape:"cone",range:95,arc:120,wind:.4,rec:.25,cd:3.2,mult:1.2,then:"finish",chainOnly:!0},{id:"finish",shape:"lunge",range:300,minRange:0,wind:.5,rec:.9,cd:3.2,mult:1.7,dist:220,dur:.18,danger:!0,chainOnly:!0},{id:"thrust",shape:"lunge",range:400,minRange:140,wind:.42,rec:.6,cd:4.5,mult:1.7,dist:340,dur:.2,danger:!0},{id:"ring",shape:"circle",radius:150,range:110,wind:.85,rec:.8,cd:7,mult:1.6}]},s_boss:{name:"Kurogane, Gardien de la Porte",tier:"boss",story:!0,hpM:12,atkM:1.7,defM:1.8,speed:185,r:46,aggro:3e3,xpM:14,goldM:0,drop:0,maxRar:0,abilities:[{id:"cleave",shape:"cone",range:120,arc:130,wind:.6,rec:.3,cd:2.6,mult:1.3,then:"cleave2"},{id:"cleave2",shape:"cone",range:125,arc:150,wind:.5,rec:.7,cd:2.6,mult:1.4,chainOnly:!0},{id:"dash",shape:"lunge",range:500,minRange:160,wind:.6,rec:.9,cd:5,mult:1.7,dist:420,dur:.26,then:"cleave2"},{id:"wave",shape:"proj",range:700,minRange:200,wind:.8,rec:.6,cd:6,mult:1.1,speed:600,pr:"shadow",count:5,spread:50}],phases:[{at:.6,name:"Phase 2 : la Porte s'ouvre",speed:1.12,abilities:[{id:"cleave",shape:"cone",range:125,arc:140,wind:.52,rec:.25,cd:2.2,mult:1.4,then:"cleave2"},{id:"cleave2",shape:"cone",range:130,arc:160,wind:.42,rec:.25,cd:2.2,mult:1.4,then:"cleave3",chainOnly:!0},{id:"cleave3",shape:"circle",radius:170,range:140,wind:.5,rec:.8,cd:2.2,mult:1.5,chainOnly:!0},{id:"dash",shape:"lunge",range:520,minRange:160,wind:.45,rec:.8,cd:4,mult:1.8,dist:460,dur:.24,danger:!0,then:"cleave2"},{id:"rain",shape:"zone",range:900,radius:110,count:5,scatter:260,wind:1.1,rec:.6,cd:7,mult:1.6},{id:"call",shape:"summon",range:900,wind:1,rec:.6,cd:14,minion:"s_grunt",count:2}]},{at:.3,name:"Phase 3 : fureur du Gardien",speed:1.25,enrage:!0,abilities:[{id:"cleave",shape:"cone",range:130,arc:160,wind:.42,rec:.2,cd:1.8,mult:1.5,then:"cleave2"},{id:"cleave2",shape:"cone",range:135,arc:170,wind:.36,rec:.2,cd:1.8,mult:1.5,then:"cleave3",chainOnly:!0},{id:"cleave3",shape:"circle",radius:190,range:150,wind:.42,rec:.7,cd:1.8,mult:1.6,chainOnly:!0},{id:"dash",shape:"lunge",range:560,minRange:140,wind:.36,rec:.7,cd:3,mult:1.9,dist:480,dur:.22,danger:!0,then:"cleave2"},{id:"nova",shape:"circle",radius:280,range:220,wind:.75,rec:1,cd:8,mult:2.2,danger:!0},{id:"fan",shape:"proj",range:760,minRange:180,wind:.6,rec:.5,cd:5,mult:1.2,speed:680,pr:"shadow",count:9,spread:110}]}]},s_kitsune:{name:"Kitsune aux Neuf Queues",tier:"boss",story:!0,hpM:1.1,atkM:1.3,defM:1.2,speed:240,r:60,aggro:3e3,xpM:8,goldM:0,drop:0,maxRar:0,abilities:[{id:"claw",shape:"cone",range:150,arc:120,wind:.5,rec:.4,cd:1.5,mult:1.2},{id:"pounce",shape:"lunge",range:600,minRange:180,wind:.5,rec:.6,cd:4.5,mult:1.6,dist:520,dur:.24},{id:"fire",shape:"proj",range:800,minRange:220,wind:.7,rec:.5,cd:5.5,mult:1,speed:620,pr:"shadow",count:5,spread:60}],phases:[{at:.5,name:"Les neuf queues se d\xE9ploient",speed:1.2,enrage:!0,abilities:[{id:"claw",shape:"cone",range:155,arc:140,wind:.4,rec:.35,cd:1.2,mult:1.3},{id:"pounce",shape:"lunge",range:650,minRange:160,wind:.4,rec:.5,cd:3.2,mult:1.7,dist:560,dur:.22,danger:!0},{id:"fire",shape:"proj",range:850,minRange:200,wind:.55,rec:.45,cd:4,mult:1.1,speed:680,pr:"shadow",count:9,spread:100}]}]},s_dodger:{name:"Ombre fuyante",tier:"normal",story:!0,hpM:.3,atkM:1,defM:.5,speed:250,r:18,aggro:2e3,dodger:.4,xpM:1.4,goldM:0,drop:0,maxRar:0,abilities:[{id:"slash",shape:"cone",range:66,arc:90,wind:.35,rec:.35,cd:1,mult:.9},{id:"leap",shape:"lunge",range:360,minRange:100,wind:.3,rec:.6,cd:4,mult:1.4,dist:300,dur:.15}]},s_mage:{name:"Mage des ombres",tier:"normal",story:!0,hpM:.3,atkM:1,defM:.5,speed:150,r:20,aggro:2e3,keep:[380,600],xpM:1.8,goldM:0,drop:0,maxRar:0,abilities:[{id:"sigils",shape:"zone",range:760,radius:100,count:3,scatter:200,wind:1.1,rec:.6,cd:6,mult:1.5},{id:"bolt",shape:"proj",range:640,minRange:100,wind:.7,rec:.5,cd:2.6,mult:.8,speed:560,pr:"shadow",count:1,spread:0}]},s_summoner:{name:"Invocateur des ombres",tier:"elite",story:!0,hpM:.7,atkM:1,defM:1,speed:140,r:26,aggro:2e3,keep:[320,520],xpM:3.5,goldM:0,drop:0,maxRar:0,abilities:[{id:"call",shape:"summon",range:800,wind:1,rec:.6,cd:11,minion:"s_grunt",count:2},{id:"bolt",shape:"proj",range:600,minRange:100,wind:.8,rec:.5,cd:3,mult:.9,speed:520,pr:"shadow",count:2,spread:20}]},s_boss2:{name:"Raiden, Seigneur des Lames",tier:"boss",story:!0,hpM:14,atkM:1.8,defM:1.8,speed:200,r:44,aggro:3e3,dodger:.15,xpM:16,goldM:0,drop:0,maxRar:0,abilities:[{id:"slash",shape:"cone",range:125,arc:120,wind:.5,rec:.25,cd:2.2,mult:1.3,then:"slash2"},{id:"slash2",shape:"cone",range:130,arc:130,wind:.4,rec:.6,cd:2.2,mult:1.3,chainOnly:!0},{id:"blink",shape:"lunge",range:560,minRange:160,wind:.4,rec:.8,cd:4,mult:1.8,dist:480,dur:.2,danger:!0,then:"slash2"},{id:"blades",shape:"zone",range:900,radius:100,count:4,scatter:240,wind:1,rec:.6,cd:6,mult:1.6}],phases:[{at:.65,name:"Phase 2 : les lames jumelles",speed:1.12,abilities:[{id:"slash",shape:"cone",range:130,arc:130,wind:.45,rec:.2,cd:2,mult:1.4,then:"slash2"},{id:"slash2",shape:"cone",range:135,arc:140,wind:.36,rec:.2,cd:2,mult:1.4,then:"slash3",chainOnly:!0},{id:"slash3",shape:"circle",radius:160,range:140,wind:.4,rec:.7,cd:2,mult:1.5,chainOnly:!0},{id:"blink",shape:"lunge",range:600,minRange:140,wind:.35,rec:.7,cd:3.2,mult:1.9,dist:500,dur:.18,danger:!0,then:"slash2"},{id:"blades",shape:"zone",range:900,radius:100,count:6,scatter:280,wind:.95,rec:.5,cd:5.5,mult:1.7},{id:"twins",shape:"summon",range:900,wind:1,rec:.6,cd:12,minion:"s_dodger",count:3}]},{at:.3,name:"Phase 3 : temp\xEAte de lames",speed:1.3,enrage:!0,abilities:[{id:"slash",shape:"cone",range:135,arc:160,wind:.36,rec:.15,cd:1.6,mult:1.5,then:"slash2"},{id:"slash2",shape:"cone",range:140,arc:170,wind:.3,rec:.15,cd:1.6,mult:1.5,then:"slash3",chainOnly:!0},{id:"slash3",shape:"circle",radius:180,range:150,wind:.36,rec:.6,cd:1.6,mult:1.6,chainOnly:!0},{id:"blink",shape:"lunge",range:620,minRange:140,wind:.3,rec:.6,cd:2.6,mult:2,dist:520,dur:.17,danger:!0,then:"slash2"},{id:"storm",shape:"zone",range:900,radius:110,count:9,scatter:340,wind:.9,rec:.5,cd:6,mult:1.8,danger:!0},{id:"fan",shape:"proj",range:780,minRange:160,wind:.55,rec:.45,cd:4.5,mult:1.3,speed:700,pr:"shadow",count:11,spread:130}]}]}},Br=[{name:"Camp d'entra\xEEnement",r0:0,r1:1280,lmin:1,lmax:6,types:["slime","goblin"],champ:0},{name:"Lisi\xE8re",r0:1280,r1:2240,lmin:6,lmax:16,types:["slime","goblin","skeleton"],champ:.03},{name:"Zone de combat",r0:2240,r1:3200,lmin:16,lmax:35,types:["goblin","skeleton","wolf"],champ:.05},{name:"Ligne de front",r0:3200,r1:4320,lmin:35,lmax:65,types:["sniper","charger","bomber","golem"],champ:.06},{name:"Zone interdite",r0:4320,r1:5600,lmin:65,lmax:130,types:["commando","charger","bomber","tank","dragon"],champ:.08},{name:"C\u0153ur du chaos",r0:5600,r1:99999,lmin:130,lmax:200,types:["commando","tank","spectre","colosse"],champ:.1}];function Xa(r){for(let e=Br.length-1;e>=0;e--)if(r>=Br[e].r0)return e;return 0}function b0(r){let e=Br[Xa(r)],t=Math.max(e.r0,200),s=Math.min(1,Math.max(0,(r-t)/Math.max(1,Math.min(e.r1,7800)-t)));return e.lmin+(e.lmax-e.lmin)*s}var w0=Object.keys(Ue).filter(r=>Ue[r].tier==="boss"&&!Ue[r].zoneBoss&&!Ue[r].story),M0=Object.keys(Ue).filter(r=>Ue[r].zoneBoss),E0=Object.keys(Ue).filter(r=>Ue[r].tier!=="boss"&&!Ue[r].story),Ur={sword:{name:"\xC9p\xE9e de l'Ombre",model:23,light:[{m:.8,range:100,arc:120,t:.3,kb:80,lunge:40},{m:.85,range:100,arc:120,t:.3,kb:80,lunge:40},{m:1,range:110,arc:150,t:.36,kb:110,lunge:50},{m:1.9,range:130,arc:220,t:.55,kb:320,lunge:70,fin:!0,stun:.5}],heavy:{m:2.5,range:135,arc:170,t:.75,kb:380,lunge:90,stun:.8}},axe:{name:"Hache du N\xE9ant",model:22,light:[{m:1.15,range:115,arc:140,t:.46,kb:140,lunge:30},{m:1.3,range:115,arc:150,t:.5,kb:160,lunge:30},{m:2.6,range:150,arc:360,t:.8,kb:420,lunge:20,fin:!0,spin:!0,stun:.9}],heavy:{m:3.4,range:160,arc:360,t:1,kb:460,lunge:60,spin:!0,stun:1.1}},dagger:{name:"Croc de Minuit",model:21,light:[{m:.48,range:85,arc:110,t:.17,kb:30,lunge:30},{m:.5,range:85,arc:110,t:.17,kb:30,lunge:30},{m:.55,range:85,arc:110,t:.18,kb:40,lunge:35},{m:.6,range:90,arc:120,t:.2,kb:50,lunge:40},{m:1.35,range:105,arc:160,t:.38,kb:220,lunge:70,fin:!0}],heavy:{m:1.9,range:110,arc:130,t:.55,kb:200,lunge:260,critBonus:40}}};Ur.staff={name:"B\xE2ton du Vide",model:0,light:[{m:.75,range:320,arc:34,t:.36,kb:40,lunge:0,bolt:!0},{m:.8,range:320,arc:34,t:.36,kb:40,lunge:0,bolt:!0},{m:1,range:340,arc:40,t:.42,kb:80,lunge:0,bolt:!0},{m:2,range:210,arc:360,t:.65,kb:340,lunge:0,fin:!0,spin:!0,stun:.7}],heavy:{m:3.2,range:380,arc:56,t:1,kb:420,lunge:0,stun:1,bolt:!0}};Ur.bow={name:"Arc du N\xE9ant",model:0,light:[{m:.72,range:620,arc:14,t:.32,kb:30,lunge:0,bolt:!0,arrow:!0},{m:.78,range:620,arc:14,t:.32,kb:30,lunge:0,bolt:!0,arrow:!0},{m:.95,range:660,arc:16,t:.36,kb:60,lunge:0,bolt:!0,arrow:!0},{m:1.7,range:520,arc:52,t:.6,kb:260,lunge:0,fin:!0,bolt:!0,arrow:!0,volley:!0,stun:.5}],heavy:{m:3.3,range:800,arc:10,t:.95,kb:320,lunge:0,stun:.9,bolt:!0,arrow:!0,critBonus:25}};var T0=Object.keys(Ur),Ys={assassin:{name:"Assassin",weapon:"dagger",color:"#b04cff",desc:"Rapide et mortel. Dague : encha\xEEnements tr\xE8s rapides, bond \xE9clair vers la cible, beaucoup de critiques. Peu de vie.",mods:{hp:.85,atk:1.15,def:.85,crit:12,cdmg:25,spd:6}},mage:{name:"Mage",weapon:"staff",color:"#4fa8ff",desc:"Attaque \xE0 distance. B\xE2ton : traits d'\xE9nergie qui traversent les ennemis, explosion finale. Tr\xE8s fort mais fragile.",mods:{hp:.8,atk:1.25,def:.8,crit:5,cdmg:15,spd:0}},tank:{name:"Tank",weapon:"axe",color:"#e0503a",desc:"Une montagne. Hache : coups lents et lourds, tourbillon qui frappe tout autour. \xC9norm\xE9ment de vie et de d\xE9fense.",mods:{hp:1.5,atk:.95,def:1.4,crit:0,cdmg:0,spd:0}}};Ys.archer={name:"Archer",weapon:"bow",color:"#3fd1a0",desc:"Combat \xE0 distance. Arc : fl\xE8ches per\xE7antes, salve de 5 fl\xE8ches en finale, tir charg\xE9 d\xE9vastateur. Pr\xE9cis, mais fragile au corps \xE0 corps.",mods:{hp:.9,atk:1.2,def:.85,crit:15,cdmg:30,spd:3}};Ys.support={name:"Soutien",weapon:"staff",color:"#ffd35c",desc:"Soigne et prot\xE8ge ses alli\xE9s. B\xE2ton de lumi\xE8re : chaque coup qui touche un ennemi soigne le plus bless\xE9 du groupe. Touche Q : onde de soin. Ultime : grand soin de tout le groupe. D\xE9g\xE2ts modestes.",mods:{hp:1.05,atk:.85,def:1,crit:3,cdmg:0,spd:2}};var k0={arena:1300,comboWindow:.75,buffer:.22,assistRange:1.8,perfect:.2,perfectSlow:1.4,slowFactor:.25,counter:2.5,counterMult:1.6,ultHit:3.5,ultHeavy:7,ultPerfect:25,ultSkill:4,ult:{mult:7.5,radius:430,delay:.85,invuln:1.8,stun:2.2,kb:520},stageXp:r=>120+80*r},v0=[{name:"Les sentinelles",foes:[["s_grunt",3]]},{name:"Tirs dans l'ombre",foes:[["s_grunt",2],["s_archer",2]]},{name:"Lames furtives",foes:[["s_assassin",2],["s_grunt",2]]},{name:"La brute",foes:[["s_brute",1],["s_archer",2]]},{name:"Le chevalier de la Porte",foes:[["s_knight",1],["s_grunt",2],["s_assassin",1]]},{name:"Kurogane, Gardien de la Porte",foes:[["s_boss",1]],boss:!0}];function S0(r,e,t){let s=r-1,n=t?1:0;return{hp:Math.floor((70+125*s)*(1+s/120)*e.hpM*(t?2:1)),atk:(10+6.5*s)*(1+s/150)*e.atkM*(t?1.3:1),def:(3+1.3*s)*e.defM,_c:n}}function A0(r){return r>=0?Math.min(1.5,1+r*.04):Math.max(.08,1+r*.09)}function _0(r,e,t){let s=t?2.5:1;return{xp:Math.floor(9*Math.pow(r,1.15)*e.xpM*s),gold:Math.floor((2+1.5*r)*e.goldM*s)}}var R0=12,L0=11;Ja.exports={SKIN_COUNT:L0,SKIN_COLOR_COUNT:R0,RARITIES:Tu,EQUIP_SLOTS:ku,SLOT_LABELS:vu,ITEM_TYPES:$s,ITEM_TYPE_IDS:Su,WEAPON_IDS:Da,WEAPONS:Nr,NAME_PARTS:Au,UNIQUE_NAMES:_u,SPECIALS:Pa,SPECIAL_IDS:Ru,MAX_UPGRADE:Lu,CONSUMABLES:Dr,CONSUMABLE_IDS:Ju,SKILLS:Ba,SKILL_DEFS:Hs,SLOT_UNLOCK:js,CLASSES:Ks,CLASS_IDS:Nu,DEFAULT_CLASS:Iu,SKILL_REMAP:Cu,WEAPON_AFFINITY:Du,WEAPON_UNLOCK:Ir,WEAPON_MOD_MAX:zs,WEAPON_MODS:Ua,WEAPON_MOD_IDS:qa,weaponModCap:Pu,weaponModCost:Bu,weaponStats:Uu,weaponVisTier:qu,SKIN_UNLOCK:ja,CUSTOM_MODEL_UNLOCK:Fu,ELEMENT_UNLOCK:$u,ELEMENT_UNLOCKS:Lr,ABILITY_UNLOCK:Zt,CONSUMABLE_UNLOCK:Or,TREE_TIER_LEVEL:Cr,weaponDesc:Fa,unlocksBetween:Hu,classChangeCost:Ku,MAX_SKILL_RANK:zu,SKILL_TIERS:Fs,TIER_NAMES:Yu,skillTier:Gu,skillRankMult:Wu,DODGE:Vu,POTION:Xu,PARRY:Qu,COMBO:Zu,CHARGE:e0,parryable:t0,PLAYER_RADIUS:r0,PLAYER_SPEED:s0,ELEMENTS:Pr,ELEMENT_IDS:d0,ELEMENT_MAX_RANK:Ga,ELEMENT_MILESTONES:Wa,elementStats:Va,elementLines:h0,elementUpCost:f0,elementPrice:m0,xpToNext:n0,storyXpToNext:i0,baseStats:a0,STAT_PER_LEVEL:$a,STAT_MAX:l0,STAT_DEFS:o0,STAT_IDS:za,TREE:Dt,TREE_BRANCHES:Ha,TREE_GATES:Ka,branchSpent:Ya,treeBlock:u0,statPointsTotal:c0,respecPrice:p0,potionPrice:g0,stonePrice:y0,materialsPrice10:x0,STORY:k0,STORY_WEAPONS:Ur,STORY_WEAPON_IDS:T0,STORY_CLASSES:Ys,STORY_WAVES:v0,MONSTERS:Ue,BOSS_IDS:w0,ZONE_BOSS_IDS:M0,SPAWN_IDS:E0,PVE_ZONES:Br,zoneIndex:Xa,zoneLevel:b0,monsterStats:S0,monsterRewards:_0,levelFactor:A0}});var Qa={};it(Qa,{DatabaseSync:()=>qr,default:()=>O0});var Gs,Ws,qr,O0,Za=ie(()=>{x();y();Gs=0;globalThis.__dbWrites=0;Ws=class{constructor(e,t){this.db=e,this.sql=t,this.s=null,this.g=-1}_stmt(){return(this.g!==Gs||!this.s)&&(this.s=this.db.raw.prepare(this.sql),this.g=Gs),this.s}_bind(e){let t=this._stmt();return t.reset(),e.length&&t.bind(e.map(s=>s===void 0?null:typeof s=="boolean"?s?1:0:typeof s=="bigint"?Number(s):s)),t}run(...e){let t=this._bind(e);t.step(),t.reset(),globalThis.__dbWrites++;let s=this.db.raw.getRowsModified(),n=this.db.raw.exec("SELECT last_insert_rowid()");return{changes:s,lastInsertRowid:n[0]?n[0].values[0][0]:0}}get(...e){let t=this._bind(e),s=t.step()?t.getAsObject():void 0;return t.reset(),s}all(...e){let t=this._bind(e),s=[];for(;t.step();)s.push(t.getAsObject());return t.reset(),s}},qr=class{constructor(){let e=globalThis.__SQL;this.raw=globalThis.__DBBYTES?new e.Database(globalThis.__DBBYTES):new e.Database,globalThis.__getDbBytes=()=>{let t=this.raw.export();return Gs++,t}}exec(e){this.raw.run(e),/^\s*(PRAGMA|BEGIN|COMMIT|ROLLBACK|SELECT)/i.test(e)||globalThis.__dbWrites++}prepare(e){return new Ws(this,e)}close(){}},O0={DatabaseSync:qr}});var Vs=$((N1,no)=>{"use strict";x();y();var to=["up","down","left","right","attack","parry","dodge","charge","potion","cons1","cons2","cons3","cons4","skill1","skill2","skill3","skill4","skill5","skill6","skill7","win_char","win_forge","win_shop","win_skills","win_class","win_quests","win_ranks","win_options","win_help"],N0=new Set(["space","shift","tab","backspace","delete","insert","home","end","pageup","pagedown","arrowup","arrowdown","arrowleft","arrowright"]),eo=new Set(["enter","escape","f5","f11","f12"]);function ro(r){return typeof r!="string"||!r||r.length>24||eo.has(r)?!1:/^mouse[0-4]$/.test(r)||/^code:(Digit[0-9]|Numpad[0-9A-Za-z]{1,10})$/.test(r)||N0.has(r)?!0:/^f([1-9]|1[0-2])$/.test(r)?!eo.has(r):[...r].length===1&&!/\s/.test(r)&&r===r.toLowerCase()&&!/[\u0000-\u001f\u007f]/.test(r)}function so(r){let e={};if(!r||typeof r!="object"||Array.isArray(r))return e;let t=new Set;for(let s of to){let n=r[s];if(!Array.isArray(n))continue;let i=[];for(let a of n){if(i.length>=3)break;!ro(a)||t.has(a)||i.includes(a)||(i.push(a),t.add(a))}e[s]=i}return e}var I0=new Set(["setkeys"]);function C0(r,e){if(e.t!=="setkeys")return;let t=Date.now();if(!(t-(r.keysAt||0)<250)){r.keysAt=t,r.keybinds=e.k===null?{}:so(e.k),r.dirty=!0;try{r.save()}catch(s){console.error("Erreur de sauvegarde des touches",s)}r.send({t:"keys",k:r.keybinds})}}no.exports={ACTION_IDS:to,ACTIONS:I0,MAX_PER_ACTION:3,validToken:ro,sanitize:so,handle:C0}});var Je=$((D1,ho)=>{"use strict";x();y();var er=(Xt(),de(Vt)),Xs=kt(),io=(Nt(),de(Ot)),{DatabaseSync:D0}=(Za(),de(Qa)),ut=we(),P0=Vs();er.mkdirSync(Xs.dirname(ut.DB_PATH),{recursive:!0});var k=new D0(ut.DB_PATH);k.exec("PRAGMA journal_mode = WAL;");k.exec("PRAGMA synchronous = NORMAL;");k.exec("PRAGMA foreign_keys = ON;");k.exec(`
+`),I=_r(_r(_r(_r("AWS4"+i,u),a),o),"aws4_request"),q=Us.createHmac("sha256",I).update(R).digest("hex");return`AWS4-HMAC-SHA256 Credential=${n}/${E}, SignedHeaders=${m}, Signature=${q}`}async function Ra(r,e,t,s=2e4,n=r.object){let i=`${r.endpoint}/${ka(r.bucket)}/${ka(n)}`,a=new URL(i),o=t||A.alloc(0),l=Rr(o),c=new Date().toISOString().replace(/[:-]|\.\d{3}/g,""),u={host:a.host,"x-amz-content-sha256":l,"x-amz-date":c};return u.Authorization=_a({method:e,url:i,headers:u,payloadHash:l,keyId:r.keyId,secret:r.secret,region:r.region,amzDate:c}),delete u.host,await fetch(i,{method:e,headers:u,body:t||void 0,signal:AbortSignal.timeout(s)})}var Ps=(r,e)=>{let t=r===403?" (cl\xE9 refus\xE9e : v\xE9rifiez EA_S3_KEY_ID, EA_S3_SECRET, EA_S3_REGION et les droits de la cl\xE9)":r===404&&/NoSuchBucket/i.test(e)?" (le bucket n'existe pas : v\xE9rifiez EA_S3_BUCKET)":"";return`r\xE9ponse ${r}${t} ${String(e).slice(0,160)}`.trim()};async function La(r){let e=await Ra(r,"GET",null,6e4);if(e.status===404){let s=await e.text();if(/NoSuchBucket/i.test(s))throw new Error(Ps(404,s));return null}if(!e.ok)throw new Error(Ps(e.status,await e.text()));let t=A.from(await e.arrayBuffer());if(t.length<lt.length||!t.subarray(0,lt.length).equals(lt))throw new Error("le fichier du nuage n'est pas une base SQLite valide : d\xE9marrage annul\xE9 pour ne rien \xE9craser");return t}async function Bs(r,e,t=r.object){if(e.length<lt.length||!e.subarray(0,lt.length).equals(lt))throw new Error("fichier \xE0 envoyer invalide (pas une base SQLite)");let s=await Ra(r,"PUT",e,6e4,t);if(!s.ok)throw new Error(Ps(s.status,await s.text()))}async function Mu(r,e=w.env,t=3){let s=qs(e);if(!s)return"Sauvegarde dans le nuage : d\xE9sactiv\xE9e.";if(Xe.existsSync(r)&&Xe.statSync(r).size>0)return"Base locale d\xE9j\xE0 pr\xE9sente : pas de restauration depuis le nuage.";let n;for(let i=1;i<=t;i++)try{let a=await La(s);if(!a)return"Aucune sauvegarde dans le nuage pour l'instant : d\xE9marrage avec une base neuve.";Xe.mkdirSync(Aa.dirname(r),{recursive:!0});let o=`${r}.restore-${w.pid}`;return Xe.writeFileSync(o,a),Xe.renameSync(o,r),`Base restaur\xE9e depuis le nuage (${(a.length/1024).toFixed(0)} Ko).`}catch(a){n=a,i<t&&await new Promise(o=>_(o,2e3*i))}throw new Error(`Impossible de r\xE9cup\xE9rer la base depuis le nuage : ${n&&n.message}`)}var va=null,Sa=new Map;async function Eu(r,e=w.env){let t=qs(e);if(!t)return{skipped:"d\xE9sactiv\xE9"};let s=Aa.join(wu.tmpdir(),`ea-cloud-${w.pid}.db`);try{Xe.unlinkSync(s)}catch{}r.exec(`VACUUM INTO '${s.replace(/'/g,"''")}'`);try{let n=Xe.readFileSync(s),i=Rr(n);if(i===va)return{skipped:"inchang\xE9"};await Bs(t,n),va=i;let a=new Date,o=t.object.replace(/\.db$/,""),l=[`${o}.heure${String(a.getUTCHours()).padStart(2,"0")}.db`,`${o}.jour${a.getUTCDay()}.db`];for(let c of l)if(Sa.get(c)!==a.toISOString().slice(0,13))try{await Bs(t,n,c),Sa.set(c,a.toISOString().slice(0,13))}catch(u){console.error("Copie d'historique impossible :",u.message)}return{sent:n.length}}finally{try{Xe.unlinkSync(s)}catch{}}}Oa.exports={settings:qs,sign:_a,sha256:Rr,restoreIfNeeded:Mu,pushSnapshot:Eu,download:La,upload:Bs,SQLITE_HEADER:lt}});var we=$((k1,Ca)=>{"use strict";x();y();var Ia=kt(),ct=w.env,Se=(r,e)=>ct[r]!==void 0&&ct[r]!==""?Number(ct[r]):e;Ca.exports={PORT:Se("PORT",3e3),HOST:ct.HOST||"0.0.0.0",DB_PATH:ct.DB_PATH||Ia.join("/server","..","data","eternal-arena.db"),AUTOSAVE_SEC:Se("EA_AUTOSAVE_SEC",4),BACKUP_DIR:ct.EA_BACKUP_DIR||Ia.join("/server","..","data","backups"),BACKUP_HOURS:Se("EA_BACKUP_HOURS",6),BACKUP_KEEP:Se("EA_BACKUP_KEEP",8),TICK_RATE:20,MAX_PLAYERS:Se("EA_MAX_PLAYERS",100),ARENA_RADIUS:2200,PVE_RADIUS:7800,SAFE_RADIUS:180,VIEW_RADIUS:1500,NEWBIE_LEVEL:Se("EA_NEWBIE_LEVEL",5),PVP_DAMAGE_MULT:.5,MAX_MONSTERS:140,MONSTERS_PER_PLAYER:7,ZONE_BOSS_RESPAWN:Se("EA_ZB_RESPAWN",420),BOSS_INTERVAL:Se("EA_BOSS_INTERVAL",480),BOSS_FIRST_DELAY:Se("EA_BOSS_FIRST",150),BOSS_LIFETIME:600,SHOP_ROTATION_MIN:Se("EA_SHOP_ROTATION_MIN",30),INVENTORY_SIZE:80,REWARD_INTERVAL:Se("EA_REWARD_INTERVAL",24*3600),MAX_PAYLOAD:4096,SESSION_DAYS:14,TRUST_PROXY:ct.TRUST_PROXY==="1"}});var Me=$((A1,Ja)=>{"use strict";x();y();var __penv=w.env;(()=>{'use strict';
+// ============================================================
+//  R\u00c8GLES DU JEU : toutes les donn\u00e9es d'\u00e9quilibrage sont ici.
+//  (raret\u00e9s, comp\u00e9tences, monstres, formules de progression)
+// ============================================================
+
+// ---------- Raret\u00e9s ----------
+// mult = multiplicateur de puissance ; affixes = nombre de bonus suppl\u00e9mentaires ;
+// base = poids de tirage (plus petit = plus rare)
+const RARITIES = [
+  { key: 'common',    name: 'Standard',    color: '#b9b9b9', mult: 1,    affixes: 0, base: 500 },
+  { key: 'uncommon',  name: 'R\u00e9glementaire', color: '#52d96b', mult: 1.35, affixes: 1, base: 260 },
+  { key: 'rare',      name: 'Tactique',    color: '#4aa8ff', mult: 1.9,  affixes: 2, base: 130 },
+  { key: 'epic',      name: 'Sp\u00e9cial',     color: '#b46bff', mult: 2.8,  affixes: 3, base: 60 },
+  { key: 'legendary', name: '\u00c9lite',       color: '#ffa629', mult: 4.2,  affixes: 4, base: 10 },
+  { key: 'mythic',    name: 'Classifi\u00e9',   color: '#ff4766', mult: 6.5,  affixes: 5, base: 2.5 },
+  { key: 'divine',    name: 'Top secret',  color: '#fff2a8', mult: 10,   affixes: 6, base: 0.3 },
+  { key: 'unique',    name: 'Prototype',   color: '#2ff3ff', mult: 16,   affixes: 6, base: 0.03 },
+];
+
+// ---------- \u00c9quipements ----------
+const EQUIP_SLOTS = ['weapon', 'armor', 'helmet', 'boots', 'ring1', 'ring2', 'amulet'];
+const SLOT_LABELS = {
+  weapon: 'Arme', armor: 'Armure', helmet: 'Casque', boots: 'Bottes',
+  ring1: 'Anneau', ring2: 'Anneau', amulet: 'Amulette',
+};
+const ITEM_TYPES = {
+  sword:  { slot: 'weapon', name: 'Couteaux de combat', atkMul: 1.0 },   // (identifiants d'origine gard\u00e9s pour les anciens objets)
+  axe:    { slot: 'weapon', name: 'Fusil \u00e0 pompe',      atkMul: 1.25 },
+  spear:  { slot: 'weapon', name: 'Lance-missiles',       atkMul: 1.05 },
+  bow:    { slot: 'weapon', name: 'Fusil de pr\u00e9cision',           atkMul: 0.95 },
+  staff:  { slot: 'weapon', name: 'Arme \u00e0 plasma', atkMul: 1.1 },
+  // --- Armes ajout\u00e9es en v1.15 (un mod\u00e8le 3D chacune) ---
+  pistol1: { slot: 'weapon', name: 'Pistolet r\u00e9glementaire', atkMul: 1.0 },
+  pistol2: { slot: 'weapon', name: 'Pistolet lourd',         atkMul: 1.0 },
+  pistol3: { slot: 'weapon', name: 'Pistolet silencieux',    atkMul: 1.0 },
+  smg1:    { slot: 'weapon', name: 'Pistolet-mitrailleur',   atkMul: 1.0 },
+  smg2:    { slot: 'weapon', name: 'Mitraillette lourde',    atkMul: 1.0 },
+  ar1:     { slot: 'weapon', name: "Fusil d'assaut",         atkMul: 1.0 },
+  ar2:     { slot: 'weapon', name: 'Carabine',               atkMul: 1.0 },
+  ar3:     { slot: 'weapon', name: 'Fusil tactique',         atkMul: 1.0 },
+  ar6:     { slot: 'weapon', name: 'Fusil de combat',        atkMul: 1.0 },
+  sniper1: { slot: 'weapon', name: 'Fusil de reconnaissance', atkMul: 1.0 },
+  sniper3: { slot: 'weapon', name: 'Fusil anti-mat\u00e9riel',    atkMul: 1.0 },
+  cross1:  { slot: 'weapon', name: 'Arbal\u00e8te tactique',      atkMul: 1.0 },
+  cross2:  { slot: 'weapon', name: 'Arbal\u00e8te explosive',     atkMul: 1.0 },
+  gren0:   { slot: 'weapon', name: 'Grenade \u00e0 main',         atkMul: 1.0 },
+  gren1:   { slot: 'weapon', name: 'Lance-grenades',         atkMul: 1.0 },
+  gren3:   { slot: 'weapon', name: 'Lance-grenades lourd',   atkMul: 1.0 },
+  // --- v1.28 : pack d'armes peintes ---
+  smg3:    { slot: 'weapon', name: 'Mitraillette compacte',  atkMul: 1.0 },
+  smg4:    { slot: 'weapon', name: "Mitraillette d'assaut",  atkMul: 1.0 },
+  ar7:     { slot: 'weapon', name: 'Carabine tactique',      atkMul: 1.0 },
+  ar8:     { slot: 'weapon', name: 'Fusil modulaire',        atkMul: 1.0 },
+  sniper4: { slot: 'weapon', name: 'Fusil de pr\u00e9cision silencieux', atkMul: 1.0 },
+  ar9:     { slot: 'weapon', name: "Fusil d'assaut lourd",   atkMul: 1.0 },
+  ar10:    { slot: 'weapon', name: 'Fusil \u00e9claireur',        atkMul: 1.0 },
+  dmr1:    { slot: 'weapon', name: 'Fusil DMR silencieux',   atkMul: 1.0 },
+  lmg1:    { slot: 'weapon', name: 'Mitrailleuse longue port\u00e9e', atkMul: 1.0 },
+  // --- v1.69 : 4 nouvelles armes ---
+  smg5:    { slot: 'weapon', name: 'Mitraillette tactique',  atkMul: 1.0 },
+  sniper5: { slot: 'weapon', name: 'Fusil de tireur d\'\u00e9lite', atkMul: 1.0 },
+  ar11:    { slot: 'weapon', name: 'Fusil d\'assaut orange', atkMul: 1.0 },
+  ar12:    { slot: 'weapon', name: 'Fusil \u00e0 plasma',         atkMul: 1.0 },
+  dmr2:    { slot: 'weapon', name: 'Fusil de pr\u00e9cision DMR', atkMul: 1.0 },
+  cannon1: { slot: 'weapon', name: 'Canon \u00e0 plasma lourd',   atkMul: 1.0 },
+  pistol4: { slot: 'weapon', name: 'Pistolet de service',    atkMul: 1.0 },
+  sniper6: { slot: 'weapon', name: 'Fusil \u00e0 lunette orange', atkMul: 1.0 },
+  sg1:    { slot: 'weapon', name: 'Fusil \u00e0 pompe tactique', atkMul: 1.0 },
+  armor:  { slot: 'armor',  name: 'Gilet pare-balles' },
+  helmet: { slot: 'helmet', name: 'Casque tactique' },
+  boots:  { slot: 'boots',  name: 'Rangers' },
+  ring:   { slot: 'ring',   name: 'Insigne' },
+  amulet: { slot: 'amulet', name: 'Plaque d\'identit\u00e9' },
+};
+const ITEM_TYPE_IDS = Object.keys(ITEM_TYPES);
+const WEAPON_IDS = ['none', 'sword', 'axe', 'spear', 'bow', 'staff', 'pistol1', 'pistol2', 'pistol3', 'smg1', 'smg2', 'ar1', 'ar2', 'ar3', 'ar6', 'sniper1', 'sniper3', 'cross1', 'cross2', 'gren0', 'gren1', 'gren3', 'smg3', 'smg4', 'ar7', 'ar8', 'sniper4', 'ar9', 'ar10', 'dmr1', 'lmg1', 'smg5', 'sniper5', 'ar11', 'ar12', 'dmr2', 'cannon1', 'pistol4', 'sniper6', 'sg1']; // index utilis\u00e9 par le r\u00e9seau
+
+// Style d'attaque normal de chaque arme. Version 3D : TOUTES les armes tirent des projectiles (aucun corps \u00e0 corps).
+// pr = apparence du projectile \u00b7 aoe = explosion \u00b7 pierce = traverse les ennemis
+const WEAPONS = {
+  none:  { kind: 'proj', range: 380, speed: 760,  r: 8,  interval: 0.50, mult: 0.6,  pr: 'stone' },
+  sword: { kind: 'proj', range: 540, speed: 1150, r: 8,  interval: 0.34, mult: 0.78, pr: 'knife', critBonus: 18 },
+  axe:   { kind: 'proj', range: 600, speed: 760,  r: 14, interval: 0.80, mult: 1.55, pr: 'shell', aoe: 90, nearDist: 200, nearMult: 1.3 },
+  spear: { kind: 'proj', range: 820, speed: 1100, r: 10, interval: 0.60, mult: 1.25,  pr: 'javelin', pierce: true, finStun: 0.9 },
+  bow:   { kind: 'proj', range: 740, speed: 1000, r: 9,  interval: 0.55, mult: 1.12,  pr: 'arrow', farDist: 380, farMult: 1.3 },
+  staff: { kind: 'proj', range: 580, speed: 680,  r: 14, interval: 0.75, mult: 1.3, pr: 'bolt', aoe: 70, energyHit: 2.5 },
+  // --- v1.15 : armes \u00e0 feu. count/spread = plusieurs balles par tir ---
+  pistol1: { kind: 'proj', range: 540,  speed: 1300, r: 8,  interval: 0.30, mult: 0.66, pr: 'pellet' },
+  pistol2: { kind: 'proj', range: 580,  speed: 1250, r: 10, interval: 0.62, mult: 1.40, pr: 'pellet', critBonus: 12 },
+  pistol3: { kind: 'proj', range: 520,  speed: 1400, r: 7,  interval: 0.26, mult: 0.60, pr: 'pellet', critBonus: 25 },
+  smg1:    { kind: 'proj', range: 460,  speed: 1250, r: 7,  interval: 0.16, mult: 0.36, pr: 'pellet' },
+  smg2:    { kind: 'proj', range: 500,  speed: 1250, r: 7,  interval: 0.24, mult: 0.27, pr: 'pellet', count: 2, spread: 0.07 },
+  ar1:     { kind: 'proj', range: 640,  speed: 1300, r: 8,  interval: 0.26, mult: 0.62, pr: 'pellet' },
+  ar2:     { kind: 'proj', range: 620,  speed: 1350, r: 8,  interval: 0.22, mult: 0.52, pr: 'pellet', critBonus: 8 },
+  ar3:     { kind: 'proj', range: 700,  speed: 1300, r: 8,  interval: 0.42, mult: 0.30, pr: 'pellet', count: 3, spread: 0.04 },
+  ar6:     { kind: 'proj', range: 740,  speed: 1250, r: 10, interval: 0.50, mult: 1.15, pr: 'pellet', pierce: true },
+  sniper1: { kind: 'proj', range: 900,  speed: 1700, r: 8,  interval: 0.78, mult: 1.45, pr: 'arrow', farDist: 400, farMult: 1.3 },
+  sniper3: { kind: 'proj', range: 1000, speed: 1800, r: 9,  interval: 1.25, mult: 2.55, pr: 'arrow', pierce: true, finStun: 0.7 },
+  cross1:  { kind: 'proj', range: 780,  speed: 1100, r: 9,  interval: 0.68, mult: 1.30, pr: 'arrow', pierce: true },
+  cross2:  { kind: 'proj', range: 640,  speed: 950,  r: 12, interval: 0.95, mult: 1.60, pr: 'shell', aoe: 85 },
+  gren0:   { kind: 'proj', range: 430,  speed: 650,  r: 12, interval: 0.85, mult: 1.60, pr: 'shell', aoe: 110 },
+  gren1:   { kind: 'proj', range: 640,  speed: 820,  r: 13, interval: 1.00, mult: 1.90, pr: 'shell', aoe: 100 },
+  gren3:   { kind: 'proj', range: 620,  speed: 760,  r: 15, interval: 1.25, mult: 2.40, pr: 'shell', aoe: 135, nearDist: 180, nearMult: 1.2 },
+  // --- v1.28 ---
+  smg3:    { kind: 'proj', range: 430,  speed: 1250, r: 7,  interval: 0.13, mult: 0.29, pr: 'pellet' },
+  smg4:    { kind: 'proj', range: 480,  speed: 1250, r: 7,  interval: 0.17, mult: 0.42, pr: 'pellet', critBonus: 5 },
+  ar7:     { kind: 'proj', range: 620,  speed: 1300, r: 8,  interval: 0.20, mult: 0.46, pr: 'pellet' },
+  ar8:     { kind: 'proj', range: 660,  speed: 1300, r: 8,  interval: 0.30, mult: 0.82, pr: 'pellet' },
+  sniper4: { kind: 'proj', range: 980,  speed: 1750, r: 8,  interval: 0.95, mult: 1.95, pr: 'arrow', farDist: 400, farMult: 1.3 },
+  ar9:     { kind: 'proj', range: 600,  speed: 1250, r: 10, interval: 0.46, mult: 1.0,  pr: 'pellet', pierce: true },
+  ar10:    { kind: 'proj', range: 820,  speed: 1400, r: 8,  interval: 0.36, mult: 0.85, pr: 'pellet', critBonus: 10 },
+  dmr1:    { kind: 'proj', range: 860,  speed: 1500, r: 8,  interval: 0.55, mult: 1.25, pr: 'pellet', critBonus: 12 },
+  lmg1:    { kind: 'proj', range: 700,  speed: 1300, r: 8,  interval: 0.14, mult: 0.34, pr: 'pellet' },
+  // --- v1.69 ---
+  smg5:    { kind: 'proj', range: 470,  speed: 1250, r: 7,  interval: 0.15, mult: 0.38, pr: 'pellet', critBonus: 6 },
+  sniper5: { kind: 'proj', range: 1020, speed: 1800, r: 8,  interval: 1.05, mult: 2.15, pr: 'arrow', farDist: 420, farMult: 1.3 },
+  ar11:    { kind: 'proj', range: 680,  speed: 1300, r: 8,  interval: 0.24, mult: 0.58, pr: 'pellet', critBonus: 8 },
+  ar12:    { kind: 'proj', range: 720,  speed: 1200, r: 11, interval: 0.48, mult: 1.1,  pr: 'bolt', aoe: 60 },
+  // --- v1.73 ---
+  dmr2:    { kind: 'proj', range: 880,  speed: 1500, r: 8,  interval: 0.55, mult: 1.15, pr: 'arrow', critBonus: 6 },
+  cannon1: { kind: 'proj', range: 640,  speed: 1000, r: 13, interval: 0.95, mult: 1.75, pr: 'bolt', aoe: 80 },
+  pistol4: { kind: 'proj', range: 520,  speed: 1250, r: 7,  interval: 0.34, mult: 0.62, pr: 'pellet', critBonus: 10 },
+  sg1:    { kind: 'proj', range: 460, speed: 1100, r: 10, interval: 0.85, mult: 0.62, pr: 'pellet', count: 5, spread: 0.11, nearDist: 160, nearMult: 1.25 },
+  sniper6: { kind: 'proj', range: 1080, speed: 1850, r: 8,  interval: 1.2,  mult: 2.45, pr: 'arrow', farDist: 440, farMult: 1.35 },
+};
+
+// Noms g\u00e9n\u00e9r\u00e9s selon la raret\u00e9
+const NAME_PARTS = {
+  0: ['de recrue', 'de r\u00e9serve', "d'entra\u00eenement", 'de surplus', 'de caserne'],
+  1: ['de patrouille', 'du fantassin', 'r\u00e9glementaire', 'de campagne'],
+  2: ['des Forces sp\u00e9ciales', 'du Commando', 'de reconnaissance', 'du Faucon'],
+  3: ["de l'Ombre", 'du Blitz', "de l'Op\u00e9ration Temp\u00eate", 'du Cr\u00e9puscule'],
+  4: ['du Colonel', "de l'Aube rouge", "du R\u00e9giment d'\u00e9lite", 'du Ph\u00e9nix'],
+  5: ['du Quartier g\u00e9n\u00e9ral', "de l'Apocalypse", 'du Black Ops', 'de la Zone interdite'],
+  6: ['du Haut commandement', 'de la Derni\u00e8re ligne', 'du Projet \u00c9clipse', 'du G\u00e9n\u00e9ral'],
+};
+const UNIQUE_NAMES = {
+  sword: 'Lames Fant\u00f4mes Alpha', axe: 'Fusil \u00e0 pompe \u00ab Dragon \u00bb', spear: 'Perce-Ciel',
+  bow: 'Faucon Noir', staff: 'Plasma Prototype X',
+  pistol1: 'Colt du G\u00e9n\u00e9ral', pistol2: 'Marteau de Guerre', pistol3: 'Murmure', smg1: 'Temp\u00eate de plomb', smg2: 'Faucheuse',
+  ar1: 'Kalash Dor\u00e9e', ar2: 'Vip\u00e8re', ar3: 'Trident', ar6: 'Fl\u00e9au', sniper1: '\u0152il de Lynx', sniper3: 'Jugement Dernier',
+  cross1: 'Silence de Mort', cross2: 'Foudre Noire', gren0: 'Ananas Dor\u00e9', gren1: 'Pluie de Feu', gren3: 'Apocalypse',
+  smg3: 'Gu\u00eape Rouge', smg4: 'Cyclone Pourpre', ar7: 'Aigle Royal', ar8: 'Chim\u00e8re', sniper4: 'Spectre', ar9: 'Marteau de Thor', ar10: 'Radar Fant\u00f4me', dmr1: 'Souffle Glac\u00e9', lmg1: 'Titan \u00c9ternel', smg5: 'Frelon Bleu', sniper5: '\u0152il de Faucon', ar11: 'Flamme Orange', ar12: '\u00c9clair Vert', dmr2: 'Sentinelle', cannon1: '\u00c9crase-Lune', pistol4: 'Dernier Mot', sniper6: 'Braise du D\u00e9sert', sg1: 'Brise-Porte',
+  armor: 'Gilet du Dernier Rempart', helmet: 'Casque du Commandant',
+  boots: 'Rangers Silencieux', ring: 'Insigne du Serment', amulet: 'C\u0153ur du Bunker',
+};
+// Effets sp\u00e9ciaux des objets Uniques
+const SPECIALS = {
+  lifesteal: { name: 'Transfusion',      desc: (v) => `Vous soigne de ${v}% des d\u00e9g\u00e2ts inflig\u00e9s`, base: 5,  perUp: 0.4, cap: 30 },
+  thorns:    { name: 'Contre-mesures',   desc: (v) => `Renvoie ${v}% des d\u00e9g\u00e2ts re\u00e7us`,           base: 20, perUp: 1.5, cap: 70 },
+  execute:   { name: 'Tir d\'ach\u00e8vement', desc: (v) => `+${v}% de d\u00e9g\u00e2ts sur les cibles sous 30% de vie`, base: 35, perUp: 2, cap: 120 },
+  haste:     { name: 'Surcadence',       desc: (v) => `-${v}% de temps de recharge`,              base: 15, perUp: 0.8, cap: 45 },
+};
+const SPECIAL_IDS = Object.keys(SPECIALS);
+
+const MAX_UPGRADE = 25;
+
+// ---------- Comp\u00e9tences ----------
+// unlock = niveau requis. Chaque comp\u00e9tence s'apprend avec 1 point puis se renforce (rang +1 = +10% d'efficacit\u00e9).
+const SKILLS = [
+  { id: 'fan',      name: 'Rafale de couteaux', unlock: 1, cd: 4,  cost: 18, kind: 'proj',   range: 560, speed: 1150, r: 9, mult: 1.05, count: 3, spread: 0.16, pr: 'knife',
+    desc: 'Trois dagues lanc\u00e9es en \u00e9ventail.' },
+  { id: 'javelin',  name: 'Missile Javelin', unlock: 5, cd: 7, cost: 25, kind: 'proj',   range: 900, speed: 1300, r: 12, mult: 2.4, pr: 'javelin', pierce: true, stun: 0.8,
+    desc: 'Un javelot qui traverse les ennemis et les \u00e9tourdit.' },
+  { id: 'fireball', name: 'Roquette incendiaire',     unlock: 10, cd: 6,  cost: 30, kind: 'proj',   range: 820, speed: 760, r: 18, aoe: 135, mult: 3.3,
+    desc: 'Projectile explosif \u00e0 longue port\u00e9e.' },
+  { id: 'frost',    name: 'Grenade cryog\u00e9nique',    unlock: 20, cd: 11, cost: 35, kind: 'circle', radius: 255, mult: 1.9, slow: 0.45, slowT: 3,
+    desc: 'Onde de glace qui ralentit les ennemis de 45%.' },
+  { id: 'heal',     name: 'Kit de soins',   unlock: 30, cd: 24, cost: 40, kind: 'heal',   pct: 0.35,
+    desc: 'Rend 35% de vos points de vie.' },
+  { id: 'rage',     name: 'Stimulants',           unlock: 40, cd: 30, cost: 30, kind: 'buff',   dur: 8, atk: 0.45, spd: 20,
+    desc: '+45% d\'attaque et +20% de vitesse pendant 8 s.' },
+  { id: 'meteor',   name: 'Frappe a\u00e9rienne',          unlock: 60, cd: 16, cost: 50, kind: 'meteor', range: 540, radius: 215, delay: 0.9, mult: 5.0,
+    desc: 'Appelle un m\u00e9t\u00e9ore sur la zone vis\u00e9e (impact apr\u00e8s 0,9 s).' },
+];
+// Comp\u00e9tences propres aux classes. Elles n'ont pas de niveau propre : le niveau requis d\u00e9pend de l'emplacement (SLOT_UNLOCK).
+const NEW_SKILLS = [
+  { id: 'grenade', name: 'Grenade',            cd: 4,  cost: 18, kind: 'proj',    range: 520, speed: 700, r: 14, aoe: 150, mult: 2.4, pr: 'shell',
+    desc: "Une grenade qui explose au contact ou en fin de course." },
+  { id: 'shrapnel', name: 'Mitraille',         cd: 7,  cost: 25, kind: 'proj',    range: 360, speed: 1100, r: 9, mult: 0.75, count: 7, spread: 0.13, pr: 'pellet',
+    desc: "Sept plombs en \u00e9ventail : d\u00e9vastateur de pr\u00e8s, inutile de loin." },
+  { id: 'recoil',  name: 'Saut propuls\u00e9',      cd: 9,  cost: 25, kind: 'blink',   dist: 280, back: true, invuln: 0.3, blast: 190, mult: 2.2, stun: 0.9,
+    desc: "Un tir au sol vous propulse en arri\u00e8re : l'explosion blesse et \u00e9tourdit les ennemis proches." },
+  { id: 'warcry',  name: 'Ordre de bataille',      cd: 26, cost: 30, kind: 'warcry',  dur: 7, red: 0.35, atk: 0.2,
+    desc: "-35% de d\u00e9g\u00e2ts subis et +20% d'attaque pendant 7 s." },
+  { id: 'bombard', name: 'Bombardement d\'artillerie',       cd: 18, cost: 45, kind: 'meteor',  range: 600, radius: 280, delay: 0.8, mult: 3.8, fx: 'bomb',
+    desc: "Une pluie d'obus s'abat sur la zone vis\u00e9e (impact apr\u00e8s 0,8 s)." },
+  { id: 'blink',   name: 'Saut tactique',        cd: 9,  cost: 20, kind: 'blink',   dist: 320, invuln: 0.35,
+    desc: "Vous t\u00e9l\u00e9porte vers l'endroit vis\u00e9 (jusqu'\u00e0 320 de distance)." },
+  { id: 'salvo',   name: 'Salve \u00e0 plasma',    cd: 6,  cost: 30, kind: 'proj',    range: 720, speed: 820, r: 13, aoe: 85, mult: 1.5, count: 3, spread: 0.24, pr: 'bolt',
+    desc: "Trois traits arcaniques explosifs en \u00e9ventail." },
+  { id: 'barrier', name: 'Bouclier \u00e9nerg\u00e9tique', cd: 24, cost: 35, kind: 'barrier', dur: 8, pct: 0.3,
+    desc: "Un bouclier absorbe des d\u00e9g\u00e2ts (30% de vos PV max) pendant 8 s." },
+  { id: 'volley',  name: 'Rafale de pr\u00e9cision',   cd: 6,  cost: 28, kind: 'proj',    range: 780, speed: 1000, r: 9, mult: 1.15, count: 5, spread: 0.15, pr: 'arrow', pierce: true,
+    desc: "Cinq fl\u00e8ches perforantes en \u00e9ventail." },
+  { id: 'snipe',   name: 'Tir de sniper',         cd: 10, cost: 30, kind: 'proj',    range: 1100, speed: 1500, r: 10, mult: 4.8, pr: 'arrow', pierce: true, crit: true,
+    desc: "Une fl\u00e8che perforante \u00e0 tr\u00e8s longue port\u00e9e : coup critique garanti." },
+  { id: 'leap',    name: 'Repli tactique',       cd: 10, cost: 22, kind: 'blink',   dist: 300, back: true, invuln: 0.3, slow: 0.4, slowT: 2, slowR: 210,
+    desc: "Bondit en arri\u00e8re et ralentit les ennemis proches de 40%." },
+  { id: 'rain',    name: 'Tir de barrage',   cd: 14, cost: 40, kind: 'meteor',  range: 650, radius: 250, delay: 0.6, mult: 4.2, fx: 'rain',
+    desc: "Une pluie de fl\u00e8ches s'abat sur la zone vis\u00e9e (impact apr\u00e8s 0,6 s)." },
+];
+const SKILL_DEFS = {};
+for (const sk of SKILLS) SKILL_DEFS[sk.id] = sk;
+for (const sk of NEW_SKILLS) SKILL_DEFS[sk.id] = sk;
+// Niveau requis pour d\u00e9bloquer chacun des 7 emplacements de comp\u00e9tence
+const SLOT_UNLOCK = [1, 5, 10, 20, 30, 40, 60];
+
+// ---------- Classes ----------
+// kit : les 7 comp\u00e9tences (une par emplacement). mods : multiplicateurs sur les stats de base du niveau.
+// weapons : armes de pr\u00e9dilection (+8% d'attaque). skillMods : bonus propres \u00e0 certaines comp\u00e9tences.
+// passive : effet permanent ; les champs num\u00e9riques sont lus par le serveur (voir world.js).
+const CLASSES = {
+  // (les identifiants \u00ab adventurer \u00bb et \u00ab warrior \u00bb sont ceux d'origine : les anciens comptes sont convertis sans rien perdre)
+  adventurer: {
+    name: '\u00c9claireur', role: 'Polyvalent \u00b7 Couteaux et missiles', color: '#d9b45a',
+    desc: "Touche-\u00e0-tout : rafale de couteaux, missile qui \u00e9tourdit, roquettes incendiaires et grenades cryo. Aucune faiblesse, aucune sp\u00e9cialit\u00e9.",
+    mods: { hp: 1, atk: 1, def: 1, crit: 0, cdmg: 0, spd: 0 }, weapons: ['pistol1', 'pistol2', 'ar1', 'ar3', 'smg3', 'ar7', 'smg5', 'ar11'],
+    kit: ['fan', 'javelin', 'fireball', 'frost', 'heal', 'rage', 'meteor'],
+    skillMods: {},
+    passive: { id: 'resourceful', name: 'D\u00e9brouillard', desc: '+10% d\'exp\u00e9rience et +10% de cr\u00e9dits gagn\u00e9s sur les monstres.', xp: 1.1, gold: 1.1 },
+    starter: 'pistol4',
+  },
+  warrior: {
+    name: 'Grenadier', role: 'Explosifs \u00b7 R\u00e9sistant', color: '#e0503a',
+    desc: "Fusil \u00e0 pompe, grenades et obus : beaucoup de vie, une grosse d\u00e9fense, des explosions de zone. Parfait pour apprendre la parade.",
+    mods: { hp: 1.25, atk: 0.95, def: 1.2, crit: 0, cdmg: 0, spd: 0 }, weapons: ['axe', 'smg2', 'ar6', 'gren0', 'gren3', 'ar9', 'lmg1'],
+    kit: ['grenade', 'shrapnel', 'recoil', 'warcry', 'heal', 'rage', 'bombard'],
+    skillMods: { grenade: { dmg: 1.2 }, shrapnel: { dmg: 1.2 }, rage: { cd: 0.8 }, bombard: { dmg: 1.1 } },
+    passive: { id: 'ironskin', name: 'Blindage lourd', desc: '-10% de d\u00e9g\u00e2ts subis et parade 25% plus longue.', dmgTaken: 0.9, parryWindow: 1.25 },
+    starter: 'sg1',
+  },
+  mage: {
+    name: 'Ing\u00e9nieur', role: 'Technologie \u00b7 Fragile', color: '#7a6bff',
+    desc: "Armes \u00e0 \u00e9nergie tr\u00e8s puissantes mais peu de blindage : il faut rester mobile. \u00c9nergie qui revient vite, \u00e9quipements moins chers.",
+    mods: { hp: 0.8, atk: 1.2, def: 0.85, crit: 3, cdmg: 10, spd: 0 }, weapons: ['staff', 'cross2', 'gren1', 'smg1', 'pistol3', 'smg4', 'ar10', 'ar12'],
+    kit: ['fireball', 'frost', 'blink', 'salvo', 'barrier', 'rage', 'meteor'],
+    skillMods: { fireball: { dmg: 1.2 }, salvo: { dmg: 1.15 }, meteor: { dmg: 1.25 }, frost: { cd: 0.85 } },
+    passive: { id: 'arcane', name: 'R\u00e9acteur compact', desc: '\u00c9nergie +60% plus vite et comp\u00e9tences 10% moins ch\u00e8res.', energyRegen: 1.6, skillCost: 0.9 },
+    starter: 'smg5',
+  },
+  archer: {
+    name: 'Sniper', role: 'Distance \u00b7 Mobile', color: '#4fbf5a',
+    desc: "Frappe de loin, se d\u00e9place vite et vise les points faibles. Les cibles \u00e9loign\u00e9es subissent bien plus de d\u00e9g\u00e2ts.",
+    mods: { hp: 0.9, atk: 1.1, def: 0.9, crit: 6, cdmg: 0, spd: 6 }, weapons: ['bow', 'sniper1', 'sniper3', 'cross1', 'ar2', 'sniper4', 'dmr1', 'ar8', 'sniper5'],
+    kit: ['volley', 'snipe', 'leap', 'frost', 'heal', 'rage', 'rain'],
+    skillMods: { volley: { dmg: 1.1 }, snipe: { dmg: 1.15 }, rain: { dmg: 1.2 }, leap: { cd: 0.85 } },
+    passive: { id: 'eagle', name: 'Lunette thermique', desc: '+25% de d\u00e9g\u00e2ts sur les cibles \u00e0 plus de 320 de distance.', farDmg: 1.25, farDist: 320 },
+    starter: 'ar11',
+  },
+};
+const CLASS_IDS = Object.keys(CLASSES);
+const DEFAULT_CLASS = 'adventurer';
+// Passage \u00e0 la version 3D : les anciennes comp\u00e9tences de corps \u00e0 corps deviennent leur \u00e9quivalent \u00e0 distance (le rang est gard\u00e9)
+const SKILL_REMAP = { adventurer: { smash: 'fan', whirl: 'javelin' }, warrior: { smash: 'grenade', whirl: 'shrapnel', rush: 'recoil', quake: 'bombard' } };
+// v1.70 : toutes les armes sont utilisables par toutes les classes, sans bonus ni malus
+const WEAPON_AFFINITY = 1.0;
+// ---------- \u00c9tabli : chaque joueur a UNE arme ; on am\u00e9liore ses composants (v1.73) ----------
+const WEAPON_MOD_MAX = 10;
+const WEAPON_MODS = {
+  dmg:    { name: 'Calibre',          per: 8,   unit: '% de d\u00e9g\u00e2ts',         desc: 'Augmente les d\u00e9g\u00e2ts de chaque tir.' },
+  rof:    { name: 'Cadence de tir',     per: 4,   unit: '% de tirs en plus',   desc: 'Tu tires plus vite.' },
+  mag:    { name: 'Chargeur',           per: 12,  unit: '% de munitions',      desc: 'Plus de balles avant de devoir recharger.' },
+  reload: { name: 'Rechargement',       per: 6,   unit: '% plus rapide',       desc: 'Le rechargement est plus court.' },
+  recoil: { name: 'Recul',              per: 8,   unit: '% de recul en moins', desc: 'Les tirs restent pr\u00e9cis quand tu tires en rafale.' },
+  range:  { name: 'Port\u00e9e',             per: 5,   unit: '% de port\u00e9e',         desc: 'Tes tirs vont plus loin.' },
+  crit:   { name: 'Viseur',             per: 1.5, unit: '% de critique',       desc: 'Plus de chances de coup critique.' },
+};
+const WEAPON_MOD_IDS = Object.keys(WEAPON_MODS);
+const weaponModCap = (level) => Math.min(WEAPON_MOD_MAX, 2 + Math.floor(level / 5));
+function weaponModCost(rank, level) {
+  return { gold: Math.round((40 + level * 8) * Math.pow(1.5, rank)), mat: 2 + 3 * rank };
+}
+/** Statistiques r\u00e9elles de l'arme d'un joueur : arme de base + composants am\u00e9lior\u00e9s. */
+function weaponStats(ty, mods) {
+  const w = WEAPONS[ty] || WEAPONS.none;
+  const m = (id) => Math.min(WEAPON_MOD_MAX, (mods && mods[id]) | 0);
+  const magBase = Math.max(3, Math.min(40, Math.round(5 / w.interval)));
+  const mag = Math.max(1, Math.round(magBase * (1 + 0.12 * m('mag'))));
+  const reloadBase = 1.3 + 0.03 * magBase;
+  const bloomPerShot = (0.010 + 0.02 * Math.min(1, w.mult)) * (1 - 0.08 * m('recoil'));
+  return {
+    interval: w.interval / (1 + 0.04 * m('rof')),
+    magBase, mag,
+    reloadBase, reload: reloadBase * (1 - 0.06 * m('reload')),
+    bloomPerShot, bloomMax: 0.20 * (1 - 0.06 * m('recoil')),
+    rangeMul: 1 + 0.05 * m('range'),
+    dmgMul: 1 + 0.08 * m('dmg'),
+    crit: 1.5 * m('crit'),
+    recoilMul: 1 - 0.08 * m('recoil'),
+  };
+}
+const weaponVisTier = (mods) => Math.min(5, Math.floor(WEAPON_MOD_IDS.reduce((n, k) => n + ((mods && mods[k]) | 0), 0) / 10));
+
+// ---------- D\u00e9blocages par niveau (v1.70) ----------
+// Niveau requis pour utiliser chaque arme (les armes de d\u00e9part des classes : niveau 1)
+const WEAPON_UNLOCK = {
+  pistol4: 1, sg1: 1, smg5: 1, ar11: 1,
+  ar12: 12, dmr2: 25, cannon1: 40, sniper5: 55, sniper6: 70,
+};
+// Niveau requis pour chaque apparence (0 = tenue de la classe)
+const SKIN_UNLOCK = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];   // toutes les apparences sont disponibles d\u00e8s le niveau 1
+const SKIN_NAMES = ['', 'Soldat blanc', 'Armure bleue n\u00e9on', 'Pilote bleu', 'Ombre noire', 'Combinaison noire et bleue', 'Assassin dor\u00e9', 'Voyageur dor\u00e9', 'Ma\u00eetre dor\u00e9', 'Ombre rouge', 'Gar\u00e7on anime', 'Tenue myst\u00e8re'];
+const CUSTOM_MODEL_UNLOCK = 1;   // import de son propre mod\u00e8le 3D
+const ELEMENT_UNLOCKS = { nature: 10, feu: 20, glace: 30, foudre: 40, terre: 50 };   // niveau requis pour chaque \u00e9l\u00e9ment
+const ELEMENT_UNLOCK = 10;        // premier \u00e9l\u00e9ment disponible
+const ABILITY_UNLOCK = { parry: 3, charge: 8 };   // parade et attaque charg\u00e9e
+const CONSUMABLE_UNLOCK = { adren: 12, plate: 16, ration: 20, drink: 25 };
+const TREE_TIER_LEVEL = [1, 8, 16, 26, 40];       // niveau requis pour chaque palier de l'arbre de comp\u00e9tences
+function weaponDesc(id) {
+  const w = WEAPONS[id];
+  if (!w) return '';
+  const parts = [];
+  parts.push(`${(1 / w.interval).toFixed(1).replace('.', ',')} tir(s) par seconde`);
+  if (w.count) parts.push(`${w.count} projectiles par tir`);
+  if (w.aoe) parts.push('explosion de zone');
+  if (w.pierce) parts.push('traverse les ennemis');
+  if (w.farMult) parts.push('+30% de d\u00e9g\u00e2ts \u00e0 longue distance');
+  if (w.critBonus) parts.push(`+${w.critBonus}% de critique`);
+  return parts.join(' \u00b7 ');
+}
+/** Tout ce qu'un joueur de cette classe d\u00e9bloque en passant du niveau \u00ab from \u00bb (exclu) au niveau \u00ab to \u00bb (inclus). */
+function unlocksBetween(kit, from, to) {
+  const out = [];
+  const inR = (lv) => lv > from && lv <= to;
+  kit.forEach((sk, i) => { if (inR(SLOT_UNLOCK[i]) && i > 0) out.push({ lv: SLOT_UNLOCK[i], k: 'skill', n: sk.name, d: sk.desc + ' Apprends-la avec un point de comp\u00e9tence.' }); });
+  for (const id of WEAPON_IDS) {
+    if (id === 'none' || id === 'sword') continue;
+    if (inR(WEAPON_UNLOCK[id] || 1)) out.push({ lv: WEAPON_UNLOCK[id], k: 'weapon', n: ITEM_TYPES[id].name, d: weaponDesc(id) + '. Peut maintenant \u00eatre \u00e9quip\u00e9e et appara\u00eetre en butin.' });
+  }
+  SKIN_UNLOCK.forEach((lv, i) => { if (i > 0 && inR(lv) && lv > 1) out.push({ lv, k: 'skin', n: SKIN_NAMES[i] || ('Apparence ' + i), d: 'Une nouvelle apparence est disponible dans le menu (Apparence).' }); });
+  for (const id of Object.keys(ELEMENT_UNLOCKS)) {
+    if (inR(ELEMENT_UNLOCKS[id])) out.push({ lv: ELEMENT_UNLOCKS[id], k: 'element', n: '\u00c9l\u00e9ment ' + ELEMENTS[id].name, d: ELEMENTS[id].desc + ' Choisis-le puis am\u00e9liore-le dans le magasin (onglet \u00c9l\u00e9ments) : il gagne un nouveau pouvoir aux rangs 10, 25 et 50.' });
+  }
+  if (inR(ABILITY_UNLOCK.parry)) out.push({ lv: ABILITY_UNLOCK.parry, k: 'ability', n: 'Parade', d: 'Appuie juste avant l\'impact d\'une attaque : le coup est annul\u00e9, l\'ennemi est \u00e9tourdi, tu r\u00e9cup\u00e8res de l\'\u00e9nergie et ta prochaine attaque est renforc\u00e9e.' });
+  if (inR(ABILITY_UNLOCK.charge)) out.push({ lv: ABILITY_UNLOCK.charge, k: 'ability', n: 'Attaque charg\u00e9e', d: 'Maintiens le tir puis rel\u00e2che : plus tu charges, plus le coup est puissant. \u00c0 charge compl\u00e8te, il \u00e9tourdit la cible et ne peut pas \u00eatre par\u00e9.' });
+  for (const id of Object.keys(CONSUMABLE_UNLOCK)) {
+    if (inR(CONSUMABLE_UNLOCK[id])) out.push({ lv: CONSUMABLE_UNLOCK[id], k: 'ability', n: CONSUMABLES[id].name, d: CONSUMABLES[id].desc + ' \u00c0 acheter \u00e0 l\'intendance (touche B).' });
+  }
+  TREE_TIER_LEVEL.forEach((lv, t) => { if (t > 0 && inR(lv)) out.push({ lv, k: 'ability', n: 'Arbre de comp\u00e9tences : palier ' + (t + 1), d: 'Les talents du palier ' + (t + 1) + ' de l\'arbre de comp\u00e9tences sont accessibles (il faut aussi avoir d\u00e9pens\u00e9 assez de points dans la branche).' }); });
+  if (inR(5)) out.push({ lv: 5, k: 'feature', n: 'Combat entre joueurs', d: '\u00c0 partir du niveau 5, les autres joueurs peuvent t\'attaquer et tu peux les attaquer (PvP).' });
+  return out.sort((a, b) => a.lv - b.lv);
+}
+
+for (const c of Object.values(CLASSES)) c.weapons = Object.keys(WEAPON_UNLOCK);
+/** Prix pour changer de classe (le premier changement est gratuit). */
+function classChangeCost(level) { return 500 + 120 * level; }
+
+const MAX_SKILL_RANK = 200;
+// \u00c9volution des pouvoirs : aux rangs 1, 10, 30, 60 et 100 le pouvoir change de palier (effets plus puissants et plus beaux).
+const SKILL_TIERS = [1, 10, 30, 60, 100];
+const TIER_NAMES = ['Standard', 'Am\u00e9lior\u00e9', '\u00c9lite', 'Ma\u00eetre', 'L\u00e9gendaire'];
+const skillTier = (rank) => { let t = 1; for (let i = 0; i < SKILL_TIERS.length; i++) if (rank >= SKILL_TIERS[i]) t = i + 1; return t; };
+const skillRankMult = (rank) => 1 + 0.1 * (Math.max(1, rank) - 1);
+
+// ---------- Esquive ----------
+const DODGE = { cost: 25, cd: 0.9, dist: 240, dur: 0.18, invuln: 0.38 };
+const POTION = { pct: 0.4, cd: 8 };
+// Objets consommables : touche, effet et temps de recharge propres \u00e0 chacun (prix selon le niveau)
+const CONSUMABLES = {
+  adren:  { name: "Injection d'adr\u00e9naline", col: 'adren',  cd: 30, dur: 12, atk: 0.35, price: (L) => 30 + 8 * L, desc: '+35 % de d\u00e9g\u00e2ts et plus de vitesse pendant 12 s.' },
+  plate:  { name: 'Plaque de blindage',     col: 'plates', cd: 30, dur: 15, pct: 0.3,  price: (L) => 25 + 7 * L, desc: 'Bouclier de 30 % de vos PV max pendant 15 s.' },
+  ration: { name: 'Ration de combat',       col: 'rations', cd: 25, dur: 10, regen: 0.03, price: (L) => 20 + 5 * L, desc: 'R\u00e9g\u00e9n\u00e8re 3 % de vos PV max par seconde pendant 10 s.' },
+  drink:  { name: 'Boisson \u00e9nerg\u00e9tique',    col: 'drinks', cd: 20, price: (L) => 15 + 4 * L, desc: 'Recharge toute votre \u00e9nergie d\'un coup.' },
+};
+const CONSUMABLE_IDS = Object.keys(CONSUMABLES);
+
+// ---------- Comp\u00e9tences d'adresse (skill) ----------
+// Parade : on appuie JUSTE avant l'impact. R\u00e9ussie = coup annul\u00e9, ennemi \u00e9tourdi, \u00e9nergie rendue, contre-attaque renforc\u00e9e.
+const PARRY = {
+  cost: 10, window: 0.32, cd: 0.9, successCd: 0.25, arc: 220,
+  grace: 0.45,            // invuln\u00e9rabilit\u00e9 br\u00e8ve apr\u00e8s une parade r\u00e9ussie (vol\u00e9es de projectiles)
+  energy: 22,             // \u00e9nergie rendue en cas de r\u00e9ussite
+  riposte: 2.5, riposteMult: 1.6, // la prochaine attaque est renforc\u00e9e
+  stun: { normal: 2.0, elite: 1.4, boss: 0.9, player: 0.7 },
+  stunDmg: 1.35,          // un monstre \u00e9tourdi subit +35% de d\u00e9g\u00e2ts
+  bossImmunity: 4,        // un boss ne peut pas \u00eatre \u00e9tourdi en boucle
+  reflectMult: 1.4,       // projectile renvoy\u00e9 \u00e0 l'exp\u00e9diteur
+  moveMult: 0.5,
+};
+// Combo : 3 coups encha\u00een\u00e9s, le 3e est un coup final. Chaque coup r\u00e9ussi allonge la s\u00e9rie (bonus de d\u00e9g\u00e2ts plafonn\u00e9).
+const COMBO = {
+  steps: 3, grace: 0.55, stepBonus: 0.15, finishMult: 1.8, finishRecover: 1.35, finishRange: 1.2,
+  streakStep: 0.01, streakCap: 0.2, kbFinish: 260,
+};
+// Attaque charg\u00e9e : maintenir puis rel\u00e2cher. Ne peut pas \u00eatre par\u00e9e. Charge compl\u00e8te = \u00e9tourdissement.
+const CHARGE = {
+  min: 0.3, max: 1.1, cost: 20, cd: 1.0, base: 1.4, gain: 2.4, range: 1.3, arcAdd: 25, kb: 380,
+  fullStun: 1.0, moveMult: 0.45, holdLimit: 6,
+};
+/** Seules les attaques \u00ab directes \u00bb se parent : les grosses zones (s\u00e9isme, nova, pluie) s'esquivent. */
+function parryable(ab) {
+  if (!ab || ab.shape === 'zone' || ab.shape === 'summon' || ab.danger) return false;
+  if (ab.shape === 'circle' && ab.radius >= 190) return false;
+  return true;
+}
+const PLAYER_RADIUS = 18;
+const PLAYER_SPEED = 250;
+
+// ---------- Progression ----------
+function xpToNext(level) { return Math.floor(60 * Math.pow(level, 1.7) + 40); }
+/** Mode histoire : courbe d'XP plus rapide (les premiers niveaux arrivent en quelques combats). */
+function storyXpToNext(level) { return Math.floor(90 + 70 * Math.pow(level, 1.5)); }   // \u00e9quilibrage : mont\u00e9e de niveau plus lente
+function baseStats(level) {
+  const L = level - 1;
+  return { hp: 100 + 40 * L, atk: 12 + 3.2 * L, def: 4 + 1.6 * L, crit: 5, cdmg: 150 };
+}
+// ---------- Arbre de comp\u00e9tences : 3 points par niveau gagn\u00e9, \u00e0 r\u00e9partir dans 3 branches ----------
+// Chaque n\u0153ud a des rangs (max) et un co\u00fbt par rang. Un n\u0153ud profond s'ouvre quand on a d\u00e9pens\u00e9 assez de points
+// dans le reste de sa branche (voir TREE_GATES). fx : effet PAR RANG, lu dans player.js (recompute).
+const STAT_PER_LEVEL = 3;
+const TREE_BRANCHES = [
+  { id: 'assaut',   name: 'Assaut',   color: '#e0503a', desc: 'D\u00e9g\u00e2ts, critiques, \u00e9limination' },
+  { id: 'blindage', name: 'Blindage', color: '#7fa05a', desc: 'Vie, d\u00e9fense, survie' },
+  { id: 'tactique', name: 'Tactique', color: '#4aa8ff', desc: 'Mobilit\u00e9, \u00e9nergie, r\u00e9cup\u00e9ration, butin' },
+];
+const TREE_GATES = [0, 5, 10, 15, 25];   // points \u00e0 avoir d\u00e9pens\u00e9s dans la branche pour ouvrir chaque palier
+const TREE = {
+  // --- Assaut ---
+  pui: { branch: 'assaut',   tier: 0, max: 60, cost: 1, name: 'Puissance de feu',      desc: '+1,5 attaque par rang',                                fx: { atk: 1.5 } },
+  cdm: { branch: 'assaut',   tier: 1, max: 20, cost: 1, name: 'Munitions perforantes', desc: '+2 % de d\u00e9g\u00e2ts critiques par rang',                    fx: { cdmg: 2 } },
+  fin: { branch: 'assaut',   tier: 2, max: 10, cost: 1, name: '\u00c9limination',           desc: '+2 % de d\u00e9g\u00e2ts sur les cibles sous 30 % de vie, par rang', fx: { execute: 2 } },
+  far: { branch: 'assaut',   tier: 3, max: 10, cost: 1, name: 'Tir de pr\u00e9cision',      desc: '+2 % de d\u00e9g\u00e2ts sur les cibles \u00e0 plus de 320 de distance, par rang', fx: { farDmg: 0.02 } },
+  raf: { branch: 'assaut',   tier: 4, max: 5,  cost: 3, name: 'Tir soutenu',           desc: '+4 % de d\u00e9g\u00e2ts sur tout, par rang',                    fx: { dmgPct: 0.04 } },
+  // --- Blindage ---
+  vit: { branch: 'blindage', tier: 0, max: 60, cost: 1, name: 'Endurance',             desc: '+20 PV par rang',                                      fx: { hp: 20 } },
+  rob: { branch: 'blindage', tier: 0, max: 60, cost: 1, name: 'Blindage l\u00e9ger',        desc: '+1 d\u00e9fense par rang',                                  fx: { def: 1 } },
+  rgn: { branch: 'blindage', tier: 1, max: 10, cost: 1, name: 'Trousse de secours',    desc: 'R\u00e9g\u00e9n\u00e8re 0,15 % de ta vie par seconde, par rang',      fx: { regen: 0.0015 } },
+  thr: { branch: 'blindage', tier: 2, max: 10, cost: 1, name: 'Plaques r\u00e9actives',     desc: 'Renvoie +2 % des d\u00e9g\u00e2ts re\u00e7us, par rang',              fx: { thorns: 2 } },
+  red: { branch: 'blindage', tier: 3, max: 10, cost: 1, name: 'Gilet lourd',           desc: '-1 % de d\u00e9g\u00e2ts subis, par rang',                       fx: { dmgRed: 0.01 } },
+  fort:{ branch: 'blindage', tier: 4, max: 5,  cost: 3, name: 'Forteresse',            desc: '+4 % de PV maximum, par rang',                         fx: { hpPct: 0.04 } },
+  // --- Tactique ---
+  agi: { branch: 'tactique', tier: 0, max: 40, cost: 1, name: 'Mobilit\u00e9',              desc: '+0,15 % de vitesse par rang',                          fx: { spd: 0.15 } },
+  nrg: { branch: 'tactique', tier: 0, max: 15, cost: 1, name: "Batteries d'appoint",   desc: '+3 % de vitesse de recharge de l\'\u00e9nergie, par rang',  fx: { energyRegen: 0.03 } },
+  rel: { branch: 'tactique', tier: 1, max: 10, cost: 1, name: 'Recharge des comp\u00e9tences', desc: '-1,5 % de temps de recharge des comp\u00e9tences, par rang', fx: { haste: 1.5 } },
+  log: { branch: 'tactique', tier: 2, max: 10, cost: 1, name: 'Logistique',            desc: '+2 % d\'exp\u00e9rience et +3 % de cr\u00e9dits sur les monstres, par rang', fx: { xp: 0.02, gold: 0.03 } },
+  ls:  { branch: 'tactique', tier: 3, max: 10, cost: 1, name: 'M\u00e9dic embarqu\u00e9',        desc: 'Te soigne de 0,8 % des d\u00e9g\u00e2ts inflig\u00e9s, par rang',     fx: { lifesteal: 0.8 } },
+  cmd: { branch: 'tactique', tier: 4, max: 5,  cost: 3, name: 'Commandement',          desc: '-3 % de co\u00fbt en \u00e9nergie des comp\u00e9tences, par rang',    fx: { skillCost: 0.03 } },
+};
+const STAT_IDS = Object.keys(TREE);
+const STAT_DEFS = TREE;   // ancien nom, gard\u00e9 pour les anciens clients (name + desc)
+const STAT_MAX = 1e9;     // les anciens comptes gardent leurs points ; le plafond d'un n\u0153ud est v\u00e9rifi\u00e9 \u00e0 l'achat
+function statPointsTotal(level) { return Math.max(0, (level - 1) * STAT_PER_LEVEL); }
+/** Points d\u00e9pens\u00e9s dans une branche (hors le n\u0153ud \u00ab except \u00bb). */
+function branchSpent(alloc, branch, except) {
+  let n = 0;
+  for (const k of STAT_IDS) if (TREE[k].branch === branch && k !== except) n += (alloc[k] | 0) * TREE[k].cost;
+  return n;
+}
+/** Peut-on acheter un rang de plus ? Renvoie '' si oui, sinon la raison. */
+function treeBlock(alloc, id, level = 9999) {
+  const nd = TREE[id];
+  if (!nd) return 'N\u0153ud inconnu.';
+  if (level < TREE_TIER_LEVEL[nd.tier]) return `Ce palier de l'arbre se d\u00e9bloque au niveau ${TREE_TIER_LEVEL[nd.tier]}.`;
+  if ((alloc[id] | 0) >= nd.max) return 'Rang maximum atteint.';
+  const need = TREE_GATES[nd.tier];
+  if (branchSpent(alloc, nd.branch, id) < need) return `Il faut ${need} points d\u00e9pens\u00e9s dans la branche ${TREE_BRANCHES.find((b) => b.id === nd.branch).name} pour ouvrir ce palier.`;
+  return '';
+}
+// ---------- \u00c9l\u00e9ments (affinit\u00e9 choisie par le joueur) ----------
+const ELEMENTS = {
+  nature: { name: 'Biologique', desc: 'Vole des points de vie en proportion des d\u00e9g\u00e2ts inflig\u00e9s.', color: 'nature' },
+  feu:    { name: 'Incendiaire', desc: 'Enflamme les cibles touch\u00e9es : br\u00fblure en d\u00e9g\u00e2ts par seconde.', color: 'feu' },
+  glace:  { name: 'Cryog\u00e9nique', desc: 'Ralentit les monstres touch\u00e9s.', color: 'glace' },
+  foudre: { name: '\u00c9lectrique', desc: 'Chance de d\u00e9charger un arc \u00e9lectrique sur d\'autres cibles proches.', color: 'foudre' },
+  terre:  { name: 'Blind\u00e9', desc: 'R\u00e9duit tous les d\u00e9g\u00e2ts que tu re\u00e7ois.', color: 'terre' },
+};
+const ELEMENT_IDS = Object.keys(ELEMENTS);
+const ELEMENT_MAX_RANK = 50;
+const ELEMENT_MILESTONES = [10, 25, 50];   // rangs qui d\u00e9bloquent un nouveau pouvoir (et co\u00fbtent une relique)
+const pct = (x) => Math.round(x * 1000) / 10;
+/** Effets r\u00e9els d'un \u00e9l\u00e9ment selon son rang (1 \u00e0 50). Le serveur s'en sert tel quel. */
+function elementStats(id, r) {
+  r = Math.max(1, Math.min(ELEMENT_MAX_RANK, r | 0 || 1));
+  const k = r - 1;
+  switch (id) {
+    case 'nature': {
+      let ls = 0.06 + 0.003 * k; if (r >= 50) ls *= 1.3;
+      return { lifesteal: ls, killHeal: r >= 25 ? 0.04 : 0 };
+    }
+    case 'feu': {
+      let b = 0.3 + 0.01 * k; if (r >= 50) b *= 1.4;
+      return { burn: b, burnT: 3 + (r >= 10 ? 1 : 0), spread: r >= 25 ? 0.5 : 0, spreadR: 260 };
+    }
+    case 'glace':
+      return { slow: Math.min(0.75, 0.35 + 0.006 * k), slowT: 1.5 + 0.03 * k, freeze: r >= 50 ? 0.2 : (r >= 25 ? 0.1 : 0), bossSlow: r >= 50 };
+    case 'foudre':
+      return { chain: Math.min(0.65, 0.25 + 0.008 * k), chainMult: 0.6 + 0.005 * k, chains: 1 + (r >= 10 ? 1 : 0) + (r >= 25 ? 1 : 0) + (r >= 50 ? 1 : 0), chainR: 320 };
+    case 'terre':
+      return { dmgTaken: 1 - Math.min(0.4, 0.12 + 0.0025 * k + (r >= 50 ? 0.04 : 0)), reflect: r >= 50 ? 0.3 : (r >= 25 ? 0.15 : 0) };
+  }
+  return {};
+}
+/** Texte des effets au rang donn\u00e9 (affich\u00e9 dans l'onglet \u00c9l\u00e9ments). */
+function elementLines(id, r) {
+  const s = elementStats(id, r), L = [];
+  if (id === 'nature') { L.push(`Vol de vie : ${pct(s.lifesteal)} % des d\u00e9g\u00e2ts`); if (s.killHeal) L.push(`Un monstre tu\u00e9 te rend ${pct(s.killHeal)} % de tes PV max`); }
+  if (id === 'feu') { L.push(`Br\u00fblure : ${pct(s.burn)} % des d\u00e9g\u00e2ts par seconde pendant ${s.burnT} s`); if (s.spread) L.push(`La br\u00fblure se propage aux monstres proches (${pct(s.spread)} %)`); }
+  if (id === 'glace') { L.push(`Ralentit de ${pct(s.slow)} % pendant ${s.slowT.toFixed(1)} s`); if (s.freeze) L.push(`${pct(s.freeze)} % de chances de geler la cible 1 s`); if (s.bossSlow) L.push('Ralentit aussi les boss (moiti\u00e9 moins)'); }
+  if (id === 'foudre') L.push(`${pct(s.chain)} % de chances de foudroyer jusqu'\u00e0 ${s.chains} cible${s.chains > 1 ? 's' : ''} proches (${pct(s.chainMult)} % des d\u00e9g\u00e2ts)`);
+  if (id === 'terre') { L.push(`D\u00e9g\u00e2ts re\u00e7us r\u00e9duits de ${pct(1 - s.dmgTaken)} %`); if (s.reflect) L.push(`Renvoie ${pct(s.reflect)} % des d\u00e9g\u00e2ts subis aux monstres`); }
+  return L;
+}
+/** Co\u00fbt pour passer de r \u00e0 r+1. */
+function elementUpCost(r) {
+  return { gold: Math.floor(150 * Math.pow(r, 1.5)), crystals: 1 + Math.floor(r / 4), relics: ELEMENT_MILESTONES.includes(r + 1) ? 1 : 0 };
+}
+function elementPrice(level) { return 100 + 40 * level; }   // changer d'\u00e9l\u00e9ment actif (le premier choix est gratuit)
+function respecPrice(level) { return 50 + 25 * level; }
+function potionPrice(level) { return 20 + 6 * level; }
+function stonePrice(level) { return 40 + 9 * level; }
+function materialsPrice10(level) { return 60 + 12 * level; }
+
+// ---------- Monstres ----------
+// tier : normal / elite / boss.  Les stats d\u00e9pendent du niveau (voir monsterStats).
+const MONSTERS = {
+  slime: {
+    name: 'Boue toxique', tier: 'normal', weight: 30, hpM: 1.0, atkM: 1.0, defM: 0.5, speed: 95, r: 24, aggro: 330,
+    xpM: 1, goldM: 1, drop: 0.05, maxRar: 3,
+    abilities: [{ id: 'splat', shape: 'circle', radius: 64, range: 56, wind: 0.55, rec: 0.5, cd: 1.6, mult: 1.0 }],
+  },
+  goblin: {
+    name: 'Mercenaire', tier: 'normal', weight: 25, hpM: 0.9, atkM: 1.0, defM: 0.7, speed: 175, r: 20, aggro: 400,
+    xpM: 1.1, goldM: 1.2, drop: 0.055, maxRar: 3,
+    abilities: [
+      { id: 'stab',  shape: 'cone', range: 64, arc: 80, wind: 0.4, rec: 0.4, cd: 1.1, mult: 1.0 },
+      { id: 'throw', shape: 'proj', range: 400, minRange: 170, wind: 0.55, rec: 0.5, cd: 3.5, mult: 0.8, speed: 540, pr: 'dagger' },
+    ],
+  },
+  skeleton: {
+    name: 'Soldat zombie', tier: 'normal', weight: 20, hpM: 1.1, atkM: 1.1, defM: 0.9, speed: 140, r: 21, aggro: 450, keep: [230, 380],
+    xpM: 1.3, goldM: 1.3, drop: 0.06, maxRar: 3,
+    abilities: [
+      { id: 'slash', shape: 'cone', range: 64, arc: 90, wind: 0.45, rec: 0.4, cd: 1.4, mult: 1.0 },
+      { id: 'arrow', shape: 'proj', range: 540, minRange: 120, wind: 0.7, rec: 0.4, cd: 2.2, mult: 1.0, speed: 720, pr: 'arrow' },
+    ],
+  },
+  wolf: {
+    name: 'Chien de guerre', tier: 'normal', weight: 18, hpM: 1.0, atkM: 1.2, defM: 0.6, speed: 235, r: 22, aggro: 480,
+    xpM: 1.4, goldM: 1.1, drop: 0.055, maxRar: 3,
+    abilities: [
+      { id: 'bite',  shape: 'cone', range: 60, arc: 90, wind: 0.3, rec: 0.3, cd: 1.0, mult: 1.0 },
+      { id: 'lunge', shape: 'lunge', range: 360, minRange: 150, wind: 0.6, rec: 0.7, cd: 5, mult: 1.7, dist: 310, dur: 0.24 },
+    ],
+  },
+  golem: {
+    name: 'Robot de si\u00e8ge', tier: 'elite', weight: 5, hpM: 5.5, atkM: 1.6, defM: 2.2, speed: 85, r: 46, aggro: 450,
+    xpM: 6, goldM: 5, drop: 0.22, maxRar: 5, bias: 1.15, crystal: 0.2, stone: 0.3,
+    abilities: [
+      { id: 'smash', shape: 'cone', range: 115, arc: 100, wind: 0.8, rec: 0.6, cd: 2.0, mult: 1.2 },
+      { id: 'slam',  shape: 'circle', radius: 195, range: 170, wind: 1.1, rec: 0.8, cd: 6, mult: 2.0 },
+    ],
+  },
+  dragon: {
+    name: 'Drone lourd', tier: 'elite', weight: 1.2, hpM: 11, atkM: 2.0, defM: 1.8, speed: 150, r: 58, aggro: 560,
+    xpM: 14, goldM: 10, drop: 0.4, maxRar: 6, bias: 1.2, crystal: 0.6, stone: 0.5,
+    abilities: [
+      { id: 'tail',     shape: 'circle', radius: 150, range: 140, wind: 0.5, rec: 0.4, cd: 3, mult: 1.3 },
+      { id: 'breath',   shape: 'cone', range: 410, arc: 64, minRange: 110, wind: 1.0, rec: 0.8, cd: 7, mult: 2.2 },
+      { id: 'fireball', shape: 'proj', range: 720, minRange: 230, wind: 0.8, rec: 0.5, cd: 5, mult: 1.6, speed: 540, aoe: 115, pr: 'fireball' },
+    ],
+  },
+  // ---------- Boss l\u00e9gendaires ----------
+  goblin_king: {
+    name: 'Grakh, Chef de milice', tier: 'boss', base: 'goblin', hpM: 21, atkM: 2.0, defM: 1.5, speed: 190, r: 54, aggro: 1400,
+    xpM: 30, goldM: 40, drop: 1, maxRar: 7, bias: 1.0, crystal: 1, stone: 1, relic: 0.6,
+    abilities: [
+      { id: 'stab',   shape: 'cone', range: 100, arc: 110, wind: 0.5, rec: 0.4, cd: 1.5, mult: 1.0 },
+      { id: 'charge', shape: 'lunge', range: 620, minRange: 220, wind: 0.8, rec: 0.9, cd: 7, mult: 2.0, dist: 540, dur: 0.38 },
+      { id: 'quake',  shape: 'circle', radius: 270, range: 230, wind: 1.0, rec: 0.7, cd: 8, mult: 1.8 },
+      { id: 'summon', shape: 'summon', range: 900, minion: 'goblin', count: 3, wind: 1.0, rec: 0.6, cd: 16, mult: 0 },
+    ],
+  },
+  lich: {
+    name: 'Mortharion, G\u00e9n\u00e9ral zombie', tier: 'boss', base: 'skeleton', hpM: 24, atkM: 2.1, defM: 1.3, speed: 150, r: 46, aggro: 1400, keep: [260, 420],
+    xpM: 35, goldM: 45, drop: 1, maxRar: 7, bias: 1.0, crystal: 1, stone: 1, relic: 0.7,
+    abilities: [
+      { id: 'bolt',   shape: 'proj', range: 700, minRange: 0, wind: 0.5, rec: 0.3, cd: 1.8, mult: 1.2, speed: 620, aoe: 85, pr: 'shadow' },
+      { id: 'volley', shape: 'proj', range: 650, minRange: 0, wind: 0.9, rec: 0.5, cd: 6, mult: 1.0, speed: 560, count: 5, spread: 56, pr: 'shadow' },
+      { id: 'nova',   shape: 'circle', radius: 340, range: 330, wind: 1.3, rec: 0.7, cd: 9, mult: 2.3 },
+      { id: 'rain',   shape: 'zone', range: 800, minRange: 0, radius: 120, count: 4, scatter: 200, wind: 1.2, rec: 0.6, cd: 11, mult: 1.8 },
+      { id: 'summon', shape: 'summon', range: 900, minion: 'skeleton', count: 3, wind: 1.0, rec: 0.6, cd: 18, mult: 0 },
+    ],
+  },
+  titan: {
+    name: 'Gorund, Titan blind\u00e9', tier: 'boss', base: 'golem', hpM: 36, atkM: 2.3, defM: 3.0, speed: 105, r: 80, aggro: 1400,
+    xpM: 45, goldM: 55, drop: 1, maxRar: 7, bias: 1.05, crystal: 1, stone: 1, relic: 0.8,
+    abilities: [
+      { id: 'smash',   shape: 'cone', range: 170, arc: 120, wind: 0.8, rec: 0.6, cd: 2.2, mult: 1.2 },
+      { id: 'slam',    shape: 'circle', radius: 330, range: 260, wind: 1.3, rec: 0.9, cd: 7, mult: 2.2 },
+      { id: 'boulder', shape: 'proj', range: 850, minRange: 260, wind: 1.0, rec: 0.6, cd: 6, mult: 1.7, speed: 480, aoe: 150, pr: 'boulder' },
+    ],
+  },
+  oni: {
+    name: 'Kurogane, Oni de fer', tier: 'boss', base: 'titan', hpM: 40, atkM: 2.4, defM: 2.6, speed: 150, r: 74, aggro: 1400,
+    xpM: 55, goldM: 65, drop: 1, maxRar: 7, bias: 1.08, crystal: 1, stone: 1, relic: 0.9,
+    abilities: [
+      { id: 'club',   shape: 'cone', range: 165, arc: 110, wind: 0.8, rec: 0.6, cd: 2.0, mult: 1.3 },
+      { id: 'rush',   shape: 'lunge', range: 640, minRange: 240, wind: 0.9, rec: 0.9, cd: 8, mult: 2.1, dist: 560, dur: 0.4 },
+      { id: 'stomp',  shape: 'circle', radius: 320, range: 250, wind: 1.2, rec: 0.8, cd: 7, mult: 2.2 },
+      { id: 'rocks',  shape: 'proj', range: 820, minRange: 250, wind: 1.0, rec: 0.6, cd: 6, mult: 1.6, speed: 500, aoe: 140, count: 3, spread: 30, pr: 'boulder' },
+    ],
+  },
+  kitsune: {
+    name: 'Tamamo, Renarde spectrale', tier: 'boss', base: 'lich', hpM: 34, atkM: 2.3, defM: 1.5, speed: 185, r: 58, aggro: 1500,
+    xpM: 55, goldM: 65, drop: 1, maxRar: 7, bias: 1.08, crystal: 1, stone: 1, relic: 0.9,
+    abilities: [
+      { id: 'claw',   shape: 'cone', range: 110, arc: 100, wind: 0.4, rec: 0.3, cd: 1.6, mult: 1.1 },
+      { id: 'dash',   shape: 'lunge', range: 600, minRange: 200, wind: 0.6, rec: 0.7, cd: 6, mult: 1.8, dist: 520, dur: 0.28 },
+      { id: 'foxfire', shape: 'proj', range: 760, minRange: 0, wind: 0.7, rec: 0.4, cd: 4, mult: 1.2, speed: 600, aoe: 95, count: 5, spread: 60, pr: 'fireball' },
+      { id: 'flames', shape: 'zone', range: 850, minRange: 0, radius: 125, count: 5, scatter: 240, wind: 1.2, rec: 0.6, cd: 11, mult: 1.9 },
+      { id: 'summon', shape: 'summon', range: 900, minion: 'wolf', count: 3, wind: 1.0, rec: 0.6, cd: 18, mult: 0 },
+    ],
+  },
+  ancient_dragon: {
+    name: 'Vyrnax, Drone Alpha', tier: 'boss', base: 'dragon', hpM: 47, atkM: 2.5, defM: 2.2, speed: 175, r: 84, aggro: 1500,
+    xpM: 60, goldM: 70, drop: 1, maxRar: 7, bias: 1.1, crystal: 1, stone: 1, relic: 1,
+    abilities: [
+      { id: 'tail',     shape: 'circle', radius: 190, range: 170, wind: 0.5, rec: 0.4, cd: 3, mult: 1.3 },
+      { id: 'breath',   shape: 'cone', range: 560, arc: 78, minRange: 130, wind: 1.1, rec: 0.8, cd: 7, mult: 2.4 },
+      { id: 'fireball', shape: 'proj', range: 800, minRange: 260, wind: 0.8, rec: 0.5, cd: 5, mult: 1.7, speed: 560, aoe: 125, count: 3, spread: 36, pr: 'fireball' },
+      { id: 'meteors',  shape: 'zone', range: 900, minRange: 0, radius: 135, count: 5, scatter: 260, wind: 1.3, rec: 0.7, cd: 12, mult: 2.0 },
+    ],
+  },
+  // ---------- v1.51 : monstres des zones 4 \u00e0 6 (plus d'anciens monstres dans les nouvelles zones) ----------
+  sniper: {
+    name: "Tireur d'\u00e9lite", tier: 'normal', weight: 22, hpM: 0.75, atkM: 1.5, defM: 0.6, speed: 150, r: 21, aggro: 720, keep: [380, 560],
+    xpM: 1.7, goldM: 1.5, drop: 0.06, maxRar: 4,
+    abilities: [
+      { id: 'shot',  shape: 'proj', range: 780, minRange: 160, wind: 1.0, rec: 0.6, cd: 2.6, mult: 1.9, speed: 1100, pr: 'arrow' },
+      { id: 'pistol', shape: 'cone', range: 62, arc: 80, wind: 0.35, rec: 0.35, cd: 1.1, mult: 0.8 },
+    ],
+  },
+  charger: {
+    name: 'Mutant enrag\u00e9', tier: 'normal', weight: 22, hpM: 1.5, atkM: 1.3, defM: 0.8, speed: 270, r: 24, aggro: 520,
+    xpM: 1.8, goldM: 1.4, drop: 0.06, maxRar: 4,
+    abilities: [
+      { id: 'claw',  shape: 'cone', range: 66, arc: 100, wind: 0.3, rec: 0.3, cd: 0.9, mult: 1.0 },
+      { id: 'rush',  shape: 'lunge', range: 460, minRange: 180, wind: 0.5, rec: 0.7, cd: 4.5, mult: 2.0, dist: 420, dur: 0.26 },
+    ],
+  },
+  bomber: {
+    name: 'Robot kamikaze', tier: 'normal', weight: 16, hpM: 0.85, atkM: 1.5, defM: 0.9, speed: 215, r: 26, aggro: 500,
+    xpM: 1.9, goldM: 1.5, drop: 0.06, maxRar: 4,
+    abilities: [
+      { id: 'blast', shape: 'circle', radius: 175, range: 120, wind: 1.0, rec: 0.6, cd: 4, mult: 2.6 },
+    ],
+  },
+  commando: {
+    name: 'Commando fant\u00f4me', tier: 'normal', weight: 24, hpM: 1.25, atkM: 1.5, defM: 1.1, speed: 225, r: 22, aggro: 600, keep: [200, 380],
+    xpM: 2.2, goldM: 1.7, drop: 0.065, maxRar: 5,
+    abilities: [
+      { id: 'slash', shape: 'cone', range: 72, arc: 90, wind: 0.3, rec: 0.3, cd: 1.0, mult: 1.0 },
+      { id: 'burst', shape: 'proj', range: 540, minRange: 100, wind: 0.6, rec: 0.4, cd: 3.2, mult: 0.9, speed: 820, count: 3, spread: 20, pr: 'arrow' },
+    ],
+  },
+  tank: {
+    name: "Char d'assaut", tier: 'elite', weight: 5, hpM: 7, atkM: 1.8, defM: 2.8, speed: 95, r: 54, aggro: 620,
+    xpM: 9, goldM: 7, drop: 0.3, maxRar: 6, bias: 1.15, crystal: 0.35, stone: 0.4,
+    abilities: [
+      { id: 'cannon', shape: 'proj', range: 780, minRange: 200, wind: 1.0, rec: 0.6, cd: 4.5, mult: 1.8, speed: 520, aoe: 130, pr: 'boulder' },
+      { id: 'crush',  shape: 'circle', radius: 175, range: 150, wind: 0.9, rec: 0.7, cd: 5, mult: 1.8 },
+    ],
+  },
+  spectre: {
+    name: 'Cyber-spectre', tier: 'elite', weight: 4, hpM: 6, atkM: 2.2, defM: 1.6, speed: 200, r: 36, aggro: 700,
+    xpM: 12, goldM: 9, drop: 0.35, maxRar: 7, bias: 1.2, crystal: 0.5, stone: 0.5,
+    abilities: [
+      { id: 'beam',  shape: 'cone', range: 480, arc: 40, minRange: 80, wind: 0.8, rec: 0.6, cd: 3, mult: 2.2 },
+      { id: 'pulse', shape: 'circle', radius: 235, range: 200, wind: 1.0, rec: 0.7, cd: 7, mult: 2.2 },
+    ],
+  },
+  colosse: {
+    name: 'Colosse blind\u00e9', tier: 'elite', weight: 3, hpM: 12, atkM: 2.4, defM: 3.2, speed: 90, r: 66, aggro: 640,
+    xpM: 16, goldM: 12, drop: 0.45, maxRar: 7, bias: 1.25, crystal: 0.7, stone: 0.6,
+    abilities: [
+      { id: 'smash',   shape: 'cone', range: 140, arc: 110, wind: 0.8, rec: 0.6, cd: 2.0, mult: 1.3 },
+      { id: 'slam',    shape: 'circle', radius: 270, range: 220, wind: 1.2, rec: 0.8, cd: 6, mult: 2.4 },
+      { id: 'rockets', shape: 'proj', range: 720, minRange: 200, wind: 0.9, rec: 0.5, cd: 6, mult: 1.2, speed: 560, aoe: 100, count: 4, spread: 40, pr: 'fireball' },
+    ],
+  },
+  // ---------- Boss de zone (un par zone, toujours au m\u00eame endroit, r\u00e9apparaissent apr\u00e8s leur d\u00e9faite) ----------
+  zb_sergent: {
+    name: 'Sergent Rouille', tier: 'boss', zoneBoss: true, zone: 1, base: 'goblin', hpM: 14, atkM: 1.8, defM: 1.3, speed: 185, r: 44, aggro: 900,
+    xpM: 14, goldM: 16, drop: 1, maxRar: 5, bias: 1.0, crystal: 1, stone: 1, relic: 0.15,
+    abilities: [
+      { id: 'stab',   shape: 'cone', range: 90, arc: 110, wind: 0.5, rec: 0.4, cd: 1.5, mult: 1.0 },
+      { id: 'charge', shape: 'lunge', range: 560, minRange: 200, wind: 0.8, rec: 0.9, cd: 7, mult: 1.9, dist: 480, dur: 0.36 },
+      { id: 'summon', shape: 'summon', range: 800, minion: 'goblin', count: 2, wind: 1.0, rec: 0.6, cd: 16, mult: 0 },
+    ],
+  },
+  zb_capitaine: {
+    name: 'Capitaine Vip\u00e8re', tier: 'boss', zoneBoss: true, zone: 2, base: 'sniper', hpM: 16, atkM: 2.0, defM: 1.2, speed: 170, r: 40, aggro: 1100, keep: [320, 520],
+    xpM: 22, goldM: 24, drop: 1, maxRar: 6, bias: 1.0, crystal: 1, stone: 1, relic: 0.25,
+    abilities: [
+      { id: 'shot',   shape: 'proj', range: 900, minRange: 0, wind: 0.8, rec: 0.4, cd: 2.0, mult: 1.6, speed: 1000, pr: 'arrow' },
+      { id: 'volley', shape: 'proj', range: 780, minRange: 0, wind: 0.9, rec: 0.5, cd: 6, mult: 1.0, speed: 800, count: 5, spread: 48, pr: 'arrow' },
+      { id: 'rain',   shape: 'zone', range: 800, minRange: 0, radius: 110, count: 4, scatter: 180, wind: 1.2, rec: 0.6, cd: 11, mult: 1.6 },
+    ],
+  },
+  zb_colonel: {
+    name: 'Colonel Marteau', tier: 'boss', zoneBoss: true, zone: 3, base: 'tank', hpM: 22, atkM: 2.2, defM: 2.4, speed: 120, r: 70, aggro: 1100,
+    xpM: 32, goldM: 34, drop: 1, maxRar: 6, bias: 1.05, crystal: 1, stone: 1, relic: 0.35,
+    abilities: [
+      { id: 'smash',   shape: 'cone', range: 150, arc: 120, wind: 0.8, rec: 0.6, cd: 2.2, mult: 1.2 },
+      { id: 'slam',    shape: 'circle', radius: 300, range: 240, wind: 1.2, rec: 0.9, cd: 7, mult: 2.2 },
+      { id: 'cannon',  shape: 'proj', range: 850, minRange: 240, wind: 1.0, rec: 0.6, cd: 5, mult: 1.7, speed: 500, aoe: 140, pr: 'boulder' },
+      { id: 'summon',  shape: 'summon', range: 900, minion: 'charger', count: 2, wind: 1.0, rec: 0.6, cd: 17, mult: 0 },
+    ],
+  },
+  zb_general: {
+    name: 'G\u00e9n\u00e9ral Spectre', tier: 'boss', zoneBoss: true, zone: 4, base: 'spectre', hpM: 28, atkM: 2.4, defM: 1.8, speed: 190, r: 52, aggro: 1200,
+    xpM: 45, goldM: 48, drop: 1, maxRar: 7, bias: 1.1, crystal: 1, stone: 1, relic: 0.5,
+    abilities: [
+      { id: 'beam',   shape: 'cone', range: 560, arc: 44, minRange: 0, wind: 0.8, rec: 0.5, cd: 3, mult: 2.2 },
+      { id: 'pulse',  shape: 'circle', radius: 290, range: 260, wind: 1.1, rec: 0.7, cd: 7, mult: 2.4 },
+      { id: 'meteors', shape: 'zone', range: 900, minRange: 0, radius: 130, count: 5, scatter: 240, wind: 1.3, rec: 0.7, cd: 11, mult: 2.0 },
+      { id: 'summon', shape: 'summon', range: 900, minion: 'commando', count: 3, wind: 1.0, rec: 0.6, cd: 16, mult: 0 },
+    ],
+  },
+  zb_empereur: {
+    name: 'Empereur du N\u00e9ant', tier: 'boss', zoneBoss: true, zone: 5, base: 'colosse', hpM: 40, atkM: 2.7, defM: 3.0, speed: 150, r: 96, aggro: 1300,
+    xpM: 80, goldM: 90, drop: 1, maxRar: 7, bias: 1.15, crystal: 1, stone: 1, relic: 1,
+    abilities: [
+      { id: 'smash',   shape: 'cone', range: 190, arc: 130, wind: 0.8, rec: 0.6, cd: 2.2, mult: 1.3 },
+      { id: 'slam',    shape: 'circle', radius: 360, range: 290, wind: 1.3, rec: 0.9, cd: 7, mult: 2.4 },
+      { id: 'rockets', shape: 'proj', range: 900, minRange: 220, wind: 0.9, rec: 0.5, cd: 5, mult: 1.4, speed: 600, aoe: 115, count: 5, spread: 50, pr: 'fireball' },
+      { id: 'meteors', shape: 'zone', range: 950, minRange: 0, radius: 140, count: 6, scatter: 280, wind: 1.3, rec: 0.7, cd: 10, mult: 2.2 },
+      { id: 'summon',  shape: 'summon', range: 900, minion: 'spectre', count: 2, wind: 1.0, rec: 0.6, cd: 20, mult: 0 },
+    ],
+  },
+  // ===================== MODE HISTOIRE (chapitre 1 : la Porte de l'Ombre) =====================
+  // Monstres r\u00e9serv\u00e9s au mode histoire (story: true -> jamais dans les ar\u00e8nes). \u00ab danger \u00bb = attaque rouge :
+  // pr\u00e9paration tr\u00e8s courte et impossible \u00e0 parer, il faut l'esquiver au bon moment.
+  s_grunt: {
+    name: "Soldat de l'Ombre", tier: 'normal', story: true, hpM: 0.4, atkM: 0.9, defM: 0.6, speed: 185, r: 20, aggro: 2000,
+    xpM: 1, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'cut',   shape: 'cone', range: 70, arc: 90, wind: 0.5, rec: 0.3, cd: 3.0, mult: 0.9, then: 'cut2' },
+      { id: 'cut2',  shape: 'cone', range: 78, arc: 110, wind: 0.45, rec: 0.9, cd: 3.0, mult: 1.0, chainOnly: true },
+      { id: 'rush',  shape: 'lunge', range: 330, minRange: 150, wind: 0.65, rec: 0.6, cd: 5, mult: 1.3, dist: 260, dur: 0.24 },
+      { id: 'overhead', shape: 'cone', range: 85, arc: 70, wind: 0.95, rec: 0.7, cd: 7, mult: 1.9 },
+    ],
+  },
+  s_archer: {
+    name: 'Archer spectral', tier: 'normal', story: true, hpM: 0.3, atkM: 0.85, defM: 0.5, speed: 160, r: 19, aggro: 2000, keep: [260, 420],
+    xpM: 1.1, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'volley', shape: 'proj', range: 620, minRange: 120, wind: 0.75, rec: 0.5, cd: 2.4, mult: 0.8, speed: 640, pr: 'arrow', count: 3, spread: 18 },
+      { id: 'kick',   shape: 'cone', range: 60, arc: 100, wind: 0.45, rec: 0.4, cd: 2.0, mult: 0.7 },
+    ],
+  },
+  s_assassin: {
+    name: 'Lame furtive', tier: 'normal', story: true, hpM: 0.35, atkM: 1.15, defM: 0.6, speed: 230, r: 19, aggro: 2000,
+    xpM: 1.3, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'flurry', shape: 'cone', range: 66, arc: 80, wind: 0.36, rec: 0.2, cd: 2.4, mult: 0.85, then: 'flurry2' },
+      { id: 'flurry2', shape: 'cone', range: 70, arc: 90, wind: 0.32, rec: 0.3, cd: 2.4, mult: 0.85, then: 'retreat', chainOnly: true },
+      { id: 'retreat', shape: 'circle', radius: 90, range: 90, wind: 0.34, rec: 0.9, cd: 2.4, mult: 0.7, chainOnly: true },
+      { id: 'blink',  shape: 'lunge', range: 380, minRange: 120, wind: 0.32, rec: 0.7, cd: 4.5, mult: 1.6, dist: 320, dur: 0.16, danger: true },
+      { id: 'cross',  shape: 'circle', radius: 120, range: 90, wind: 0.5, rec: 0.6, cd: 5.5, mult: 1.2 },
+    ],
+  },
+  s_brute: {
+    name: 'Brute cuirass\u00e9e', tier: 'elite', story: true, hpM: 0.9, atkM: 1.4, defM: 1.4, speed: 120, r: 34, aggro: 2000,
+    xpM: 3, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'smash', shape: 'cone', range: 100, arc: 120, wind: 0.8, rec: 0.5, cd: 4, mult: 1.6, then: 'backhand' },
+      { id: 'backhand', shape: 'cone', range: 110, arc: 150, wind: 0.55, rec: 1.0, cd: 4, mult: 1.3, chainOnly: true },
+      { id: 'quake', shape: 'circle', radius: 170, range: 120, wind: 0.62, rec: 0.9, cd: 6, mult: 1.9, danger: true },
+      { id: 'charge', shape: 'lunge', range: 420, minRange: 180, wind: 0.9, rec: 1.0, cd: 7, mult: 1.8, dist: 380, dur: 0.4 },
+    ],
+  },
+  s_knight: {
+    name: 'Chevalier de la Porte', tier: 'elite', story: true, hpM: 1.2, atkM: 1.5, defM: 1.6, speed: 175, r: 28, aggro: 2000,
+    xpM: 4, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'combo',  shape: 'cone', range: 90, arc: 110, wind: 0.5, rec: 0.25, cd: 3.2, mult: 1.1, then: 'combo2' },
+      { id: 'combo2', shape: 'cone', range: 95, arc: 120, wind: 0.4, rec: 0.25, cd: 3.2, mult: 1.2, then: 'finish', chainOnly: true },
+      { id: 'finish', shape: 'lunge', range: 300, minRange: 0, wind: 0.5, rec: 0.9, cd: 3.2, mult: 1.7, dist: 220, dur: 0.18, danger: true, chainOnly: true },
+      { id: 'thrust', shape: 'lunge', range: 400, minRange: 140, wind: 0.42, rec: 0.6, cd: 4.5, mult: 1.7, dist: 340, dur: 0.2, danger: true },
+      { id: 'ring',   shape: 'circle', radius: 150, range: 110, wind: 0.85, rec: 0.8, cd: 7, mult: 1.6 },
+    ],
+  },
+  s_boss: {
+    name: 'Kurogane, Gardien de la Porte', tier: 'boss', story: true, hpM: 12, atkM: 1.7, defM: 1.8, speed: 185, r: 46, aggro: 3000,
+    xpM: 14, goldM: 0, drop: 0, maxRar: 0,
+    // phase 1
+    abilities: [
+      { id: 'cleave', shape: 'cone', range: 120, arc: 130, wind: 0.6, rec: 0.3, cd: 2.6, mult: 1.3, then: 'cleave2' },
+      { id: 'cleave2', shape: 'cone', range: 125, arc: 150, wind: 0.5, rec: 0.7, cd: 2.6, mult: 1.4, chainOnly: true },
+      { id: 'dash',   shape: 'lunge', range: 500, minRange: 160, wind: 0.6, rec: 0.9, cd: 5, mult: 1.7, dist: 420, dur: 0.26, then: 'cleave2' },
+      { id: 'wave',   shape: 'proj', range: 700, minRange: 200, wind: 0.8, rec: 0.6, cd: 6, mult: 1.1, speed: 600, pr: 'shadow', count: 5, spread: 50 },
+    ],
+    phases: [
+      { at: 0.6, name: 'Phase 2 : la Porte s\'ouvre', speed: 1.12, abilities: [
+        { id: 'cleave', shape: 'cone', range: 125, arc: 140, wind: 0.52, rec: 0.25, cd: 2.2, mult: 1.4, then: 'cleave2' },
+        { id: 'cleave2', shape: 'cone', range: 130, arc: 160, wind: 0.42, rec: 0.25, cd: 2.2, mult: 1.4, then: 'cleave3', chainOnly: true },
+        { id: 'cleave3', shape: 'circle', radius: 170, range: 140, wind: 0.5, rec: 0.8, cd: 2.2, mult: 1.5, chainOnly: true },
+        { id: 'dash',   shape: 'lunge', range: 520, minRange: 160, wind: 0.45, rec: 0.8, cd: 4, mult: 1.8, dist: 460, dur: 0.24, danger: true, then: 'cleave2' },
+        { id: 'rain',   shape: 'zone', range: 900, radius: 110, count: 5, scatter: 260, wind: 1.1, rec: 0.6, cd: 7, mult: 1.6 },
+        { id: 'call',   shape: 'summon', range: 900, wind: 1.0, rec: 0.6, cd: 14, minion: 's_grunt', count: 2 },
+      ] },
+      { at: 0.3, name: 'Phase 3 : fureur du Gardien', speed: 1.25, enrage: true, abilities: [
+        { id: 'cleave', shape: 'cone', range: 130, arc: 160, wind: 0.42, rec: 0.2, cd: 1.8, mult: 1.5, then: 'cleave2' },
+        { id: 'cleave2', shape: 'cone', range: 135, arc: 170, wind: 0.36, rec: 0.2, cd: 1.8, mult: 1.5, then: 'cleave3', chainOnly: true },
+        { id: 'cleave3', shape: 'circle', radius: 190, range: 150, wind: 0.42, rec: 0.7, cd: 1.8, mult: 1.6, chainOnly: true },
+        { id: 'dash',   shape: 'lunge', range: 560, minRange: 140, wind: 0.36, rec: 0.7, cd: 3, mult: 1.9, dist: 480, dur: 0.22, danger: true, then: 'cleave2' },
+        { id: 'nova',   shape: 'circle', radius: 280, range: 220, wind: 0.75, rec: 1.0, cd: 8, mult: 2.2, danger: true },
+        { id: 'fan',    shape: 'proj', range: 760, minRange: 180, wind: 0.6, rec: 0.5, cd: 5, mult: 1.2, speed: 680, pr: 'shadow', count: 9, spread: 110 },
+      ] },
+    ],
+  },
+  s_kitsune: {
+    name: 'Kitsune aux Neuf Queues', tier: 'boss', story: true, hpM: 1.1, atkM: 1.3, defM: 1.2, speed: 240, r: 60, aggro: 3000,
+    xpM: 8, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'claw',  shape: 'cone', range: 150, arc: 120, wind: 0.5, rec: 0.4, cd: 1.5, mult: 1.2 },
+      { id: 'pounce', shape: 'lunge', range: 600, minRange: 180, wind: 0.5, rec: 0.6, cd: 4.5, mult: 1.6, dist: 520, dur: 0.24 },
+      { id: 'fire',  shape: 'proj', range: 800, minRange: 220, wind: 0.7, rec: 0.5, cd: 5.5, mult: 1.0, speed: 620, pr: 'shadow', count: 5, spread: 60 },
+    ],
+    phases: [
+      { at: 0.5, name: 'Les neuf queues se d\u00e9ploient', speed: 1.2, enrage: true, abilities: [
+        { id: 'claw',  shape: 'cone', range: 155, arc: 140, wind: 0.4, rec: 0.35, cd: 1.2, mult: 1.3 },
+        { id: 'pounce', shape: 'lunge', range: 650, minRange: 160, wind: 0.4, rec: 0.5, cd: 3.2, mult: 1.7, dist: 560, dur: 0.22, danger: true },
+        { id: 'fire',  shape: 'proj', range: 850, minRange: 200, wind: 0.55, rec: 0.45, cd: 4, mult: 1.1, speed: 680, pr: 'shadow', count: 9, spread: 100 },
+      ] },
+    ],
+  },
+  s_dodger: {
+    name: 'Ombre fuyante', tier: 'normal', story: true, hpM: 0.3, atkM: 1.0, defM: 0.5, speed: 250, r: 18, aggro: 2000, dodger: 0.4,
+    xpM: 1.4, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'slash', shape: 'cone', range: 66, arc: 90, wind: 0.35, rec: 0.35, cd: 1.0, mult: 0.9 },
+      { id: 'leap',  shape: 'lunge', range: 360, minRange: 100, wind: 0.3, rec: 0.6, cd: 4, mult: 1.4, dist: 300, dur: 0.15 },
+    ],
+  },
+  s_mage: {
+    name: 'Mage des ombres', tier: 'normal', story: true, hpM: 0.3, atkM: 1.0, defM: 0.5, speed: 150, r: 20, aggro: 2000, keep: [380, 600],
+    xpM: 1.8, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'sigils', shape: 'zone', range: 760, radius: 100, count: 3, scatter: 200, wind: 1.1, rec: 0.6, cd: 6, mult: 1.5 },
+      { id: 'bolt',   shape: 'proj', range: 640, minRange: 100, wind: 0.7, rec: 0.5, cd: 2.6, mult: 0.8, speed: 560, pr: 'shadow', count: 1, spread: 0 },
+    ],
+  },
+  s_summoner: {
+    name: 'Invocateur des ombres', tier: 'elite', story: true, hpM: 0.7, atkM: 1.0, defM: 1.0, speed: 140, r: 26, aggro: 2000, keep: [320, 520],
+    xpM: 3.5, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'call', shape: 'summon', range: 800, wind: 1.0, rec: 0.6, cd: 11, minion: 's_grunt', count: 2 },
+      { id: 'bolt', shape: 'proj', range: 600, minRange: 100, wind: 0.8, rec: 0.5, cd: 3, mult: 0.9, speed: 520, pr: 'shadow', count: 2, spread: 20 },
+    ],
+  },
+  s_boss2: {
+    name: 'Raiden, Seigneur des Lames', tier: 'boss', story: true, hpM: 14, atkM: 1.8, defM: 1.8, speed: 200, r: 44, aggro: 3000, dodger: 0.15,
+    xpM: 16, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'slash', shape: 'cone', range: 125, arc: 120, wind: 0.5, rec: 0.25, cd: 2.2, mult: 1.3, then: 'slash2' },
+      { id: 'slash2', shape: 'cone', range: 130, arc: 130, wind: 0.4, rec: 0.6, cd: 2.2, mult: 1.3, chainOnly: true },
+      { id: 'blink', shape: 'lunge', range: 560, minRange: 160, wind: 0.4, rec: 0.8, cd: 4, mult: 1.8, dist: 480, dur: 0.2, danger: true, then: 'slash2' },
+      { id: 'blades', shape: 'zone', range: 900, radius: 100, count: 4, scatter: 240, wind: 1.0, rec: 0.6, cd: 6, mult: 1.6 },
+    ],
+    phases: [
+      { at: 0.65, name: 'Phase 2 : les lames jumelles', speed: 1.12, abilities: [
+        { id: 'slash', shape: 'cone', range: 130, arc: 130, wind: 0.45, rec: 0.2, cd: 2, mult: 1.4, then: 'slash2' },
+        { id: 'slash2', shape: 'cone', range: 135, arc: 140, wind: 0.36, rec: 0.2, cd: 2, mult: 1.4, then: 'slash3', chainOnly: true },
+        { id: 'slash3', shape: 'circle', radius: 160, range: 140, wind: 0.4, rec: 0.7, cd: 2, mult: 1.5, chainOnly: true },
+        { id: 'blink', shape: 'lunge', range: 600, minRange: 140, wind: 0.35, rec: 0.7, cd: 3.2, mult: 1.9, dist: 500, dur: 0.18, danger: true, then: 'slash2' },
+        { id: 'blades', shape: 'zone', range: 900, radius: 100, count: 6, scatter: 280, wind: 0.95, rec: 0.5, cd: 5.5, mult: 1.7 },
+        { id: 'twins', shape: 'summon', range: 900, wind: 1.0, rec: 0.6, cd: 12, minion: 's_dodger', count: 3 },
+      ] },
+      { at: 0.3, name: 'Phase 3 : temp\u00eate de lames', speed: 1.3, enrage: true, abilities: [
+        { id: 'slash', shape: 'cone', range: 135, arc: 160, wind: 0.36, rec: 0.15, cd: 1.6, mult: 1.5, then: 'slash2' },
+        { id: 'slash2', shape: 'cone', range: 140, arc: 170, wind: 0.3, rec: 0.15, cd: 1.6, mult: 1.5, then: 'slash3', chainOnly: true },
+        { id: 'slash3', shape: 'circle', radius: 180, range: 150, wind: 0.36, rec: 0.6, cd: 1.6, mult: 1.6, chainOnly: true },
+        { id: 'blink', shape: 'lunge', range: 620, minRange: 140, wind: 0.3, rec: 0.6, cd: 2.6, mult: 2.0, dist: 520, dur: 0.17, danger: true, then: 'slash2' },
+        { id: 'storm', shape: 'zone', range: 900, radius: 110, count: 9, scatter: 340, wind: 0.9, rec: 0.5, cd: 6, mult: 1.8, danger: true },
+        { id: 'fan',   shape: 'proj', range: 780, minRange: 160, wind: 0.55, rec: 0.45, cd: 4.5, mult: 1.3, speed: 700, pr: 'shadow', count: 11, spread: 130 },
+      ] },
+    ],
+  },
+};
+// ---------- Zones de la plaine PvE ----------
+// Plus on s'\u00e9loigne du sanctuaire central, plus les monstres sont forts : le niveau d\u00e9pend de la POSITION
+// (et non du joueur), pour que les nouveaux restent dans les premi\u00e8res zones.
+const PVE_ZONES = [
+  { name: 'Camp d\'entra\u00eenement', r0: 0,    r1: 1280,  lmin: 1,   lmax: 6,   types: ['slime', 'goblin'],                          champ: 0 },
+  { name: 'Lisi\u00e8re',              r0: 1280, r1: 2240,  lmin: 6,   lmax: 16,  types: ['slime', 'goblin', 'skeleton'],               champ: 0.03 },
+  { name: 'Zone de combat',       r0: 2240, r1: 3200,  lmin: 16,  lmax: 35,  types: ['goblin', 'skeleton', 'wolf'],                champ: 0.05 },
+  { name: 'Ligne de front',       r0: 3200, r1: 4320,  lmin: 35,  lmax: 65,  types: ['sniper', 'charger', 'bomber', 'golem'],      champ: 0.06 },
+  { name: 'Zone interdite',       r0: 4320, r1: 5600,  lmin: 65,  lmax: 130, types: ['commando', 'charger', 'bomber', 'tank', 'dragon'], champ: 0.08 },
+  { name: 'C\u0153ur du chaos',        r0: 5600, r1: 99999, lmin: 130, lmax: 200, types: ['commando', 'tank', 'spectre', 'colosse'], champ: 0.1 },
+];
+function zoneIndex(d) {
+  for (let i = PVE_ZONES.length - 1; i >= 0; i--) if (d >= PVE_ZONES[i].r0) return i;
+  return 0;
+}
+/** Niveau d'un monstre selon sa distance au centre (monte progressivement dans la zone). */
+function zoneLevel(d) {
+  const z = PVE_ZONES[zoneIndex(d)];
+  const a0 = Math.max(z.r0, 200); // la 1re zone commence au bord du sanctuaire
+  const t = Math.min(1, Math.max(0, (d - a0) / Math.max(1, Math.min(z.r1, 7800) - a0)));
+  return z.lmin + (z.lmax - z.lmin) * t;
+}
+
+const BOSS_IDS = Object.keys(MONSTERS).filter((k) => MONSTERS[k].tier === 'boss' && !MONSTERS[k].zoneBoss && !MONSTERS[k].story);
+const ZONE_BOSS_IDS = Object.keys(MONSTERS).filter((k) => MONSTERS[k].zoneBoss);
+const SPAWN_IDS = Object.keys(MONSTERS).filter((k) => MONSTERS[k].tier !== 'boss' && !MONSTERS[k].story);
+
+// ---------- Mode histoire : combat d'action (inspir\u00e9 des Action-RPG modernes) ----------
+// Armes de m\u00eal\u00e9e : cha\u00eene de coups l\u00e9gers (le dernier est un coup final) + coup puissant.
+//   m = multiplicateur de d\u00e9g\u00e2ts, range/arc = port\u00e9e (unit\u00e9s) et angle (degr\u00e9s), t = temps avant le coup suivant,
+//   kb = recul, lunge = petit bond vers l'avant, spin = coup circulaire, stun = \u00e9tourdissement (s)
+const STORY_WEAPONS = {
+  sword: {
+    name: "\u00c9p\u00e9e de l'Ombre", model: 23,
+    light: [
+      { m: 0.8, range: 100, arc: 120, t: 0.3, kb: 80, lunge: 40 },
+      { m: 0.85, range: 100, arc: 120, t: 0.3, kb: 80, lunge: 40 },
+      { m: 1.0, range: 110, arc: 150, t: 0.36, kb: 110, lunge: 50 },
+      { m: 1.9, range: 130, arc: 220, t: 0.55, kb: 320, lunge: 70, fin: true, stun: 0.5 },
+    ],
+    heavy: { m: 2.5, range: 135, arc: 170, t: 0.75, kb: 380, lunge: 90, stun: 0.8 },
+  },
+  axe: {
+    name: 'Hache du N\u00e9ant', model: 22,
+    light: [
+      { m: 1.15, range: 115, arc: 140, t: 0.46, kb: 140, lunge: 30 },
+      { m: 1.3, range: 115, arc: 150, t: 0.5, kb: 160, lunge: 30 },
+      { m: 2.6, range: 150, arc: 360, t: 0.8, kb: 420, lunge: 20, fin: true, spin: true, stun: 0.9 },
+    ],
+    heavy: { m: 3.4, range: 160, arc: 360, t: 1.0, kb: 460, lunge: 60, spin: true, stun: 1.1 },
+  },
+  dagger: {
+    name: 'Croc de Minuit', model: 21,
+    light: [
+      { m: 0.48, range: 85, arc: 110, t: 0.17, kb: 30, lunge: 30 },
+      { m: 0.5, range: 85, arc: 110, t: 0.17, kb: 30, lunge: 30 },
+      { m: 0.55, range: 85, arc: 110, t: 0.18, kb: 40, lunge: 35 },
+      { m: 0.6, range: 90, arc: 120, t: 0.2, kb: 50, lunge: 40 },
+      { m: 1.35, range: 105, arc: 160, t: 0.38, kb: 220, lunge: 70, fin: true },
+    ],
+    heavy: { m: 1.9, range: 110, arc: 130, t: 0.55, kb: 200, lunge: 260, critBonus: 40 },   // frappe \u00e9clair : grand bond vers la cible
+  },
+};
+// B\u00e2ton du mage : sorts \u00e0 distance (traits d'\u00e9nergie qui traversent les ennemis align\u00e9s), le dernier est une explosion
+STORY_WEAPONS.staff = {
+  name: 'B\u00e2ton du Vide', model: 0,
+  light: [
+    { m: 0.75, range: 320, arc: 34, t: 0.36, kb: 40, lunge: 0, bolt: true },
+    { m: 0.8, range: 320, arc: 34, t: 0.36, kb: 40, lunge: 0, bolt: true },
+    { m: 1.0, range: 340, arc: 40, t: 0.42, kb: 80, lunge: 0, bolt: true },
+    { m: 2.0, range: 210, arc: 360, t: 0.65, kb: 340, lunge: 0, fin: true, spin: true, stun: 0.7 },
+  ],
+  heavy: { m: 3.2, range: 380, arc: 56, t: 1.0, kb: 420, lunge: 0, stun: 1.0, bolt: true },
+};
+// Arc de l'Archer : fl\u00e8ches \u00e0 distance (elles traversent les ennemis align\u00e9s), salve de 5 fl\u00e8ches en finale, tir charg\u00e9 tr\u00e8s puissant
+STORY_WEAPONS.bow = {
+  name: 'Arc du N\u00e9ant', model: 0,
+  light: [
+    { m: 0.72, range: 620, arc: 14, t: 0.32, kb: 30, lunge: 0, bolt: true, arrow: true },
+    { m: 0.78, range: 620, arc: 14, t: 0.32, kb: 30, lunge: 0, bolt: true, arrow: true },
+    { m: 0.95, range: 660, arc: 16, t: 0.36, kb: 60, lunge: 0, bolt: true, arrow: true },
+    { m: 1.7, range: 520, arc: 52, t: 0.6, kb: 260, lunge: 0, fin: true, bolt: true, arrow: true, volley: true, stun: 0.5 },
+  ],
+  heavy: { m: 3.3, range: 800, arc: 10, t: 0.95, kb: 320, lunge: 0, stun: 0.9, bolt: true, arrow: true, critBonus: 25 },
+};
+const STORY_WEAPON_IDS = Object.keys(STORY_WEAPONS);
+// Classes du mode histoire : chacune a SON arme (verrouill\u00e9e) et ses propres statistiques
+// (l'Assassin a \u00e9t\u00e9 retir\u00e9 : une ancienne sauvegarde Assassin garde sa progression et redemande une classe)
+const STORY_CLASSES = {
+  mage: {
+    name: 'Mage', weapon: 'staff', color: '#4fa8ff',
+    desc: "Attaque \u00e0 distance. B\u00e2ton : traits d'\u00e9nergie qui traversent les ennemis, explosion finale. Tr\u00e8s fort mais fragile.",
+    mods: { hp: 0.8, atk: 1.25, def: 0.8, crit: 5, cdmg: 15, spd: 0 },
+  },
+  tank: {
+    name: 'Tank', weapon: 'axe', color: '#e0503a',
+    desc: "Une montagne. Hache : coups lents et lourds, tourbillon qui frappe tout autour. \u00c9norm\u00e9ment de vie et de d\u00e9fense.",
+    mods: { hp: 1.5, atk: 0.95, def: 1.4, crit: 0, cdmg: 0, spd: 0 },
+  },
+};
+STORY_CLASSES.archer = {
+  name: 'Archer', weapon: 'bow', color: '#3fd1a0',
+  desc: "Combat \u00e0 distance. Arc : fl\u00e8ches per\u00e7antes, salve de 5 fl\u00e8ches en finale, tir charg\u00e9 d\u00e9vastateur. Pr\u00e9cis, mais fragile au corps \u00e0 corps.",
+  mods: { hp: 0.9, atk: 1.2, def: 0.85, crit: 15, cdmg: 30, spd: 3 },
+};
+STORY_CLASSES.support = {
+  name: 'Soutien', weapon: 'staff', color: '#ffd35c',
+  desc: "Soigne et prot\u00e8ge ses alli\u00e9s. B\u00e2ton de lumi\u00e8re : chaque coup qui touche un ennemi soigne le plus bless\u00e9 du groupe. Touche Q : onde de soin. Ultime : grand soin de tout le groupe. D\u00e9g\u00e2ts modestes.",
+  mods: { hp: 1.05, atk: 0.85, def: 1.0, crit: 3, cdmg: 0, spd: 2 },
+};
+const STORY = {
+  arena: 1300,              // rayon de l'ar\u00e8ne (unit\u00e9s : 1 unit\u00e9 = 2 cm)
+  comboWindow: 0.75,        // d\u00e9lai max entre deux coups pour continuer le combo
+  buffer: 0.22,             // un clic un peu trop t\u00f4t est gard\u00e9 en m\u00e9moire
+  assistRange: 1.8,         // l'attaque se tourne vers l'ennemi verrouill\u00e9 s'il est \u00e0 port\u00e9e x 1,8
+  perfect: 0.2,             // esquive parfaite : l'attaque arrive dans les 0,2 premi\u00e8res secondes de l'esquive
+  perfectSlow: 1.4,         // dur\u00e9e du ralenti des ennemis (s)
+  slowFactor: 0.25,         // les ennemis bougent \u00e0 25 % de leur vitesse pendant le ralenti
+  counter: 2.5,             // fen\u00eatre de contre-attaque apr\u00e8s une esquive parfaite (s)
+  counterMult: 1.6,         // d\u00e9g\u00e2ts de la contre-attaque
+  ultHit: 3.5, ultHeavy: 7, ultPerfect: 25, ultSkill: 4,   // remplissage de la jauge d'ultime
+  ult: { mult: 7.5, radius: 430, delay: 0.85, invuln: 1.8, stun: 2.2, kb: 520 },
+  stageXp: (stage) => 120 + 80 * stage,
+};
+/** Vagues du chapitre 1 : [type, nombre] ; le niveau des ennemis suit l'\u00e9tape et la vague. */
+const STORY_WAVES = [
+  { name: 'Les sentinelles', foes: [['s_grunt', 3]] },
+  { name: 'Tirs dans l\'ombre', foes: [['s_grunt', 2], ['s_archer', 2]] },
+  { name: 'Lames furtives', foes: [['s_assassin', 2], ['s_grunt', 2]] },
+  { name: 'La brute', foes: [['s_brute', 1], ['s_archer', 2]] },
+  { name: 'Le chevalier de la Porte', foes: [['s_knight', 1], ['s_grunt', 2], ['s_assassin', 1]] },
+  { name: 'Kurogane, Gardien de la Porte', foes: [['s_boss', 1]], boss: true },
+];
+
+function monsterStats(level, def, champion) {
+  const L = level - 1;
+  const cm = champion ? 1 : 0;
+  return {
+    hp: Math.floor((70 + 125 * L) * (1 + L / 120) * def.hpM * (champion ? 2 : 1)),
+    atk: (10 + 6.5 * L) * (1 + L / 150) * def.atkM * (champion ? 1.3 : 1),
+    def: (3 + 1.3 * L) * def.defM,
+    _c: cm,
+  };
+}
+/** \u00c9cart de niveau (monstre - joueur) -> multiplicateur d'XP et d'or : les monstres trop faibles rapportent
+ *  de moins en moins (pas de farm du d\u00e9but avec un gros niveau), les plus forts rapportent un peu plus (plafonn\u00e9). */
+function levelFactor(diff) {
+  if (diff >= 0) return Math.min(1.5, 1 + diff * 0.04);
+  return Math.max(0.08, 1 + diff * 0.09);
+}
+
+function monsterRewards(level, def, champion) {
+  const m = champion ? 2.5 : 1;
+  return {
+    xp: Math.floor(9 * Math.pow(level, 1.15) * def.xpM * m),
+    gold: Math.floor((2 + 1.5 * level) * def.goldM * m),
+  };
+}
+
+const SKIN_COLOR_COUNT = 12;   // couleurs au choix pour la tenue (0 = couleur d'origine ; la palette est c\u00f4t\u00e9 client)
+const SKIN_COUNT = 11;   // tenues alternatives (c\u00f4t\u00e9 client : Forces sp\u00e9ciales, D\u00e9sert, Camouflage, Arctique, Combinaison carmin, Mercenaire, Officier)
+
+Ja.exports = {
+  SKIN_COUNT, SKIN_COLOR_COUNT,
+  RARITIES, EQUIP_SLOTS, SLOT_LABELS, ITEM_TYPES, ITEM_TYPE_IDS, WEAPON_IDS, WEAPONS,
+  NAME_PARTS, UNIQUE_NAMES, SPECIALS, SPECIAL_IDS, MAX_UPGRADE,
+  CONSUMABLES, CONSUMABLE_IDS, SKILLS, SKILL_DEFS, SLOT_UNLOCK, CLASSES, CLASS_IDS, DEFAULT_CLASS, SKILL_REMAP, WEAPON_AFFINITY, WEAPON_UNLOCK, WEAPON_MOD_MAX, WEAPON_MODS, WEAPON_MOD_IDS, weaponModCap, weaponModCost, weaponStats, weaponVisTier, SKIN_UNLOCK, CUSTOM_MODEL_UNLOCK, ELEMENT_UNLOCK, ELEMENT_UNLOCKS, ABILITY_UNLOCK, CONSUMABLE_UNLOCK, TREE_TIER_LEVEL, weaponDesc, unlocksBetween, classChangeCost, MAX_SKILL_RANK, SKILL_TIERS, TIER_NAMES, skillTier, skillRankMult, DODGE, POTION, PARRY, COMBO, CHARGE, parryable, PLAYER_RADIUS, PLAYER_SPEED,
+  ELEMENTS, ELEMENT_IDS, ELEMENT_MAX_RANK, ELEMENT_MILESTONES, elementStats, elementLines, elementUpCost, elementPrice, xpToNext, storyXpToNext, baseStats, STAT_PER_LEVEL, STAT_MAX, STAT_DEFS, STAT_IDS, TREE, TREE_BRANCHES, TREE_GATES, branchSpent, treeBlock, statPointsTotal, respecPrice, potionPrice, stonePrice, materialsPrice10,
+  STORY, STORY_WEAPONS, STORY_WEAPON_IDS, STORY_CLASSES, STORY_WAVES,
+  MONSTERS, BOSS_IDS, ZONE_BOSS_IDS, SPAWN_IDS, PVE_ZONES, zoneIndex, zoneLevel, monsterStats, monsterRewards, levelFactor,
+};
+
+})();});var Qa={};it(Qa,{DatabaseSync:()=>qr,default:()=>O0});var Gs,Ws,qr,O0,Za=ie(()=>{x();y();Gs=0;globalThis.__dbWrites=0;Ws=class{constructor(e,t){this.db=e,this.sql=t,this.s=null,this.g=-1}_stmt(){return(this.g!==Gs||!this.s)&&(this.s=this.db.raw.prepare(this.sql),this.g=Gs),this.s}_bind(e){let t=this._stmt();return t.reset(),e.length&&t.bind(e.map(s=>s===void 0?null:typeof s=="boolean"?s?1:0:typeof s=="bigint"?Number(s):s)),t}run(...e){let t=this._bind(e);t.step(),t.reset(),globalThis.__dbWrites++;let s=this.db.raw.getRowsModified(),n=this.db.raw.exec("SELECT last_insert_rowid()");return{changes:s,lastInsertRowid:n[0]?n[0].values[0][0]:0}}get(...e){let t=this._bind(e),s=t.step()?t.getAsObject():void 0;return t.reset(),s}all(...e){let t=this._bind(e),s=[];for(;t.step();)s.push(t.getAsObject());return t.reset(),s}},qr=class{constructor(){let e=globalThis.__SQL;this.raw=globalThis.__DBBYTES?new e.Database(globalThis.__DBBYTES):new e.Database,globalThis.__getDbBytes=()=>{let t=this.raw.export();return Gs++,t}}exec(e){this.raw.run(e),/^\s*(PRAGMA|BEGIN|COMMIT|ROLLBACK|SELECT)/i.test(e)||globalThis.__dbWrites++}prepare(e){return new Ws(this,e)}close(){}},O0={DatabaseSync:qr}});var Vs=$((N1,no)=>{"use strict";x();y();var to=["up","down","left","right","attack","parry","dodge","charge","potion","cons1","cons2","cons3","cons4","skill1","skill2","skill3","skill4","skill5","skill6","skill7","win_char","win_forge","win_shop","win_skills","win_class","win_quests","win_ranks","win_options","win_help"],N0=new Set(["space","shift","tab","backspace","delete","insert","home","end","pageup","pagedown","arrowup","arrowdown","arrowleft","arrowright"]),eo=new Set(["enter","escape","f5","f11","f12"]);function ro(r){return typeof r!="string"||!r||r.length>24||eo.has(r)?!1:/^mouse[0-4]$/.test(r)||/^code:(Digit[0-9]|Numpad[0-9A-Za-z]{1,10})$/.test(r)||N0.has(r)?!0:/^f([1-9]|1[0-2])$/.test(r)?!eo.has(r):[...r].length===1&&!/\s/.test(r)&&r===r.toLowerCase()&&!/[\u0000-\u001f\u007f]/.test(r)}function so(r){let e={};if(!r||typeof r!="object"||Array.isArray(r))return e;let t=new Set;for(let s of to){let n=r[s];if(!Array.isArray(n))continue;let i=[];for(let a of n){if(i.length>=3)break;!ro(a)||t.has(a)||i.includes(a)||(i.push(a),t.add(a))}e[s]=i}return e}var I0=new Set(["setkeys"]);function C0(r,e){if(e.t!=="setkeys")return;let t=Date.now();if(!(t-(r.keysAt||0)<250)){r.keysAt=t,r.keybinds=e.k===null?{}:so(e.k),r.dirty=!0;try{r.save()}catch(s){console.error("Erreur de sauvegarde des touches",s)}r.send({t:"keys",k:r.keybinds})}}no.exports={ACTION_IDS:to,ACTIONS:I0,MAX_PER_ACTION:3,validToken:ro,sanitize:so,handle:C0}});var Je=$((D1,ho)=>{"use strict";x();y();var er=(Xt(),de(Vt)),Xs=kt(),io=(Nt(),de(Ot)),{DatabaseSync:D0}=(Za(),de(Qa)),ut=we(),P0=Vs();er.mkdirSync(Xs.dirname(ut.DB_PATH),{recursive:!0});var k=new D0(ut.DB_PATH);k.exec("PRAGMA journal_mode = WAL;");k.exec("PRAGMA synchronous = NORMAL;");k.exec("PRAGMA foreign_keys = ON;");k.exec(`
 CREATE TABLE IF NOT EXISTS accounts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -111,29 +1166,6 @@ const CLASS_TREES = {
       ['Hache vorace', '+8 % de d\u00e9g\u00e2ts du coup puissant par rang', { heavy: 0.08 }, 'blade'], ['Rage du titan', '+6 attaque par rang', { atk: 6 }, 'flame'],
       ['Sang de guerrier', '1 % des d\u00e9g\u00e2ts rendus en vie, par rang', { lifesteal: 1 }, 'fang'], ['Festin', '1,5 % des d\u00e9g\u00e2ts rendus en vie, par rang', { lifesteal: 1.5 }, 'drop2'],
       ['\u00c9crasement', '+4 % de d\u00e9g\u00e2ts sur les cibles sous 30 % de vie, par rang', { execute: 4 }, 'claw'], ['Avatar de guerre', '+5 attaque et +3 % de d\u00e9g\u00e2ts par rang', { atk: 5, dmgPct: 0.03 }, 'demon'],
-    ],
-  },
-  assassin: {
-    branches: [['OMBRE', GREEN, 'Esquive, survie, vol de vie'], ['VITESSE', YELLOW, 'Rapidit\u00e9, \u00e9nergie, recharges'], ['LAME', RED, 'Coups critiques et ex\u00e9cutions']],
-    nodes: [
-      ['Silhouette', '+20 PV par rang', { hp: 20 }, 'heart'], ['Cuir souple', '+2 d\u00e9fense par rang', { def: 2 }, 'shield'],
-      ['Insaisissable', '-1,5 % de d\u00e9g\u00e2ts subis par rang', { dmgRed: 0.015 }, 'ghost'], ['Voile', '+3 % de PV maximum par rang', { hpPct: 0.03 }, 'vest'],
-      ['Danse des ombres', '-4 % de d\u00e9g\u00e2ts subis par rang', { dmgRed: 0.04 }, 'tower'], ['Sang noir', '1 % des d\u00e9g\u00e2ts rendus en vie, par rang', { lifesteal: 1 }, 'fang'],
-      ['Sangsue', '1,5 % des d\u00e9g\u00e2ts rendus en vie, par rang', { lifesteal: 1.5 }, 'drop2'], ['Immortel', '+6 % de PV maximum par rang', { hpPct: 0.06 }, 'castle'],
-      ['R\u00e9cup\u00e9ration', 'R\u00e9g\u00e9n\u00e8re 0,2 % de ta vie par seconde, par rang', { regen: 0.002 }, 'cross'], ['Lames cach\u00e9es', 'Renvoie 3 % des d\u00e9g\u00e2ts re\u00e7us, par rang', { thorns: 3 }, 'spike'],
-      ['Seconde peau', '+25 PV par rang', { hp: 25 }, 'lung'],
-      ['Pied l\u00e9ger', '+1,5 % de vitesse par rang', { spd: 1.5 }, 'boot'], ['Souffle court', "+5 % de recharge d'\u00e9nergie par rang", { energyRegen: 0.05 }, 'wind'],
-      ['R\u00e9flexes', '-2 % de recharge des pouvoirs par rang', { haste: 2 }, 'eye'], ['Course folle', '+1,5 % de vitesse par rang', { spd: 1.5 }, 'feather'],
-      ['Adr\u00e9naline', "+6 % de recharge d'\u00e9nergie par rang", { energyRegen: 0.06 }, 'bolt'], ['\u00c9clair', '-5 % de recharge des pouvoirs par rang', { haste: 5 }, 'hourglass'],
-      ['Chasseur de primes', "+5 % d'exp\u00e9rience par rang", { xp: 0.05 }, 'star'], ['\u00c9conome', "-4 % de co\u00fbt en \u00e9nergie par rang", { skillCost: 0.04 }, 'coin'],
-      ['Fr\u00e9n\u00e9sie', '+6 % de d\u00e9g\u00e2ts du coup final du combo par rang', { fin: 0.06 }, 'snow'], ['Sens aiguis\u00e9s', '-2 % de recharge des pouvoirs par rang', { haste: 2 }, 'ear'],
-      ['Fant\u00f4me', '+2,5 % de vitesse par rang', { spd: 2.5 }, 'ghost'], ['L\u00e9gende de la nuit', '-5 % de recharge des pouvoirs par rang', { haste: 5 }, 'crown'],
-      ['Tranchant', '+3 attaque par rang', { atk: 3 }, 'blade'], ['Point faible', '+1,5 % de coup critique par rang', { crit: 1.5 }, 'target'],
-      ['Saign\u00e9e', '+2 % de d\u00e9g\u00e2ts par rang', { dmgPct: 0.02 }, 'claw'], ['Coup mortel', '+6 % de d\u00e9g\u00e2ts critiques par rang', { cdmg: 6 }, 'snow'],
-      ['Ex\u00e9cution', '+7 % de d\u00e9g\u00e2ts sur les cibles sous 30 % de vie, par rang', { execute: 7 }, 'skull'], ['Double lame', '+3 attaque par rang', { atk: 3 }, 'swords'],
-      ['Assassinat', '+8 % de d\u00e9g\u00e2ts du coup puissant par rang', { heavy: 0.08 }, 'fang'], ['Lame du n\u00e9ant', '+2 % de coup critique et +8 % de d\u00e9g\u00e2ts critiques par rang', { crit: 2, cdmg: 8 }, 'flame'],
-      ['\u0152il de faucon', '+1 % de coup critique par rang', { crit: 1 }, 'eye'], ['Cruaut\u00e9', '+4 % de d\u00e9g\u00e2ts critiques par rang', { cdmg: 4 }, 'drop'],
-      ['Pr\u00e9dateur', '+4 % de d\u00e9g\u00e2ts sur les cibles sous 30 % de vie, par rang', { execute: 4 }, 'claw'], ['Ma\u00eetre assassin', '+4 attaque et +3 % de d\u00e9g\u00e2ts par rang', { atk: 4, dmgPct: 0.03 }, 'demon'],
     ],
   },
   mage: {
