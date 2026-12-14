@@ -1530,7 +1530,11 @@ class Player {
       gold: Math.max(0, Math.min(9999999, so.gold | 0)), wt: Math.max(0, Math.min(3, so.wt | 0)), mount: so.mount ? 1 : 0, mo: Array.isArray(so.mo) ? so.mo.filter((x) => x === 'wolf' || x === 'golem') : [], mk: ['kitsune', 'wolf', 'golem'].includes(so.mk) ? so.mk : '', chests: Array.isArray(so.chests) ? so.chests.filter((x) => typeof x === 'string').slice(0, 40).map((x) => x.slice(0, 8)) : [], fts: Array.isArray(so.fts) ? so.fts.filter((x) => typeof x === 'string').slice(0, 20).map((x) => x.slice(0, 8)) : [], diff: Math.max(0, Math.min(2, so.diff == null ? 1 : so.diff | 0)),
       bonusTp: Math.max(0, Math.min(60, so.bonusTp | 0)),   // points de progression gagn\u00e9s avec les qu\u00eates annexes
       sqd: Array.isArray(so.sqd) ? so.sqd.filter((x) => typeof x === 'string').slice(0, 30).map((x) => x.slice(0, 20)) : [],   // qu\u00eates annexes termin\u00e9es
-      sqa: typeof so.sqa === 'string' ? so.sqa.slice(0, 20) : '',   // contrat pris \u00e0 la guilde (un seul \u00e0 la fois)   // mission en cours (groupe d'ennemis atteint)
+      sqa: typeof so.sqa === 'string' ? so.sqa.slice(0, 20) : '',
+      titles: Array.isArray(so.titles) ? so.titles.filter((x) => typeof x === 'string').slice(0, 20).map((x) => x.slice(0, 40)) : [],   // titres gagn\u00e9s (qu\u00eates annexes)
+      title: typeof so.title === 'string' ? so.title.slice(0, 40) : '',
+      auras: Array.isArray(so.auras) ? so.auras.filter((x) => ['leaf', 'wind', 'light'].includes(x)) : [],   // auras gagn\u00e9es
+      aura: ['leaf', 'wind', 'light', ''].includes(so.aura) ? (so.aura || '') : '',   // contrat pris \u00e0 la guilde (un seul \u00e0 la fois)   // mission en cours (groupe d'ennemis atteint)
     };
     this.story.tree = ST.sanitize(so.tree, this.story.lvl, this.story.bonusTp, this.story.cls);   // arbre de SA classe (les points d'un autre arbre sont rendus)   // arbre de progression de l'histoire (rangs par n\u0153ud)
   }
@@ -3323,6 +3327,7 @@ class World {
           s: m.state === 'wind' ? 2 : m.state === 'rec' || m.state === 'dash' ? 3 : m.target ? 1 : 0,
           w: m.state === 'wind' ? Math.round((1 - m.windT / m.windMax) * 100) / 100 : 0,
           c: (m.champion ? 1 : 0) | (m.d.tier === 'boss' ? 2 : 0) | (m.enraged ? 4 : 0) | (m.slowT > 0 ? 8 : 0) | (m.minion ? 16 : 0) | (m.d.tier === 'elite' ? 32 : 0) | (m.stunT > 0 ? 64 : 0),
+          af: m.afI || undefined, sh: m.mshield > 0 ? Math.ceil(m.mshield) : undefined,
         });
       }
       for (const b of this.projectiles) {
@@ -3792,6 +3797,43 @@ SIDE_QUESTS.push({
   groups: [[['s_summoner', 1], ['s_grunt', 2]], [['s_mage', 2], ['s_summoner', 1]]],
   outro: [['setsuna', "Le temple est enfin silencieux. Les anciens esprits te remercient, chasseur. Cette victoire ne sera pas oubli\u00e9e."]],
   xp: 320, tp: 2,
+});
+// ---- Qu\u00eates annexes d'un autre genre : objets \u00e0 trouver, course sur les toits, position \u00e0 tenir ----
+SIDE_QUESTS.push({
+  id: 'q_herbs', kind: 'fetch', count: 5, title: 'Les herbes de Mio', giver: 'mira', req: 2,
+  intro: [
+    ['mira', "Chasseur, encore moi ! Mes r\u00e9serves d'herbes de lune sont vides, et les bless\u00e9s de la Porte en ont besoin."],
+    ['mira', "Elles poussent entre les pav\u00e9s, pr\u00e8s de mon pavillon. On les reconna\u00eet \u00e0 leur lueur verte. Il m'en faut cinq."],
+    ['hero', "Cinq herbes qui brillent. Je les trouve."],
+  ],
+  obj: "Ramasser les herbes de lune autour du pavillon de Mio", where: { x: 150, y: 2900, r: 1300 },
+  groups: [],
+  outro: [['mira', "Elles sont parfaites ! Gr\u00e2ce \u00e0 toi, je vais pouvoir soigner tout le monde cette nuit. Tiens, garde ce titre : tu le m\u00e9rites, herboriste."]],
+  xp: 120, tp: 1, reward: { title: 'Herboriste du sanctuaire', aura: 'leaf' },
+});
+SIDE_QUESTS.push({
+  id: 'q_roofs', kind: 'race', count: 5, title: 'La course des toits', giver: 'kaito', req: 2,
+  intro: [
+    ['kaito', "Tu grimpes bien, chasseur. Je t'ai vu sur les toits. Mais es-tu rapide ?"],
+    ['kaito', "J'ai plant\u00e9 cinq drapeaux sur les toits autour de ma tour. Touche-les tous, dans l'ordre, avant la fin du temps. Le chrono d\u00e9marre au premier."],
+    ['hero', "Pr\u00e9pare ton chrono."],
+  ],
+  obj: "Toucher les cinq drapeaux sur les toits avant la fin du temps", where: { x: 700, y: -900, r: 1500 },
+  groups: [],
+  outro: [['kaito', "Incroyable ! M\u00eame mes meilleurs guetteurs n'ont jamais fait ce temps. D\u00e9sormais, on t'appellera le coureur des toits."]],
+  xp: 160, tp: 1, reward: { title: 'Coureur des toits', aura: 'wind' },
+});
+SIDE_QUESTS.push({
+  id: 'q_hold', kind: 'hold', hold: 45, title: 'Tenir la place de la Lune', giver: 'ren', req: 4,
+  intro: [
+    ['ren', "Chasseur. Les ombres vont frapper la place de la Lune ce soir. Des familles s'y abritent."],
+    ['ren', "Il ne faut pas tout tuer : il faut TENIR. Reste sur la place pendant quarante-cinq secondes, le temps que les familles partent. Les ombres viendront par vagues."],
+    ['hero', "Personne ne passera."],
+  ],
+  obj: "Tenir la place de la Lune pendant 45 secondes", where: { x: 1350, y: 12700, r: 420 },
+  groups: [[['s_grunt', 3]], [['s_assassin', 2], ['s_archer', 1]], [['s_dodger', 2], ['s_mage', 1]], [['s_brute', 1], ['s_grunt', 2]]],
+  outro: [['ren', "Les familles sont \u00e0 l'abri. Tu as tenu comme un mur, chasseur. Ce titre est \u00e0 toi : Rempart de la Lune."]],
+  xp: 300, tp: 2, reward: { title: 'Rempart de la Lune', aura: 'light' },
 });
 for (const q of SIDE_QUESTS) {
   if (q.where.x !== GATE.x || q.where.y !== GATE.y) { q.where.x = Math.round(q.where.x * K); q.where.y = Math.round(q.where.y * K); }
@@ -4288,9 +4330,9 @@ const WHISPERS = {
 
 // R\u00e9pliques des boss quand ils changent de phase (identifiant d'ennemi -> une r\u00e9plique par phase)
 const TAUNTS = {
-  s_boss: ["Kurogane : \u00ab Ton pas... le m\u00eame qu'avant. Tu te souviens tout seul. \u00bb", "Kurogane : \u00ab Encore ! Montre-moi que la Porte ne t'a pas tout pris ! \u00bb"],
-  s_boss2: ["Raiden : \u00ab Deux lames. Comme ton... Non. Pas encore. \u00bb", "Raiden : \u00ab Plus vite ! Le troisi\u00e8me Gardien ne te laissera pas respirer ! \u00bb"],
-  s_kitsune: ["Le Kitsune hurle... et dans ce cri, tu crois entendre ton nom."],
+  s_boss: ["Kurogane : \u00ab Ton pas... le m\u00eame qu'avant. Tu te souviens tout seul. \u00bb", "Kurogane : \u00ab Encore ! Montre-moi que la Porte ne t'a pas tout pris ! \u00bb", "Kurogane : \u00ab Ma derni\u00e8re garde... Si tu passes, la Porte est \u00e0 toi. \u00bb"],
+  s_boss2: ["Raiden : \u00ab Deux lames. Comme ton... Non. Pas encore. \u00bb", "Raiden : \u00ab Plus vite ! Le troisi\u00e8me Gardien ne te laissera pas respirer ! \u00bb", "Raiden : \u00ab Mes lames ne tremblent jamais. Pourquoi tremblent-elles maintenant ? \u00bb"],
+  s_kitsune: ["Le Kitsune hurle... et dans ce cri, tu crois entendre ton nom.", "Les neuf queues s'embrasent : le Kitsune joue sa derni\u00e8re flamme !"],
 };
 
 _l.exports = { OPENING, CHAPTER1, CHAPTER2, REPLAY, NEXT_STAGE, CHAPTER_DONE, SIDE, CHAT, GUILD, SHOP_HELLO, WHISPERS, TAUNTS };
@@ -4418,6 +4460,23 @@ const NIGHT_PERIOD = 600;   // secondes : un jour complet (nuit = les 40 % de la
 const isNight = () => ((Date.now() / 1000 / NIGHT_PERIOD) % 1) >= 0.6;
 
 const PK_SLOW = Number(__penv.EA_PK_SLOW) > 0 ? Number(__penv.EA_PK_SLOW) : 1;   // test : ralentit les sauts pour les photographier
+// ---------------------------------------------------------------
+//  Ennemis plus vari\u00e9s : pouvoirs d'\u00e9lite (\u00ab affixes \u00bb). Toutes les \u00e9lites en ont un ;
+//  \u00e0 partir de la 3e mission, certains ennemis normaux aussi.
+// ---------------------------------------------------------------
+const AFFIXES = ['swift', 'armored', 'vampire', 'explosive', 'berserk'];
+const AFFIX_NAMES = { swift: 'Rapide', armored: 'Blind\u00e9', vampire: 'Vampire', explosive: 'Explosif', berserk: 'Enrag\u00e9' };
+// Boss : une 3e phase \u00ab dernier souffle \u00bb (sous 25 % de vie) plus rapide, plus forte et enrag\u00e9e
+for (const bk of ['s_boss', 's_boss2', 's_kitsune']) {
+  const d = R.MONSTERS[bk];
+  if (!d || !Array.isArray(d.phases) || !d.phases.length || d.phases.length >= 2 || d.phases.some((ph) => ph.last)) continue;   // (seulement les boss qui n'ont que 2 phases)
+  const lastPh = d.phases[d.phases.length - 1];
+  d.phases.push({
+    at: Math.min(0.25, lastPh.at - 0.15), last: true, name: `Dernier souffle : ${d.name.split(',')[0]} se d\u00e9cha\u00eene`, speed: (lastPh.speed || 1) * 1.12, enrage: true,
+    abilities: lastPh.abilities.map((a) => ({ ...a, mult: a.mult ? a.mult * 1.15 : a.mult, wind: a.wind ? a.wind * 0.88 : a.wind })),
+  });
+}
+
 const PK = { GRAV: 900, JUMP: 380, STEP: 30, REACH: 340, GRAB: 130, HIGH: 100 };   // gravit\u00e9, vitesse de saut (unit\u00e9s/s), marche franchissable, hauteur d'escalade max, port\u00e9e de prise
 
 class StoryWorld extends World {
@@ -4697,6 +4756,7 @@ class StoryWorld extends World {
 
   /** Mort en mode histoire : aucune perte ; on recommence la vague en cours. */
   killPlayer(p, src) {
+    if (__penv.EA_DEBUG) console.log('KILL', src && src.d ? src.d.name : src, p.maxHp, src && src.atk);
     if (!p.alive) return;
     p.alive = false;
     p.hp = 0;
@@ -4711,7 +4771,30 @@ class StoryWorld extends World {
     this.boss = null;
     this.projectiles.length = 0;
     this.q.gi = 0; this.q.spawned = false; this.q.ids = new Set();
+    if (!(this.cur() && this.cur().kind === 'fetch')) this.q.sp = null;   // (les herbes d\u00e9j\u00e0 trouv\u00e9es restent trouv\u00e9es)
     this.sendStory(p);
+  }
+
+  /** Explosif : \u00e0 sa mort, l'ennemi explose apr\u00e8s une courte annonce au sol. */
+  killMonster(m, src) {
+    const was = !m.dead;
+    super.killMonster(m, src);
+    if (was && m.affix === 'explosive') {
+      this.blasts = this.blasts || [];
+      this.blasts.push({ x: m.x, y: m.y, r: 170, t: 1.0, att: { atk: m.atk, crit: 0, cdmg: 150, src: m }, m });
+      this.emit({ e: 'tele', s: 'circle', x: m.x, y: m.y, a: 0, r: 170, d: 1.0, c: 'meteor' });
+    }
+  }
+
+  updateBlasts(dt) {
+    if (!this.blasts || !this.blasts.length) return;
+    for (const b of this.blasts) {
+      b.t -= dt * (this.monsterTimeScale || 1);
+      if (b.t > 0) continue;
+      this.emit({ e: 'boom', x: b.x, y: b.y, r: b.r, k: 'shell' });
+      for (const q of this.players.values()) if (q.alive && hyp(q.x - b.x, q.y - b.y) <= b.r + q.r) this.damage(b.m, b.att, q, 1.3);
+    }
+    this.blasts = this.blasts.filter((b) => b.t > 0);
   }
 
   /** R\u00e9compense d'un ennemi : XP d'histoire seulement. */
@@ -4753,7 +4836,8 @@ class StoryWorld extends World {
   /** Contrats ouverts au tableau de la guilde : d\u00e9bloqu\u00e9s par l'histoire et pas encore faits. */
   contracts() {
     const S = this.owner.story;
-    return City.SIDE_QUESTS.filter((q) => ((S.stage - 1) * 3 + (S.mi | 0)) >= q.req && !(S.sqd || []).includes(q.id));
+    return City.SIDE_QUESTS.filter((q) => ((S.stage - 1) * 3 + (S.mi | 0)) >= q.req && !(S.sqd || []).includes(q.id))
+      .sort((a, b) => (b.kind ? 1 : 0) - (a.kind ? 1 : 0));   // les qu\u00eates d'un autre genre (objets, course, d\u00e9fense) en premier
   }
 
   /** Le contrat pris \u00e0 la guilde (un seul \u00e0 la fois), ou null. */
@@ -4823,7 +4907,7 @@ class StoryWorld extends World {
   sendStory(p, full) {
     const S = p.story;
     const M = this.cur();
-    let qt = '', qo = '', qx = 0, qy = 0, qr = 0, qn = '';
+    let qt = '', qo = '', qx = 0, qy = 0, qr = 0, qn = '', spi = null;
     // marqueur \u00ab ! \u00bb : le personnage qui attend le contrat pris, sinon la guilde s'il y a des contrats ouverts
     const acc = this.accepted();
     const sqn = acc ? (this.side ? [] : [acc.giver]) : (this.contracts().length ? ['hayato'] : []);
@@ -4841,6 +4925,15 @@ class StoryWorld extends World {
       if (this.q.state === 'active') {
         qo = `${M.obj}  (${this.monsters.size > 0 ? this.monsters.size + ' ennemis' : 'rejoins la zone'})`;
         qx = M.where.x; qy = M.where.y; qr = M.where.r;
+        const si = this.specialInfo(M);
+        if (si) {
+          qo = si.qo; spi = si;
+          if (si.qi && si.qi.length) {   // le marqueur pointe vers l'objet ou le drapeau le plus proche
+            let b = si.qi[0], bd = 1e12;
+            for (const it of si.qi) { const d = hyp(it[0] - p.x, it[1] - p.y); if (d < bd) { bd = d; b = it; } }
+            qx = b[0]; qy = b[1]; qr = 120;
+          }
+        } else if (M.kind) qo = `${M.obj}  (rejoins la zone)`;
       } else {
         const g = this.npc(M.giver);
         qo = `Parler \u00e0 ${g.name}`;
@@ -4855,9 +4948,9 @@ class StoryWorld extends World {
       ch: CHESTS.filter((c) => !(S.chests || []).includes(c.id) && hyp(p.x - c.x, p.y - c.y) < 1500).map((c) => [c.x, c.y]), chn: (S.chests || []).length, cht: CHESTS.length,
       fts: SHRINES.map((s, i) => ({ i, n: s.n, x: s.x, y: s.y, u: (S.fts || []).includes(s.id) ? 1 : 0 })),
       diff: S.diff == null ? 1 : S.diff | 0, mount: S.mount | 0, gold: S.gold | 0, lvl: S.lvl, xp: Math.floor(S.xp), xpn: R.storyXpToNext(S.lvl), stage: S.stage, wpn: S.wpn, cls: S.cls, chap: City.chapterName(S.stage),
-      mi: S.mi | 0, qt, qo, qx, qy, qr, qn, sq, sqn: (this.side || this.q.state !== 'idle') ? [] : sqn, left: this.monsters.size,
+      mi: S.mi | 0, qt, qo, qx, qy, qr, qn, sq, qi: spi && spi.qi ? spi.qi : undefined, qtm: spi ? spi.qtm : undefined, ttl: S.title || '', aura: S.aura || '', sqn: (this.side || this.q.state !== 'idle') ? [] : sqn, left: this.monsters.size,
       tr: S.tree || {}, tp: ST.free(S.tree || {}, S.lvl, S.bonusTp), tpm: ST.pointsTotal(S.lvl, S.bonusTp), tree: (full || p._treeCls !== S.cls) ? (p._treeCls = S.cls, ST.clientInfo(S.cls)) : undefined,
-      npcs: full ? City.NPCS.map((n) => ({ id: n.id, name: n.name, role: n.role, x: n.x, y: n.y, skin: n.skin, a: n.a })) : undefined,
+      npcs: full ? City.NPCS.map((n) => ({ id: n.id, name: n.name, role: n.role, x: n.x, y: n.y, skin: n.skin, a: n.a, b: ((City.CHAT[n.id] || {}).wait || []).filter((l) => typeof l === 'string' && l.length < 120).slice(0, 4) })) : undefined,   // b : petites phrases dites quand on passe \u00e0 c\u00f4t\u00e9
       classes: full ? Object.entries(R.STORY_CLASSES).map(([k, c]) => ({ k, n: c.name, d: c.desc, w: c.weapon, c: c.color })) : undefined,
       weapons: full ? R.STORY_WEAPON_IDS.map((k) => ({ k, n: R.STORY_WEAPONS[k].name, m: R.STORY_WEAPONS[k].model, l: R.STORY_WEAPONS[k].light.map((d) => ({ t: d.t, fin: d.fin ? 1 : 0, sp: d.spin ? 1 : 0 })), h: { t: R.STORY_WEAPONS[k].heavy.t, sp: R.STORY_WEAPONS[k].heavy.spin ? 1 : 0 } })) : undefined,
       cw: R.STORY.comboWindow,
@@ -4954,7 +5047,7 @@ class StoryWorld extends World {
       }
     }
     this.q.spawned = true;
-    this.emit({ e: 'wave', x: M.where.x, y: M.where.y, n: this.q.gi + 1, boss: isBoss ? 1 : 0, nm: isBoss && this.boss ? this.boss.d.name : '' });
+    this.emit({ e: 'wave', x: M.where.x, y: M.where.y, n: this.q.gi + 1, boss: isBoss ? 1 : 0, nm: isBoss && this.boss ? this.boss.d.name : '', ph: isBoss && this.boss && this.boss.d.phases ? this.boss.d.phases.map((ph) => ph.at) : undefined });
     if (isBoss && M.bossCine && !this.side) this.dlgAll(p, 'vargas', M.bossCine, { cine: 1 });
     for (const q of (this.multi ? this.players.values() : [p])) q.send({ t: 'note', m: isBoss ? `\u26a0 ${R.MONSTERS[grp[0][0]].name} !` : `Des ennemis surgissent !` });
     this.sendStoryAll();
@@ -4977,6 +5070,12 @@ class StoryWorld extends World {
       this.dlg(p, Q.giver, Q.outro, Q.cine ? { cine: 1 } : {});
       S.sqd = [...(S.sqd || []), Q.id];
       S.sqa = '';
+      if (Q.reward) {   // r\u00e9compense sp\u00e9ciale : un titre et une aura
+        S.titles = [...new Set([...(S.titles || []), Q.reward.title])];
+        S.title = Q.reward.title;
+        if (Q.reward.aura) { S.auras = [...new Set([...(S.auras || []), Q.reward.aura])]; S.aura = Q.reward.aura; }
+        p.send({ t: 'note', m: `Nouveau titre : \u00ab ${Q.reward.title} \u00bb${Q.reward.aura ? ' et une nouvelle aura autour de ton h\u00e9ros !' : ''}` });
+      }
       if (Q.id === 'q_kitsune') { S.mount = 1; p.send({ t: 'note', m: 'Le Kitsune te reconna\u00eet : tu peux maintenant le chevaucher ! (touche de monture)' }); }
       p.dirty = true; p.urgent = true;
       try { p.save(); } catch (e) { console.error(e); }
@@ -5019,6 +5118,7 @@ class StoryWorld extends World {
   updateMission(dt) {
     const M = this.cur();
     if (!this.owner || !M || this.q.state !== 'active') return;
+    if (M.kind) return this.updateSpecial(M, dt);
     if (!this.q.spawned) {
       // les ennemis apparaissent quand quelqu'un du groupe approche de la zone
       for (const p of this.players.values()) {
@@ -5034,6 +5134,117 @@ class StoryWorld extends World {
       if (this.q.gi >= M.groups.length) this.completeMission();
       else this.spawnGroup();
     }
+  }
+
+  // ---------------------------------------------------------------
+  //  Qu\u00eates annexes sp\u00e9ciales : objets \u00e0 trouver, course sur les toits, position \u00e0 tenir
+  // ---------------------------------------------------------------
+  updateSpecial(M, dt) {
+    const q = this.q;
+    if (!q.sp) q.sp = { init: false };
+    const sp = q.sp, W = M.where;
+    const alive = [...this.players.values()].filter((p) => p.alive);
+    if (M.kind === 'fetch') {
+      if (!sp.init) {   // les objets sont pos\u00e9s au hasard dans les rues autour du lieu
+        sp.init = true; sp.items = [];
+        for (let tries = 0; tries < 4000 && sp.items.length < (M.count || 5); tries++) {
+          const a = rnd(0, TAU), d = rnd(180, W.r), x = W.x + Math.cos(a) * d, y = W.y + Math.sin(a) * d;
+          if (!City.walkAt(x, y) || this.roofTopAt(x, y) >= 0) continue;
+          if (sp.items.some((it) => hyp(it.x - x, it.y - y) < 320)) continue;
+          sp.items.push({ x: Math.round(x), y: Math.round(y), got: false });
+        }
+      }
+      for (const it of sp.items) {
+        if (it.got) continue;
+        if (alive.some((p) => hyp(p.x - it.x, p.y - it.y) < 110)) {
+          it.got = true;
+          this.emit({ e: 'pickup', x: it.x, y: it.y });
+          const n = sp.items.filter((i) => i.got).length;
+          for (const p of this.players.values()) p.send({ t: 'note', m: `Herbe de lune trouv\u00e9e (${n}/${sp.items.length})` });
+          this.sendStoryAll();
+        }
+      }
+      if (sp.items.length && sp.items.every((i) => i.got)) this.completeMission();
+      return;
+    }
+    if (M.kind === 'race') {
+      if (!sp.init) {   // drapeaux pos\u00e9s sur des toits proches les uns des autres (sinon dans la rue)
+        sp.init = true; sp.cps = []; sp.i = 0; sp.t = 0; sp.on = false;
+        const roofs = (this.roofs || []).filter((r) => r.top >= 110 && hyp(r.x - W.x, r.y - W.y) < W.r);
+        let cur = null;
+        roofs.sort((a, b) => hyp(a.x - W.x, a.y - W.y) - hyp(b.x - W.x, b.y - W.y));
+        if (roofs.length) cur = roofs[0];
+        const used = new Set();
+        while (cur && sp.cps.length < (M.count || 5)) {
+          used.add(cur);
+          sp.cps.push({ x: Math.round(cur.x), y: Math.round(cur.y), h: Math.round(cur.top) });
+          const nx = roofs.filter((r) => !used.has(r) && hyp(r.x - cur.x, r.y - cur.y) > 260 && hyp(r.x - cur.x, r.y - cur.y) < 750);
+          cur = nx.length ? nx[Math.floor(Math.random() * Math.min(3, nx.length))] : null;
+        }
+        for (let tries = 0; tries < 3000 && sp.cps.length < (M.count || 5); tries++) {   // pas assez de toits : on compl\u00e8te dans la rue
+          const last = sp.cps[sp.cps.length - 1] || { x: W.x, y: W.y };
+          const a = rnd(0, TAU), d = rnd(300, 600), x = last.x + Math.cos(a) * d, y = last.y + Math.sin(a) * d;
+          if (City.walkAt(x, y)) sp.cps.push({ x: Math.round(x), y: Math.round(y), h: 0 });
+        }
+        sp.limit = 14 + 7 * sp.cps.length;
+      }
+      const cp = sp.cps[sp.i];
+      if (!cp) return this.completeMission();
+      if (sp.on) {
+        sp.t -= dt;
+        if (sp.t <= 0) {   // trop lent : on recommence au premier drapeau
+          sp.on = false; sp.i = 0;
+          for (const p of this.players.values()) p.send({ t: 'note', m: 'Trop lent ! Retourne au premier drapeau pour recommencer la course.' });
+          this.sendStoryAll();
+          return;
+        }
+      }
+      if (alive.some((p) => hyp(p.x - cp.x, p.y - cp.y) < 130 && (p.h || 0) >= cp.h - 30)) {
+        if (!sp.on) { sp.on = true; sp.t = sp.limit; }
+        this.emit({ e: 'pickup', x: cp.x, y: cp.y, h: cp.h, k: 'flag' });
+        sp.i++;
+        if (sp.i >= sp.cps.length) return this.completeMission();
+        for (const p of this.players.values()) p.send({ t: 'note', m: `Drapeau ${sp.i}/${sp.cps.length} !  Encore ${Math.ceil(sp.t)} s` });
+        this.sendStoryAll();
+      }
+      return;
+    }
+    if (M.kind === 'hold') {
+      if (!sp.init) { sp.init = true; sp.t = M.hold || 45; sp.next = 0; sp.gi = 0; sp.ids = new Set(); }
+      const inZone = alive.some((p) => hyp(p.x - W.x, p.y - W.y) < W.r);
+      if (!inZone) return;
+      sp.t -= dt; sp.next -= dt;
+      for (const id of [...sp.ids]) { const m = this.monsters.get(id); if (!m || m.dead) sp.ids.delete(id); }
+      if (sp.next <= 0 && sp.ids.size < 6 && sp.t > 3) {   // une vague toutes les 12 secondes, depuis le bord de la place
+        sp.next = 12;
+        const grp = M.groups[sp.gi % M.groups.length]; sp.gi++;
+        const lvl = Math.max(1, 1 + 2 * (this.owner.story.mi | 0) + (this.owner.story.stage - 1) * 4);
+        for (const [type, count] of grp) {
+          for (let i = 0; i < count; i++) {
+            const a = rnd(0, TAU), x = W.x + Math.cos(a) * (W.r + 250), y = W.y + Math.sin(a) * (W.r + 250);
+            const m = this.spawnMonster(this.variant(type, this.owner.story.stage | 0), lvl, x, y);
+            m.target = this.nearestAlive(W.x, W.y) || this.owner; m.phase = 0;
+            sp.ids.add(m.id);
+          }
+        }
+        this.emit({ e: 'wave', x: W.x, y: W.y, n: sp.gi, boss: 0, nm: '' });
+      }
+      if (sp.t <= 0) {
+        for (const id of sp.ids) { const m = this.monsters.get(id); if (m && !m.dead) { m.dead = true; this.monsters.delete(id); this.emit({ e: 'die', x: m.x, y: m.y, t: 0, r: m.r, boss: 0 }); } }
+        this.completeMission();
+      }
+      return;
+    }
+  }
+
+  /** Infos des qu\u00eates sp\u00e9ciales pour l'\u00e9cran : objets restants / drapeau suivant / temps restant. */
+  specialInfo(M) {
+    const sp = this.q.sp;
+    if (!M || !M.kind || !sp || !sp.init || this.q.state !== 'active') return null;
+    if (M.kind === 'fetch') { const left = sp.items.filter((i) => !i.got); return { qi: left.map((i) => [i.x, i.y, 0]), qo: `${M.obj}  (${sp.items.length - left.length}/${sp.items.length})` }; }
+    if (M.kind === 'race') { const cp = sp.cps[sp.i]; return { qi: cp ? [[cp.x, cp.y, cp.h]] : [], qtm: sp.on ? Math.max(0, Math.ceil(sp.t)) : undefined, qo: `Drapeau ${sp.i + 1}/${sp.cps.length}${sp.on ? `  -  ${Math.max(0, Math.ceil(sp.t))} s` : '  -  le chrono d\u00e9marre au premier'}` }; }
+    if (M.kind === 'hold') return { qtm: Math.max(0, Math.ceil(sp.t)), qo: `Tiens la place : encore ${Math.max(0, Math.ceil(sp.t))} s` };
+    return null;
   }
 
   // ---------------------------------------------------------------
@@ -5355,8 +5566,20 @@ class StoryWorld extends World {
       m.hp = m.maxHp = Math.round(m.maxHp * (boss ? 1.25 : 1.1));
       m.cdK = boss ? 0.9 : 0.8;
       m.seqN = 0; m.light = 0;
+      // pouvoir d'\u00e9lite
+      const prog = p && p.story ? ((p.story.stage | 0) - 1) * 3 + (p.story.mi | 0) : 0;
+      if (!boss && !o.minion && (m.d.tier === 'elite' || (prog >= 2 && Math.random() < 0.15))) this.giveAffix(m, o.affix || AFFIXES[Math.floor(Math.random() * AFFIXES.length)]);
     }
     return m;
+  }
+
+  /** Donne un pouvoir d'\u00e9lite \u00e0 un ennemi. */
+  giveAffix(m, af) {
+    if (!AFFIX_NAMES[af]) return;
+    m.affix = af; m.afI = AFFIXES.indexOf(af) + 1;
+    if (af === 'swift') { m.speed *= 1.35; m.cdK = (m.cdK || 1) * 0.85; }
+    if (af === 'armored') m.mshield = Math.round(m.maxHp * 0.35);
+    if (m.d.tier !== 'elite') { m.hp = m.maxHp = Math.round(m.maxHp * 1.3); if (m.mshield) m.mshield = Math.round(m.maxHp * 0.35); }   // ennemi normal avec un pouvoir : un peu plus costaud
   }
 
   /** Vari\u00e9t\u00e9 d'ennemis : certains soldats sont remplac\u00e9s par des esquiveurs, des mages (zones au sol) ou des invocateurs ; le chapitre 2 a son propre boss. */
@@ -5507,6 +5730,21 @@ class StoryWorld extends World {
 
   /** Hache : la Peau de pierre (niveau 1) r\u00e9duit les d\u00e9g\u00e2ts subis de 8 %. */
   applyDamage(src, tgt, dmg, crit, o, att) {
+    if (tgt.isMonster && tgt.mshield > 0 && dmg > 0) {   // Blind\u00e9 : l'armure absorbe d'abord les coups
+      const ab = Math.min(dmg, tgt.mshield);
+      tgt.mshield -= ab; dmg -= ab;
+      this.emit({ e: 'abs', x: tgt.x, y: tgt.y, v: Math.round(ab), id: tgt.id, m: 1 });
+      if (tgt.mshield <= 0) { tgt.mshield = 0; this.emit({ e: 'afx', k: 'armorbreak', id: tgt.id, x: tgt.x, y: tgt.y }); }
+      if (dmg <= 0) return 0;
+    }
+    if (tgt.isMonster && tgt.affix === 'berserk' && !tgt.berserk && tgt.hp - dmg < tgt.maxHp * 0.5 && tgt.hp - dmg > 0) {   // Enrag\u00e9 : sous 50 % de vie
+      tgt.berserk = true; tgt.enraged = true; tgt.atk *= 1.25; tgt.speed *= 1.15;
+      this.emit({ e: 'afx', k: 'berserk', id: tgt.id, x: tgt.x, y: tgt.y });
+    }
+    if (src && src.isMonster && src.affix === 'vampire' && tgt.isPlayer && !src.dead && dmg > 0) {   // Vampire : se soigne en frappant
+      src.hp = Math.min(src.maxHp, src.hp + dmg * 0.35);
+      this.emit({ e: 'afx', k: 'vampire', id: src.id, x: src.x, y: src.y });
+    }
     if (tgt.isPlayer === true && tgt.story && tgt.story.wpn === 'axe' && (tgt.story.wt | 0) >= 1) dmg = Math.max(1, Math.round(dmg * 0.92));
     if (tgt.isPlayer === true && tgt.riding && tgt.rideKind === 'golem') dmg = Math.max(1, Math.round(dmg * (1 - MOUNTS.golem.dr)));
     return super.applyDamage(src, tgt, dmg, crit, o, att);
@@ -5666,6 +5904,7 @@ class StoryWorld extends World {
       if (p.ultT > 0) { p.ultT -= dt; if (p.ultT <= 0 && p.alive) this.ultimateHit(p); }
     }
     this.updatePhases(dt);
+    this.updateBlasts(dt);
     super.tick(dt);
     this.updateMission(dt);
     this.sendT = (this.sendT || 0) - dt;
@@ -5708,7 +5947,7 @@ Il.exports = { StoryWorld };
 
 })();});var Hl=$((Bp,$l)=>{"use strict";x();y();var Dl=(Nt(),de(Ot)),Pl=8*1024*1024,Bl=2e3,Ul=256*1024*1024,Lf=60*1e3,zt=new Map,hr=new Map,ns=0,ql=/^[0-9a-f]{16}$/;function jl(r){return Dl.createHash("sha256").update(r).digest("hex").slice(0,16)}function Fl(r){return!(r.length<Bl||r.length>Pl||r.readUInt32LE(0)!==1179937895||r.readUInt32LE(4)!==2||r.readUInt32LE(8)!==r.length)}function Of(r,e){let t=Number(e.n),s=String(e.h||"");if(!Number.isInteger(t)||t<Bl||t>Pl||!ql.test(s))return{err:"Fichier invalide (8 Mo maximum)."};let n=Date.now();if(r.smLast&&n-r.smLast<5e3)return{err:"Trop de demandes, r\xE9essaie dans quelques secondes."};r.smLast=n;let i=zt.get(s);if(i)return i.last=n,r.smHash=s,r.dirty=!0,{ok:!0};if(ns+t>Ul)return{err:"Le serveur a trop de mod\xE8les en m\xE9moire pour le moment."};let a=Dl.randomBytes(12).toString("hex");return hr.set(a,{pid:r.id,h:s,n:t,exp:n+Lf}),{ticket:a}}function Nf(r,e,t,s){let n=hr.get(t),i=(c,u)=>{e.writeHead(c,{"Content-Type":"text/plain; charset=utf-8"}),e.end(u)};if(!n||n.exp<Date.now())return i(403,"Ticket invalide");hr.delete(t);let a=[],o=0,l=!1;r.on("data",c=>{if(!l){if(o+=c.length,o>n.n){l=!0,i(413,"Trop gros"),r.destroy();return}a.push(c)}}),r.on("end",()=>{if(l)return;let c=A.concat(a);if(c.length!==n.n||!Fl(c)||jl(c)!==n.h)return i(400,"Fichier refus\xE9");if(!zt.has(n.h)){if(ns+c.length>Ul)return i(507,"Serveur plein");zt.set(n.h,{buf:c,last:Date.now()}),ns+=c.length}let u=s(n.pid);u&&(u.smHash=n.h,u.dirty=!0,u.meDirty=!0),e.writeHead(200,{"Content-Type":"text/plain; charset=utf-8"}),e.end("ok")}),r.on("error",()=>{})}function If(r,e){let t=ql.test(e)?zt.get(e):null;if(!t)return r.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"}),r.end("Introuvable");t.last=Date.now(),r.writeHead(200,{"Content-Type":"model/gltf-binary","Content-Length":t.buf.length,"Cache-Control":"public, max-age=31536000, immutable","X-Content-Type-Options":"nosniff"}),r.end(t.buf)}function Cf(r){let e=Date.now();for(let[t,s]of zt){if(r.has(t)){s.last=e;continue}e-s.last>1800*1e3&&(ns-=s.buf.length,zt.delete(t))}for(let[t,s]of hr)s.exp<e&&hr.delete(t)}$l.exports={request:Of,receive:Nf,serve:If,prune:Cf,hashOf:jl,looksLikeGlb:Fl}});x();y();var[Kl,Df]=w.versions.node.split(".").map(Number);(Kl<22||Kl===22&&Df<13)&&(console.error(`
 \u274C Eternal Arena a besoin de Node.js 22.13 ou plus r\xE9cent (vous avez ${w.versions.node}).`),console.error(`   T\xE9l\xE9chargez la version "LTS" sur https://nodejs.org puis relancez.
-`),w.exit(1));var Pf=(Ai(),de(Si)),Bf=(Xt(),de(Vt)),xt=kt(),Xn=(Nt(),de(Ot)),Uf=(oa(),de(aa)),{WebSocketServer:qf}=(wa(),de(ba)),Jn=Na(),ne=we(),v=Me(),Q=Je(),{Player:jf}=Co(),{World:zl,MONSTER_KEYS:Ff}=An(),Yl=fl(),Gl=ar(),Wl=Vs(),jp=Qe(),$f=gl(),Vl=bn(),Xl=Mn(),ls=wl(),Hf=Uf.promisify(Xn.scrypt),X={pve:new zl("pve"),pvp:new zl("pvp")},{StoryWorld:Jl}=Cl(),Ge=new Map,Qn=new Map,Fp=X.pve,Kf=Object.values(X),cs={[Symbol.iterator]:function*(){yield*Kf,yield*new Set(Ge.values())}},is=Hl(),ei={players:{get:r=>X.pve.players.get(r)||X.pvp.players.get(r)||Ge.get(r)&&Ge.get(r).players.get(r),get size(){return X.pve.players.size+X.pvp.players.size+Ge.size}},system(r){for(let e of cs)e.system(r)}},sc=r=>X.pve.players.get(r)||X.pvp.players.get(r)||Ge.get(r)&&Ge.get(r).players.get(r)||null,Zn=()=>({t:"lobby",pve:X.pve.players.size,pvp:X.pvp.players.size,story:Ge.size,max:ne.MAX_PLAYERS});function as(r){let e=r.world;e.removePlayer(r),e.mode==="story"?(Ge.delete(r.id),e.multi&&!e.players.size&&Qn.delete(e.code)):e.system(`${r.name} a quitt\xE9 l'ar\xE8ne.`)}var $p=xt.join("/server","..","public"),zf=xt.join("/server","..","site"),Yf={arena:ne.ARENA_RADIUS,safe:ne.SAFE_RADIUS,view:ne.VIEW_RADIUS,tick:ne.TICK_RATE,rarities:v.RARITIES.map(({key:r,name:e,color:t,mult:s})=>({key:r,name:e,color:t,mult:s})),slots:v.EQUIP_SLOTS,slotLabels:v.SLOT_LABELS,itemTypes:Object.fromEntries(Object.entries(v.ITEM_TYPES).filter(([r])=>r!=="sword").map(([r,e])=>[r,{slot:e.slot,name:e.name}])),weaponIds:v.WEAPON_IDS,weapons:v.WEAPONS,skillDefs:v.SKILL_DEFS,slotUnlock:v.SLOT_UNLOCK,maxRank:v.MAX_SKILL_RANK,skillTiers:v.SKILL_TIERS,tierNames:v.TIER_NAMES,weaponAffinity:v.WEAPON_AFFINITY,weaponUnlock:v.WEAPON_UNLOCK,skinUnlock:v.SKIN_UNLOCK,customUnlock:v.CUSTOM_MODEL_UNLOCK,elementUnlock:v.ELEMENT_UNLOCK,elementUnlocks:v.ELEMENT_UNLOCKS,abilityUnlock:v.ABILITY_UNLOCK,consumableUnlock:v.CONSUMABLE_UNLOCK,treeTierLevel:v.TREE_TIER_LEVEL,consumables:Object.fromEntries(v.CONSUMABLE_IDS.map(r=>[r,{name:v.CONSUMABLES[r].name}])),classes:v.CLASS_IDS.map(r=>{let e=v.CLASSES[r];return{id:r,name:e.name,role:e.role,color:e.color,desc:e.desc,mods:e.mods,weapons:e.weapons,kit:e.kit,skillMods:e.skillMods,passive:e.passive,starter:e.starter}}),monsters:Ff.map(r=>({k:r,name:v.MONSTERS[r].name,tier:v.MONSTERS[r].tier,r:v.MONSTERS[r].r,base:v.MONSTERS[r].base||r})),maxUp:v.MAX_UPGRADE,dodge:v.DODGE,potion:v.POTION,parry:v.PARRY,combo:v.COMBO,charge:v.CHARGE,speed:v.PLAYER_SPEED,pr:v.PLAYER_RADIUS,specials:Object.fromEntries(Object.entries(v.SPECIALS).map(([r,e])=>[r,{name:e.name,desc:e.desc("{v}")}])),weaponMods:Object.fromEntries(v.WEAPON_MOD_IDS.map(r=>[r,v.WEAPON_MODS[r]])),weaponModMax:v.WEAPON_MOD_MAX,elements:Object.fromEntries(v.ELEMENT_IDS.map(r=>[r,{...v.ELEMENTS[r],lines:Array.from({length:v.ELEMENT_MAX_RANK},(e,t)=>v.elementLines(r,t+1))}])),elementMax:v.ELEMENT_MAX_RANK,elementMilestones:v.ELEMENT_MILESTONES,statDefs:v.STAT_DEFS,statIds:v.STAT_IDS,statMax:v.STAT_MAX,statPerLevel:v.STAT_PER_LEVEL,tree:{branches:v.TREE_BRANCHES,gates:v.TREE_GATES,nodes:v.TREE},itemTypeIds:v.ITEM_TYPE_IDS,newbie:ne.NEWBIE_LEVEL,pvpMult:ne.PVP_DAMAGE_MULT},Gf={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/x-icon",".json":"application/json",".zip":"application/zip",".exe":"application/octet-stream",".pck":"application/octet-stream",".txt":"text/plain; charset=utf-8"},us=Pf.createServer((r,e)=>{try{let t=new URL(r.url,"http://localhost");if(t.pathname==="/health")return e.writeHead(200,{"Content-Type":"application/json"}),e.end(JSON.stringify({ok:!0,players:ei.players.size,pve:X.pve.players.size,pvp:X.pvp.players.size,monsters:X.pve.monsters.size}));if(t.pathname.startsWith("/skinmodel/")){let a=t.pathname.slice(11);return r.method==="POST"?is.receive(r,e,a,sc):is.serve(e,a)}let s=decodeURIComponent(t.pathname),n=zf;if(s==="/")s="/index.html";else if(s==="/web"||s==="/web/")return e.writeHead(302,{Location:"/"}),e.end();let i=xt.normalize(xt.join(n,s));if(!i.startsWith(n+xt.sep))return e.writeHead(403),e.end("Interdit");Bf.readFile(i,(a,o)=>{if(a)return e.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"}),e.end("Page introuvable");e.writeHead(200,{"Content-Type":Gf[xt.extname(i)]||"application/octet-stream","Cache-Control":"no-cache",...i.endsWith(".zip")||i.endsWith(".exe")||i.endsWith(".gz")?{"Content-Disposition":'attachment; filename="'+xt.basename(i)+'"'}:{},"X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"}),e.end(o)})}catch{e.writeHead(400),e.end("Requ\xEAte invalide")}}),fr=new qf({server:us,maxPayload:ne.MAX_PAYLOAD}),Wf=new Map,Vf=new Map,Xf=Number(w.env.EA_AUTH_LIMIT||12),Jf=Number(w.env.EA_REG_LIMIT||8);function Ql(r,e,t,s){let n=Date.now(),i=r.get(e);return(!i||i.reset<n)&&(i={n:0,reset:n+s},r.set(e,i)),i.n++,i.n>t}function se(r,e){if(r.readyState!==1)return;let t=e.t==="s"?3e5:3e6;r.bufferedAmount>t||r.send(JSON.stringify(e))}var Qf=/^[A-Za-z0-9_-]{3,16}$/;async function Zl(r,e){return(await Hf(r,A.from(e,"hex"),64)).toString("hex")}async function Zf(r,e){let t=r.ip;if(Ql(Wf,t,Xf,6e4))return{error:"Trop de tentatives, r\xE9essayez dans une minute."};if(e.t==="resume"){let o=Q.accountFromToken(e.token);return o?{id:o,token:e.token}:{error:"Session expir\xE9e, reconnectez-vous.",clearToken:!0}}let s=typeof e.u=="string"?e.u.trim():"",n=typeof e.p=="string"?e.p:"";if(!Qf.test(s))return{error:"Nom : 3 \xE0 16 caract\xE8res (lettres, chiffres, - et _)."};if(n.length<6||n.length>64)return{error:"Mot de passe : 6 \xE0 64 caract\xE8res."};if(e.t==="register"){if(Ql(Vf,t,Jf,36e5))return{error:"Trop de cr\xE9ations de compte depuis cette adresse."};if(Q.getAccountByName(s))return{error:"Ce nom est d\xE9j\xE0 pris."};let o=Xn.randomBytes(16).toString("hex"),l=await Zl(n,o),c=typeof e.c=="string"&&Object.hasOwn(v.CLASSES,e.c)?e.c:v.DEFAULT_CLASS,u;try{u=Q.createAccount(s,l,o,c)}catch{return{error:"Ce nom est d\xE9j\xE0 pris."}}return{id:u,token:Q.createSession(u)}}let i=Q.getAccountByName(s),a=await Zl(n,i?i.salt:"00".repeat(16));return!i||!Xn.timingSafeEqual(A.from(a,"hex"),A.from(i.pass_hash,"hex"))?{error:"Nom ou mot de passe incorrect."}:{id:i.id,token:Q.createSession(i.id)}}function ec(r,e,t,s,n=""){let i=X[s]||X.pve;if(s==="story"&&(i=null),i&&i.players.size>=ne.MAX_PLAYERS&&!i.players.has(e)){se(r.ws,{t:"authfail",m:"Le serveur est plein, r\xE9essayez plus tard."});return}let a=sc(e);a&&(se(a.ws,{t:"kicked",m:"Connexion ouverte depuis un autre endroit."}),as(a),a.ws.close(4001,"autre connexion"));let o=Q.banInfo(e);if(o&&o.banned){se(r.ws,{t:"authfail",m:"Ce compte est banni"+(o.ban_reason?" : "+o.ban_reason:".")});return}let l=Q.loadPlayerRow(e);if(!l){se(r.ws,{t:"authfail",m:"Compte introuvable."});return}let c=null;try{if(c=new jf(l,u=>se(r.ws,u)),c.migrateWeapons(),c.ws=r.ws,r.player=c,Q.touchLogin(e),s==="story"){let u=n.length>=3?Qn.get(n):null;if(n.length>=3&&u){if(u.players.size>=4)throw new Error("Cette salle est pleine (4 joueurs maximum).");let d=u.takenClasses(c);if(c.story.cls&&d.includes(c.story.cls)){let f=!1;for(let h=0;h<3&&!f;h++){let m=h===c.slotCur?null:c.slots[h];h!==c.slotCur&&(!m||!m.cls||!d.includes(m.cls))&&(c.slots[c.slotCur]=c.story,c.slotCur=h,c.loadStory(m||{}),c.slots[h]=c.story,f=!0,c.legacyNote=`Ta classe \xE9tait d\xE9j\xE0 prise dans la salle : sauvegarde ${h+1} utilis\xE9e \xE0 la place.`)}if(!f)throw new Error("Toutes tes sauvegardes ont une classe d\xE9j\xE0 prise dans cette salle. Supprime-en une ou change de salle.")}i=u}else n.length>=3?(i=new Jl(c,{multi:!0,code:n}),Qn.set(n,i)):i=new Jl(c);Ge.set(e,i)}i.addPlayer(c),se(r.ws,{t:"hello",token:t,cfg:Yf,me:c.me(),items:c.clientItems(),cap:ne.INVENTORY_SIZE,mail:Q.takeMail(e),nextReward:ls.nextRewardAt(),keys:c.keybinds,mode:i.mode,arena:i.R,obs:i.obs.map(u=>[u.x,u.y,u.r,u.h,u.k]),city:i.mode==="story"?zn().CITY:void 0}),c.legacyNote&&(se(r.ws,{t:"note",m:c.legacyNote}),c.legacyNote=""),i.mode!=="story"&&i.system(`${c.name} a rejoint l'ar\xE8ne.`)}catch(u){if(console.error(`ERREUR pendant l'entr\xE9e dans le monde du compte n\xB0${e} :`,u),c&&i&&i.players.get(e)===c)try{as(c)}catch{}r.player=null,se(r.ws,{t:"authfail",m:`Erreur du serveur pendant la connexion (${u&&u.message?u.message:u}). Regardez la fen\xEAtre noire du serveur.`})}}var tc=new Map;function em(r){let e=tc.get(r);if(e&&Date.now()-e.at<5e3)return e.rows;let t=r==="monsters"?Q.monsterBoard(20):Q.leaderboard(r,20);return tc.set(r,{at:Date.now(),rows:t}),t}function tm(r,e){let t=r.player,s=t.world;if(typeof e.t=="string"&&e.t.startsWith("admin_"))return $f.handle(t,e,()=>[...X.pve.players.values(),...X.pvp.players.values()]);switch(e.t){case"mel":return s.mode!=="story"?void 0:(Number.isFinite(e.a)&&(t.aim=e.a),Number.isFinite(e.tg)&&e.tg>0&&e.tk==="m"&&(t.tgId=e.tg,t.tgKind="m",t.tgAt=Date.now()),s.melee(t,e.h===1));case"ult":return s.mode==="story"?s.ultimate(t):void 0;case"sitem":return s.mode==="story"?s.marketBuy(t,String(e.id)):void 0;case"sdiff":return s.mode==="story"?s.setDifficulty(t,e.d|0):void 0;case"sfast":return s.mode==="story"?s.fastTravel(t,e.i|0):void 0;case"smk":return s.mode==="story"?s.cycleMount(t):void 0;case"smount":return s.mode==="story"?s.toggleMount(t):void 0;case"sbuy":return s.mode==="story"?s.shopBuy(t,e.k):void 0;case"gtest":w.env.EA_TEST&&s.mode==="story"&&(t.story.gold=1e3,s.sendStory(t));return;case"stest":w.env.EA_TEST&&s.mode==="story"&&(t.story.stage=e.stage|0||1,t.story.mi=e.mi|0,t.story.lvl=e.lvl|0||1,s.sendStory(t,!0));return;case"mtest":if(w.env.EA_TEST&&s.mode==="story"&&Me().MONSTERS[e.k]){let n=s.spawnMonster(e.k,e.lvl|0||5,t.x+150,t.y);n.target=t,n.phase=0}return;case"htest":w.env.EA_TEST&&s.mode==="story"&&t.alive&&(t.hp=t.maxHp,t.dirty=!0,t.meDirty=!0);return;case"motest":w.env.EA_TEST&&s.mode==="story"&&(t.story.mount=1,t.story.mo=["wolf","golem"],t.story.mk=e.k||"kitsune",t.riding&&(t.rideKind=t.story.mk,t.dirty=!0));return;case"ctest":w.env.EA_TEST&&s.mode==="story"&&(s.pendingChoice={gm:150,mxp:60,title:"Test"},s.offerChoice(t));return;case"sdash":return s.mode==="story"?s.shadowStep(t):void 0;case"ktest":if(w.env.EA_TEST&&s.mode==="story")for(let n of[...s.monsters.values()])n.dead||s.killMonster(n,t);return;case"tptest":w.env.EA_TEST&&s.mode==="story"&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&(t.x=e.x,t.y=e.y);return;case"stree":return s.mode==="story"&&typeof e.id=="string"?s.buyTree(t,e.id.slice(0,16),e.n):void 0;case"strespec":return s.mode==="story"?s.respecTree(t):void 0;case"ssave":try{t.save()}catch(n){console.error(n)}return;case"sslot":return s.mode==="story"?s.switchSlot(t,e.i|0):void 0;case"sreset":return s.mode==="story"?s.resetStory(t):void 0;case"sresetc":if(s.mode==="story"&&typeof e.k=="string"){s.resetStory(t);s.chooseClass(t,e.k.slice(0,12))}return;case"sprops":return s.mode==="story"?s.addProps(e.o,e.f===1):void 0;case"sroofs":return s.mode==="story"?s.addRoofs(e.o,e.f===1):void 0;case"dlgend":t&&(t.talkT=0,s.mode==="story"&&s.offerChoice&&s.offerChoice(t));return;case"schoice":return s.mode==="story"?s.takeChoice(t,e.k|0):void 0;case"talk":return s.mode==="story"&&typeof e.n=="string"?s.talk(t,e.n.slice(0,20)):void 0;case"scls":return s.mode==="story"&&typeof e.k=="string"?s.chooseClass(t,e.k.slice(0,12)):void 0;case"leave":return as(t),r.player=null,r.pending={id:t.id,token:r.token},se(r.ws,{...Zn(),sy:{lvl:t.story.lvl,stage:t.story.stage,wpn:t.story.wpn}});case"in":return s.setInput(t,e);case"sk":{let n=Math.floor(Number(e.i));n>=0&&n<v.SLOT_UNLOCK.length&&s.castSkill(t,n,e.d);return}case"dodge":return s.dodge(t);case"parry":return s.parry(t);case"charge":return e.c===!0?s.cancelCharge(t):s.charge(t,e.on===!0);case"reload":return s.startReload(t);case"pot":return s.usePotion(t);case"cons":return s.useConsumable(t,e.id);case"chat":{if(typeof e.m!="string")return;let n=e.m.replace(/[\u0000-\u001f\u007f<>]/g,"").trim().slice(0,120),i=Date.now();return!n||i-t.lastChat<1e3?void 0:(t.lastChat=i,s.broadcast({t:"chat",n:t.name,m:n}))}case"lb":{let n=["level","power","pvp","monsters"].includes(e.k)?e.k:"level";return t.send({t:"lb",k:n,rows:em(n),me:{rank:Q.rankOf(n,t.id),id:t.id},next:ls.nextRewardAt()})}case"skin":{let n=Number(e.s);if(!Number.isInteger(n)||n<0||n>v.SKIN_COUNT)return;if(t.level<(v.SKIN_UNLOCK[n]||1))return t.send({t:"note",m:`Cette apparence se d\xE9bloque au niveau ${v.SKIN_UNLOCK[n]}.`});t.skin=n,t.dirty=!0,t.meDirty=!0;return}case"smreq":{if(t.level<v.CUSTOM_MODEL_UNLOCK)return se(r.ws,{t:"smerr",m:`Le mod\xE8le 3D personnalis\xE9 se d\xE9bloque au niveau ${v.CUSTOM_MODEL_UNLOCK}.`});let n=is.request(t,e);return n.err?se(r.ws,{t:"smerr",m:n.err}):n.ticket?se(r.ws,{t:"smticket",k:n.ticket}):(t.meDirty=!0,se(r.ws,{t:"smok"}))}case"smclear":{t.smHash="",t.dirty=!0,t.meDirty=!0;return}case"skc":{let n=Number(e.c);if(!Number.isInteger(n)||n<0||n>v.SKIN_COLOR_COUNT)return;t.skinColor=n,t.dirty=!0,t.meDirty=!0;return}default:return Xl.ACTIONS.has(e.t)?Xl.handle(t,e,()=>[...X.pve.players.values(),...X.pvp.players.values()]):Vl.ACTIONS.has(e.t)?Vl.handle(t,e,()=>[...X.pve.players.values(),...X.pvp.players.values()]):Wl.ACTIONS.has(e.t)?Wl.handle(t,e):Gl.ACTIONS.has(e.t)?Gl.handle(t,e,s):Yl.ACTIONS.has(e.t)?Yl.handle(t,e):void 0}}fr.on("connection",(r,e)=>{let t=ne.TRUST_PROXY&&e.headers["x-forwarded-for"],s=(t?String(t).split(",")[0].trim():e.socket.remoteAddress)||"inconnu",n={ws:r,ip:s,player:null,busy:!1,tokens:150,last:Date.now(),dropped:0};r.isAlive=!0,r.on("pong",()=>{r.isAlive=!0}),r.on("error",()=>{}),r.on("message",async(i,a)=>{if(a)return;let o=Date.now();if(n.tokens=Math.min(150,n.tokens+(o-n.last)/1e3*100),n.last=o,n.tokens<1){++n.dropped>500&&r.terminate();return}n.tokens--;let l;try{l=JSON.parse(i.toString())}catch{return}if(!(!l||typeof l!="object"||typeof l.t!="string"))try{if(n.player){if(n.player.world.players.get(n.player.id)!==n.player)return;tm(n,l);return}if(l.t==="join"&&n.pending){let{id:c,token:u}=n.pending,d=l.mode==="pvp"?"pvp":l.mode==="story"?"story":"pve";n.pending=null,ec(n,c,u,d,typeof l.room=="string"?l.room.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8):"");return}if(l.t==="lobby")return se(r,Zn());if(l.t!=="login"&&l.t!=="register"&&l.t!=="resume"||n.busy)return;n.busy=!0;try{let c=await Zf(n,l);if(c.error)return se(r,{t:"authfail",m:c.error,clear:!!c.clearToken});if(r.readyState!==1)return;if(l.lobby===!0){n.pending={id:c.id,token:c.token},n.token=c.token;let u={};try{let d=Q.loadPlayerRow(c.id),f=d&&d.row.story;f&&(u={lvl:f.lvl||1,stage:f.stage||1,wpn:f.wpn||"sword"})}catch{}se(r,{...Zn(),token:c.token,sy:u});return}ec(n,c.id,c.token,"pve")}finally{n.busy=!1}}catch(c){console.error("Erreur de traitement du message",l.t,c),!n.player&&(l.t==="login"||l.t==="register"||l.t==="resume")&&se(r,{t:"authfail",m:`Erreur du serveur pendant la connexion (${c&&c.message?c.message:c}). Regardez la fen\xEAtre noire du serveur.`})}}),r.on("close",()=>{let i=n.player;os||i&&i.world.players.get(i.id)===i&&as(i)})});var rm=S(()=>{for(let r of fr.clients){if(r.isAlive===!1){r.terminate();continue}r.isAlive=!1;try{r.ping()}catch{}}},2e4);S(()=>{let r=new Set;for(let e of cs)for(let t of e.players.values())t.smHash&&r.add(t.smHash);is.prune(r)},6e4);var sm=1e3/ne.TICK_RATE,rc=w.hrtime.bigint(),nm=S(()=>{let r=w.hrtime.bigint(),e=Math.min(.1,Number(r-rc)/1e9);rc=r;for(let t of cs)try{t.tick(e)}catch(s){console.error("Erreur dans la boucle de jeu",s)}},sm),im=S(()=>{try{Q.purgeSessions(),ls.check(ei)}catch(r){console.error("Erreur de maintenance",r)}try{Q.backupIfDue()}catch(r){console.error("Erreur de copie de s\xE9curit\xE9",r)}},3e4);ls.check(ei);try{let r=Q.backupIfDue();r&&console.log("Copie de s\xE9curit\xE9 cr\xE9\xE9e :",r)}catch(r){console.error("Copie de s\xE9curit\xE9 impossible",r)}function nc(r){throw r&&r.code==="EADDRINUSE"&&(console.error(`
+`),w.exit(1));var Pf=(Ai(),de(Si)),Bf=(Xt(),de(Vt)),xt=kt(),Xn=(Nt(),de(Ot)),Uf=(oa(),de(aa)),{WebSocketServer:qf}=(wa(),de(ba)),Jn=Na(),ne=we(),v=Me(),Q=Je(),{Player:jf}=Co(),{World:zl,MONSTER_KEYS:Ff}=An(),Yl=fl(),Gl=ar(),Wl=Vs(),jp=Qe(),$f=gl(),Vl=bn(),Xl=Mn(),ls=wl(),Hf=Uf.promisify(Xn.scrypt),X={pve:new zl("pve"),pvp:new zl("pvp")},{StoryWorld:Jl}=Cl(),Ge=new Map,Qn=new Map,Fp=X.pve,Kf=Object.values(X),cs={[Symbol.iterator]:function*(){yield*Kf,yield*new Set(Ge.values())}},is=Hl(),ei={players:{get:r=>X.pve.players.get(r)||X.pvp.players.get(r)||Ge.get(r)&&Ge.get(r).players.get(r),get size(){return X.pve.players.size+X.pvp.players.size+Ge.size}},system(r){for(let e of cs)e.system(r)}},sc=r=>X.pve.players.get(r)||X.pvp.players.get(r)||Ge.get(r)&&Ge.get(r).players.get(r)||null,Zn=()=>({t:"lobby",pve:X.pve.players.size,pvp:X.pvp.players.size,story:Ge.size,max:ne.MAX_PLAYERS});function as(r){let e=r.world;e.removePlayer(r),e.mode==="story"?(Ge.delete(r.id),e.multi&&!e.players.size&&Qn.delete(e.code)):e.system(`${r.name} a quitt\xE9 l'ar\xE8ne.`)}var $p=xt.join("/server","..","public"),zf=xt.join("/server","..","site"),Yf={arena:ne.ARENA_RADIUS,safe:ne.SAFE_RADIUS,view:ne.VIEW_RADIUS,tick:ne.TICK_RATE,rarities:v.RARITIES.map(({key:r,name:e,color:t,mult:s})=>({key:r,name:e,color:t,mult:s})),slots:v.EQUIP_SLOTS,slotLabels:v.SLOT_LABELS,itemTypes:Object.fromEntries(Object.entries(v.ITEM_TYPES).filter(([r])=>r!=="sword").map(([r,e])=>[r,{slot:e.slot,name:e.name}])),weaponIds:v.WEAPON_IDS,weapons:v.WEAPONS,skillDefs:v.SKILL_DEFS,slotUnlock:v.SLOT_UNLOCK,maxRank:v.MAX_SKILL_RANK,skillTiers:v.SKILL_TIERS,tierNames:v.TIER_NAMES,weaponAffinity:v.WEAPON_AFFINITY,weaponUnlock:v.WEAPON_UNLOCK,skinUnlock:v.SKIN_UNLOCK,customUnlock:v.CUSTOM_MODEL_UNLOCK,elementUnlock:v.ELEMENT_UNLOCK,elementUnlocks:v.ELEMENT_UNLOCKS,abilityUnlock:v.ABILITY_UNLOCK,consumableUnlock:v.CONSUMABLE_UNLOCK,treeTierLevel:v.TREE_TIER_LEVEL,consumables:Object.fromEntries(v.CONSUMABLE_IDS.map(r=>[r,{name:v.CONSUMABLES[r].name}])),classes:v.CLASS_IDS.map(r=>{let e=v.CLASSES[r];return{id:r,name:e.name,role:e.role,color:e.color,desc:e.desc,mods:e.mods,weapons:e.weapons,kit:e.kit,skillMods:e.skillMods,passive:e.passive,starter:e.starter}}),monsters:Ff.map(r=>({k:r,name:v.MONSTERS[r].name,tier:v.MONSTERS[r].tier,r:v.MONSTERS[r].r,base:v.MONSTERS[r].base||r})),maxUp:v.MAX_UPGRADE,dodge:v.DODGE,potion:v.POTION,parry:v.PARRY,combo:v.COMBO,charge:v.CHARGE,speed:v.PLAYER_SPEED,pr:v.PLAYER_RADIUS,specials:Object.fromEntries(Object.entries(v.SPECIALS).map(([r,e])=>[r,{name:e.name,desc:e.desc("{v}")}])),weaponMods:Object.fromEntries(v.WEAPON_MOD_IDS.map(r=>[r,v.WEAPON_MODS[r]])),weaponModMax:v.WEAPON_MOD_MAX,elements:Object.fromEntries(v.ELEMENT_IDS.map(r=>[r,{...v.ELEMENTS[r],lines:Array.from({length:v.ELEMENT_MAX_RANK},(e,t)=>v.elementLines(r,t+1))}])),elementMax:v.ELEMENT_MAX_RANK,elementMilestones:v.ELEMENT_MILESTONES,statDefs:v.STAT_DEFS,statIds:v.STAT_IDS,statMax:v.STAT_MAX,statPerLevel:v.STAT_PER_LEVEL,tree:{branches:v.TREE_BRANCHES,gates:v.TREE_GATES,nodes:v.TREE},itemTypeIds:v.ITEM_TYPE_IDS,newbie:ne.NEWBIE_LEVEL,pvpMult:ne.PVP_DAMAGE_MULT},Gf={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".ico":"image/x-icon",".json":"application/json",".zip":"application/zip",".exe":"application/octet-stream",".pck":"application/octet-stream",".txt":"text/plain; charset=utf-8"},us=Pf.createServer((r,e)=>{try{let t=new URL(r.url,"http://localhost");if(t.pathname==="/health")return e.writeHead(200,{"Content-Type":"application/json"}),e.end(JSON.stringify({ok:!0,players:ei.players.size,pve:X.pve.players.size,pvp:X.pvp.players.size,monsters:X.pve.monsters.size}));if(t.pathname.startsWith("/skinmodel/")){let a=t.pathname.slice(11);return r.method==="POST"?is.receive(r,e,a,sc):is.serve(e,a)}let s=decodeURIComponent(t.pathname),n=zf;if(s==="/")s="/index.html";else if(s==="/web"||s==="/web/")return e.writeHead(302,{Location:"/"}),e.end();let i=xt.normalize(xt.join(n,s));if(!i.startsWith(n+xt.sep))return e.writeHead(403),e.end("Interdit");Bf.readFile(i,(a,o)=>{if(a)return e.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"}),e.end("Page introuvable");e.writeHead(200,{"Content-Type":Gf[xt.extname(i)]||"application/octet-stream","Cache-Control":"no-cache",...i.endsWith(".zip")||i.endsWith(".exe")||i.endsWith(".gz")?{"Content-Disposition":'attachment; filename="'+xt.basename(i)+'"'}:{},"X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"}),e.end(o)})}catch{e.writeHead(400),e.end("Requ\xEAte invalide")}}),fr=new qf({server:us,maxPayload:ne.MAX_PAYLOAD}),Wf=new Map,Vf=new Map,Xf=Number(w.env.EA_AUTH_LIMIT||12),Jf=Number(w.env.EA_REG_LIMIT||8);function Ql(r,e,t,s){let n=Date.now(),i=r.get(e);return(!i||i.reset<n)&&(i={n:0,reset:n+s},r.set(e,i)),i.n++,i.n>t}function se(r,e){if(r.readyState!==1)return;let t=e.t==="s"?3e5:3e6;r.bufferedAmount>t||r.send(JSON.stringify(e))}var Qf=/^[A-Za-z0-9_-]{3,16}$/;async function Zl(r,e){return(await Hf(r,A.from(e,"hex"),64)).toString("hex")}async function Zf(r,e){let t=r.ip;if(Ql(Wf,t,Xf,6e4))return{error:"Trop de tentatives, r\xE9essayez dans une minute."};if(e.t==="resume"){let o=Q.accountFromToken(e.token);return o?{id:o,token:e.token}:{error:"Session expir\xE9e, reconnectez-vous.",clearToken:!0}}let s=typeof e.u=="string"?e.u.trim():"",n=typeof e.p=="string"?e.p:"";if(!Qf.test(s))return{error:"Nom : 3 \xE0 16 caract\xE8res (lettres, chiffres, - et _)."};if(n.length<6||n.length>64)return{error:"Mot de passe : 6 \xE0 64 caract\xE8res."};if(e.t==="register"){if(Ql(Vf,t,Jf,36e5))return{error:"Trop de cr\xE9ations de compte depuis cette adresse."};if(Q.getAccountByName(s))return{error:"Ce nom est d\xE9j\xE0 pris."};let o=Xn.randomBytes(16).toString("hex"),l=await Zl(n,o),c=typeof e.c=="string"&&Object.hasOwn(v.CLASSES,e.c)?e.c:v.DEFAULT_CLASS,u;try{u=Q.createAccount(s,l,o,c)}catch{return{error:"Ce nom est d\xE9j\xE0 pris."}}return{id:u,token:Q.createSession(u)}}let i=Q.getAccountByName(s),a=await Zl(n,i?i.salt:"00".repeat(16));return!i||!Xn.timingSafeEqual(A.from(a,"hex"),A.from(i.pass_hash,"hex"))?{error:"Nom ou mot de passe incorrect."}:{id:i.id,token:Q.createSession(i.id)}}function ec(r,e,t,s,n=""){let i=X[s]||X.pve;if(s==="story"&&(i=null),i&&i.players.size>=ne.MAX_PLAYERS&&!i.players.has(e)){se(r.ws,{t:"authfail",m:"Le serveur est plein, r\xE9essayez plus tard."});return}let a=sc(e);a&&(se(a.ws,{t:"kicked",m:"Connexion ouverte depuis un autre endroit."}),as(a),a.ws.close(4001,"autre connexion"));let o=Q.banInfo(e);if(o&&o.banned){se(r.ws,{t:"authfail",m:"Ce compte est banni"+(o.ban_reason?" : "+o.ban_reason:".")});return}let l=Q.loadPlayerRow(e);if(!l){se(r.ws,{t:"authfail",m:"Compte introuvable."});return}let c=null;try{if(c=new jf(l,u=>se(r.ws,u)),c.migrateWeapons(),c.ws=r.ws,r.player=c,Q.touchLogin(e),s==="story"){let u=n.length>=3?Qn.get(n):null;if(n.length>=3&&u){if(u.players.size>=4)throw new Error("Cette salle est pleine (4 joueurs maximum).");let d=u.takenClasses(c);if(c.story.cls&&d.includes(c.story.cls)){let f=!1;for(let h=0;h<3&&!f;h++){let m=h===c.slotCur?null:c.slots[h];h!==c.slotCur&&(!m||!m.cls||!d.includes(m.cls))&&(c.slots[c.slotCur]=c.story,c.slotCur=h,c.loadStory(m||{}),c.slots[h]=c.story,f=!0,c.legacyNote=`Ta classe \xE9tait d\xE9j\xE0 prise dans la salle : sauvegarde ${h+1} utilis\xE9e \xE0 la place.`)}if(!f)throw new Error("Toutes tes sauvegardes ont une classe d\xE9j\xE0 prise dans cette salle. Supprime-en une ou change de salle.")}i=u}else n.length>=3?(i=new Jl(c,{multi:!0,code:n}),Qn.set(n,i)):i=new Jl(c);Ge.set(e,i)}i.addPlayer(c),se(r.ws,{t:"hello",token:t,cfg:Yf,me:c.me(),items:c.clientItems(),cap:ne.INVENTORY_SIZE,mail:Q.takeMail(e),nextReward:ls.nextRewardAt(),keys:c.keybinds,mode:i.mode,arena:i.R,obs:i.obs.map(u=>[u.x,u.y,u.r,u.h,u.k]),city:i.mode==="story"?zn().CITY:void 0}),c.legacyNote&&(se(r.ws,{t:"note",m:c.legacyNote}),c.legacyNote=""),i.mode!=="story"&&i.system(`${c.name} a rejoint l'ar\xE8ne.`)}catch(u){if(console.error(`ERREUR pendant l'entr\xE9e dans le monde du compte n\xB0${e} :`,u),c&&i&&i.players.get(e)===c)try{as(c)}catch{}r.player=null,se(r.ws,{t:"authfail",m:`Erreur du serveur pendant la connexion (${u&&u.message?u.message:u}). Regardez la fen\xEAtre noire du serveur.`})}}var tc=new Map;function em(r){let e=tc.get(r);if(e&&Date.now()-e.at<5e3)return e.rows;let t=r==="monsters"?Q.monsterBoard(20):Q.leaderboard(r,20);return tc.set(r,{at:Date.now(),rows:t}),t}function tm(r,e){let t=r.player,s=t.world;if(typeof e.t=="string"&&e.t.startsWith("admin_"))return $f.handle(t,e,()=>[...X.pve.players.values(),...X.pvp.players.values()]);if(s.mode==="story"&&["element","elup","equip","unequip","equipbest","sell","sellall","salvage","upgrade","reforge","wmod","wpick","learn","stat","respec","class","quote","shop","buy","buystock","shopreroll","buyback","trade_req","trade_accept","trade_decline","trade_add","trade_remove","trade_gold","trade_ok","trade_cancel","charge","claimq"].includes(e.t))return;switch(e.t){case"mel":return s.mode!=="story"?void 0:(Number.isFinite(e.a)&&(t.aim=e.a),Number.isFinite(e.tg)&&e.tg>0&&e.tk==="m"&&(t.tgId=e.tg,t.tgKind="m",t.tgAt=Date.now()),s.melee(t,e.h===1));case"ult":return s.mode==="story"?s.ultimate(t):void 0;case"sitem":return s.mode==="story"?s.marketBuy(t,String(e.id)):void 0;case"sdiff":return s.mode==="story"?s.setDifficulty(t,e.d|0):void 0;case"sfast":return s.mode==="story"?s.fastTravel(t,e.i|0):void 0;case"smk":return s.mode==="story"?s.cycleMount(t):void 0;case"smount":return s.mode==="story"?s.toggleMount(t):void 0;case"sbuy":return s.mode==="story"?s.shopBuy(t,e.k):void 0;case"gtest":w.env.EA_TEST&&s.mode==="story"&&(t.story.gold=1e3,s.sendStory(t));return;case"stest":w.env.EA_TEST&&s.mode==="story"&&(t.story.stage=e.stage|0||1,t.story.mi=e.mi|0,t.story.lvl=e.lvl|0||1,s.sendStory(t,!0));return;case"mtest":if(w.env.EA_TEST&&s.mode==="story"&&Me().MONSTERS[e.k]){let n=s.spawnMonster(e.k,e.lvl|0||5,t.x+150,t.y);n.target=t,n.phase=0}return;case"htest":w.env.EA_TEST&&s.mode==="story"&&t.alive&&(t.hp=t.maxHp,t.dirty=!0,t.meDirty=!0);return;case"motest":w.env.EA_TEST&&s.mode==="story"&&(t.story.mount=1,t.story.mo=["wolf","golem"],t.story.mk=e.k||"kitsune",t.riding&&(t.rideKind=t.story.mk,t.dirty=!0));return;case"ctest":w.env.EA_TEST&&s.mode==="story"&&(s.pendingChoice={gm:150,mxp:60,title:"Test"},s.offerChoice(t));return;case"sdash":return s.mode==="story"?s.shadowStep(t):void 0;case"ktest":if(w.env.EA_TEST&&s.mode==="story")for(let n of[...s.monsters.values()])n.dead||s.killMonster(n,t);return;case"tptest":w.env.EA_TEST&&s.mode==="story"&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&(t.x=e.x,t.y=e.y);return;case"stree":return s.mode==="story"&&typeof e.id=="string"?s.buyTree(t,e.id.slice(0,16),e.n):void 0;case"strespec":return s.mode==="story"?s.respecTree(t):void 0;case"ssave":try{t.save()}catch(n){console.error(n)}return;case"sslot":return s.mode==="story"?s.switchSlot(t,e.i|0):void 0;case"sreset":return s.mode==="story"?s.resetStory(t):void 0;case"sresetc":if(s.mode==="story"&&typeof e.k=="string"){s.resetStory(t);s.chooseClass(t,e.k.slice(0,12))}return;case"sprops":return s.mode==="story"?s.addProps(e.o,e.f===1):void 0;case"sroofs":return s.mode==="story"?s.addRoofs(e.o,e.f===1):void 0;case"dlgend":t&&(t.talkT=0,s.mode==="story"&&s.offerChoice&&s.offerChoice(t));return;case"schoice":return s.mode==="story"?s.takeChoice(t,e.k|0):void 0;case"talk":return s.mode==="story"&&typeof e.n=="string"?s.talk(t,e.n.slice(0,20)):void 0;case"scls":return s.mode==="story"&&typeof e.k=="string"?s.chooseClass(t,e.k.slice(0,12)):void 0;case"leave":return as(t),r.player=null,r.pending={id:t.id,token:r.token},se(r.ws,{...Zn(),sy:{lvl:t.story.lvl,stage:t.story.stage,wpn:t.story.wpn}});case"in":return s.setInput(t,e);case"sk":{let n=Math.floor(Number(e.i));n>=0&&n<v.SLOT_UNLOCK.length&&s.castSkill(t,n,e.d);return}case"dodge":return s.dodge(t);case"parry":return s.parry(t);case"charge":return e.c===!0?s.cancelCharge(t):s.charge(t,e.on===!0);case"reload":return s.startReload(t);case"pot":return s.usePotion(t);case"cons":return s.useConsumable(t,e.id);case"chat":{if(typeof e.m!="string")return;let n=e.m.replace(/[\u0000-\u001f\u007f<>]/g,"").trim().slice(0,120),i=Date.now();return!n||i-t.lastChat<1e3?void 0:(t.lastChat=i,s.broadcast({t:"chat",n:t.name,m:n}))}case"lb":{let n=["level","power","pvp","monsters"].includes(e.k)?e.k:"level";return t.send({t:"lb",k:n,rows:em(n),me:{rank:Q.rankOf(n,t.id),id:t.id},next:ls.nextRewardAt()})}case"skin":{let n=Number(e.s);if(!Number.isInteger(n)||n<0||n>v.SKIN_COUNT)return;if(t.level<(v.SKIN_UNLOCK[n]||1))return t.send({t:"note",m:`Cette apparence se d\xE9bloque au niveau ${v.SKIN_UNLOCK[n]}.`});t.skin=n,t.dirty=!0,t.meDirty=!0;return}case"smreq":{if(t.level<v.CUSTOM_MODEL_UNLOCK)return se(r.ws,{t:"smerr",m:`Le mod\xE8le 3D personnalis\xE9 se d\xE9bloque au niveau ${v.CUSTOM_MODEL_UNLOCK}.`});let n=is.request(t,e);return n.err?se(r.ws,{t:"smerr",m:n.err}):n.ticket?se(r.ws,{t:"smticket",k:n.ticket}):(t.meDirty=!0,se(r.ws,{t:"smok"}))}case"smclear":{t.smHash="",t.dirty=!0,t.meDirty=!0;return}case"skc":{let n=Number(e.c);if(!Number.isInteger(n)||n<0||n>v.SKIN_COLOR_COUNT)return;t.skinColor=n,t.dirty=!0,t.meDirty=!0;return}default:return Xl.ACTIONS.has(e.t)?Xl.handle(t,e,()=>[...X.pve.players.values(),...X.pvp.players.values()]):Vl.ACTIONS.has(e.t)?Vl.handle(t,e,()=>[...X.pve.players.values(),...X.pvp.players.values()]):Wl.ACTIONS.has(e.t)?Wl.handle(t,e):Gl.ACTIONS.has(e.t)?Gl.handle(t,e,s):Yl.ACTIONS.has(e.t)?Yl.handle(t,e):void 0}}fr.on("connection",(r,e)=>{let t=ne.TRUST_PROXY&&e.headers["x-forwarded-for"],s=(t?String(t).split(",")[0].trim():e.socket.remoteAddress)||"inconnu",n={ws:r,ip:s,player:null,busy:!1,tokens:150,last:Date.now(),dropped:0};r.isAlive=!0,r.on("pong",()=>{r.isAlive=!0}),r.on("error",()=>{}),r.on("message",async(i,a)=>{if(a)return;let o=Date.now();if(n.tokens=Math.min(150,n.tokens+(o-n.last)/1e3*100),n.last=o,n.tokens<1){++n.dropped>500&&r.terminate();return}n.tokens--;let l;try{l=JSON.parse(i.toString())}catch{return}if(!(!l||typeof l!="object"||typeof l.t!="string"))try{if(n.player){if(n.player.world.players.get(n.player.id)!==n.player)return;tm(n,l);return}if(l.t==="join"&&n.pending){let{id:c,token:u}=n.pending,d=l.mode==="pvp"?"pvp":l.mode==="story"?"story":"pve";n.pending=null,ec(n,c,u,d,typeof l.room=="string"?l.room.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8):"");return}if(l.t==="lobby")return se(r,Zn());if(l.t!=="login"&&l.t!=="register"&&l.t!=="resume"||n.busy)return;n.busy=!0;try{let c=await Zf(n,l);if(c.error)return se(r,{t:"authfail",m:c.error,clear:!!c.clearToken});if(r.readyState!==1)return;if(l.lobby===!0){n.pending={id:c.id,token:c.token},n.token=c.token;let u={};try{let d=Q.loadPlayerRow(c.id),f=d&&d.row.story;f&&(u={lvl:f.lvl||1,stage:f.stage||1,wpn:f.wpn||"sword"})}catch{}se(r,{...Zn(),token:c.token,sy:u});return}ec(n,c.id,c.token,"pve")}finally{n.busy=!1}}catch(c){console.error("Erreur de traitement du message",l.t,c),!n.player&&(l.t==="login"||l.t==="register"||l.t==="resume")&&se(r,{t:"authfail",m:`Erreur du serveur pendant la connexion (${c&&c.message?c.message:c}). Regardez la fen\xEAtre noire du serveur.`})}}),r.on("close",()=>{let i=n.player;os||i&&i.world.players.get(i.id)===i&&as(i)})});var rm=S(()=>{for(let r of fr.clients){if(r.isAlive===!1){r.terminate();continue}r.isAlive=!1;try{r.ping()}catch{}}},2e4);S(()=>{let r=new Set;for(let e of cs)for(let t of e.players.values())t.smHash&&r.add(t.smHash);is.prune(r)},6e4);var sm=1e3/ne.TICK_RATE,rc=w.hrtime.bigint(),nm=S(()=>{let r=w.hrtime.bigint(),e=Math.min(.1,Number(r-rc)/1e9);rc=r;for(let t of cs)try{t.tick(e)}catch(s){console.error("Erreur dans la boucle de jeu",s)}},sm),im=S(()=>{try{Q.purgeSessions(),ls.check(ei)}catch(r){console.error("Erreur de maintenance",r)}try{Q.backupIfDue()}catch(r){console.error("Erreur de copie de s\xE9curit\xE9",r)}},3e4);ls.check(ei);try{let r=Q.backupIfDue();r&&console.log("Copie de s\xE9curit\xE9 cr\xE9\xE9e :",r)}catch(r){console.error("Copie de s\xE9curit\xE9 impossible",r)}function nc(r){throw r&&r.code==="EADDRINUSE"&&(console.error(`
   ATTENTION : le port ${ne.PORT} est d\xE9j\xE0 utilis\xE9.
   Le jeu tourne probablement d\xE9j\xE0 dans une AUTRE fen\xEAtre noire (ancienne version).
   Fermez cette autre fen\xEAtre (ou faites Ctrl + C dedans), puis relancez start-game.bat.
