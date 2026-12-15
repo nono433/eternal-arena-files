@@ -928,6 +928,109 @@ const MONSTERS = {
       ] },
     ],
   },
+  // ===================== Chapitres 3 \u00e0 5 : nouveaux ennemis et Gardiens =====================
+  s_onryo: {
+    name: 'Onry\u014d', tier: 'normal', story: true, hpM: 0.35, atkM: 1.05, defM: 0.4, speed: 200, r: 20, aggro: 2000, dodger: 0.3, ghost: true,
+    xpM: 1.6, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'grasp', shape: 'cone', range: 80, arc: 100, wind: 0.45, rec: 0.4, cd: 2.0, mult: 1.0 },
+      { id: 'glide', shape: 'lunge', range: 420, minRange: 140, wind: 0.5, rec: 0.6, cd: 4.5, mult: 1.4, dist: 360, dur: 0.3 },
+      { id: 'wail',  shape: 'circle', radius: 150, range: 110, wind: 0.6, rec: 0.8, cd: 7, mult: 1.5, danger: true },
+    ],
+  },
+  s_armure: {
+    name: 'Armure poss\u00e9d\u00e9e', tier: 'elite', story: true, hpM: 1.5, atkM: 1.6, defM: 2.2, speed: 135, r: 32, aggro: 2000,
+    xpM: 5, goldM: 0, drop: 0, maxRar: 0, affix: 'armored',
+    abilities: [
+      { id: 'sweep', shape: 'cone', range: 115, arc: 160, wind: 0.75, rec: 0.4, cd: 3.4, mult: 1.5, then: 'sweep2' },
+      { id: 'sweep2', shape: 'cone', range: 120, arc: 170, wind: 0.6, rec: 1.0, cd: 3.4, mult: 1.6, chainOnly: true },
+      { id: 'iai',   shape: 'lunge', range: 460, minRange: 160, wind: 0.38, rec: 0.9, cd: 5.5, mult: 2.0, dist: 400, dur: 0.16, danger: true },
+      { id: 'stomp', shape: 'circle', radius: 180, range: 120, wind: 0.9, rec: 0.9, cd: 7, mult: 1.8 },
+    ],
+  },
+  s_ryujin: {
+    name: "Ry\u016bjin, Dieu-dragon de l'orage", tier: 'boss', story: true, hpM: 15, atkM: 1.8, defM: 1.8, speed: 215, r: 85, aggro: 3200,
+    xpM: 18, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'bite',  shape: 'cone', range: 160, arc: 110, wind: 0.6, rec: 0.35, cd: 2.4, mult: 1.4, then: 'tail' },
+      { id: 'tail',  shape: 'circle', radius: 210, range: 170, wind: 0.55, rec: 0.8, cd: 2.4, mult: 1.4, chainOnly: true },
+      { id: 'bolts', shape: 'zone', range: 950, radius: 110, count: 5, scatter: 300, wind: 1.1, rec: 0.6, cd: 6, mult: 1.6 },
+      { id: 'breath', shape: 'proj', range: 820, minRange: 220, wind: 0.8, rec: 0.6, cd: 5.5, mult: 1.1, speed: 640, pr: 'shadow', count: 7, spread: 70 },
+    ],
+    phases: [
+      { at: 0.65, name: "Phase 2 : l'orage se l\u00e8ve", speed: 1.12, abilities: [
+        { id: 'bite',  shape: 'cone', range: 165, arc: 120, wind: 0.5, rec: 0.3, cd: 2.1, mult: 1.5, then: 'tail' },
+        { id: 'tail',  shape: 'circle', radius: 230, range: 180, wind: 0.48, rec: 0.7, cd: 2.1, mult: 1.5, chainOnly: true },
+        { id: 'dive',  shape: 'lunge', range: 640, minRange: 200, wind: 0.5, rec: 0.9, cd: 4.5, mult: 1.9, dist: 560, dur: 0.28, danger: true, then: 'tail' },
+        { id: 'bolts', shape: 'zone', range: 950, radius: 115, count: 8, scatter: 340, wind: 1.0, rec: 0.6, cd: 5.5, mult: 1.7 },
+        { id: 'breath', shape: 'proj', range: 840, minRange: 200, wind: 0.7, rec: 0.5, cd: 5, mult: 1.2, speed: 680, pr: 'shadow', count: 9, spread: 100 },
+      ] },
+      { at: 0.3, name: 'Phase 3 : col\u00e8re du dieu-dragon', speed: 1.25, enrage: true, abilities: [
+        { id: 'bite',  shape: 'cone', range: 170, arc: 140, wind: 0.42, rec: 0.25, cd: 1.8, mult: 1.6, then: 'tail' },
+        { id: 'tail',  shape: 'circle', radius: 250, range: 190, wind: 0.42, rec: 0.6, cd: 1.8, mult: 1.6, chainOnly: true },
+        { id: 'dive',  shape: 'lunge', range: 680, minRange: 180, wind: 0.4, rec: 0.8, cd: 3.5, mult: 2.0, dist: 600, dur: 0.26, danger: true, then: 'tail' },
+        { id: 'tempest', shape: 'zone', range: 1000, radius: 120, count: 11, scatter: 400, wind: 0.95, rec: 0.6, cd: 6, mult: 1.9, danger: true },
+        { id: 'spirits', shape: 'summon', range: 900, wind: 1.0, rec: 0.6, cd: 15, minion: 's_onryo', count: 2 },
+      ] },
+    ],
+  },
+  s_gasha: {
+    name: 'Gashadokuro, Gardien des Ossements', tier: 'boss', story: true, hpM: 18, atkM: 1.9, defM: 2.0, speed: 150, r: 100, aggro: 3200,
+    xpM: 20, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'claw',  shape: 'cone', range: 190, arc: 120, wind: 0.75, rec: 0.4, cd: 2.8, mult: 1.5, then: 'claw2' },
+      { id: 'claw2', shape: 'cone', range: 195, arc: 130, wind: 0.6, rec: 0.9, cd: 2.8, mult: 1.6, chainOnly: true },
+      { id: 'slam',  shape: 'circle', radius: 240, range: 200, wind: 1.0, rec: 1.0, cd: 7, mult: 2.2, danger: true },
+      { id: 'bones', shape: 'zone', range: 950, radius: 120, count: 5, scatter: 280, wind: 1.2, rec: 0.6, cd: 6.5, mult: 1.6 },
+    ],
+    phases: [
+      { at: 0.65, name: "Phase 2 : l'arm\u00e9e des os", speed: 1.1, abilities: [
+        { id: 'claw',  shape: 'cone', range: 200, arc: 130, wind: 0.65, rec: 0.35, cd: 2.4, mult: 1.6, then: 'claw2' },
+        { id: 'claw2', shape: 'cone', range: 205, arc: 140, wind: 0.52, rec: 0.8, cd: 2.4, mult: 1.7, chainOnly: true },
+        { id: 'slam',  shape: 'circle', radius: 260, range: 210, wind: 0.85, rec: 0.9, cd: 6, mult: 2.3, danger: true },
+        { id: 'bones', shape: 'zone', range: 950, radius: 120, count: 7, scatter: 320, wind: 1.1, rec: 0.6, cd: 5.5, mult: 1.7 },
+        { id: 'skulls', shape: 'proj', range: 800, minRange: 220, wind: 0.8, rec: 0.6, cd: 5, mult: 1.2, speed: 560, pr: 'shadow', count: 6, spread: 80 },
+        { id: 'raise', shape: 'summon', range: 900, wind: 1.1, rec: 0.6, cd: 14, minion: 's_grunt', count: 3 },
+      ] },
+      { at: 0.3, name: 'Phase 3 : la faim du squelette', speed: 1.25, enrage: true, abilities: [
+        { id: 'claw',  shape: 'cone', range: 210, arc: 150, wind: 0.52, rec: 0.3, cd: 2.0, mult: 1.7, then: 'claw2' },
+        { id: 'claw2', shape: 'cone', range: 215, arc: 160, wind: 0.42, rec: 0.3, cd: 2.0, mult: 1.7, then: 'slam', chainOnly: true },
+        { id: 'slam',  shape: 'circle', radius: 290, range: 220, wind: 0.6, rec: 0.9, cd: 2.0, mult: 2.4, danger: true, chainOnly: true },
+        { id: 'grab',  shape: 'lunge', range: 600, minRange: 200, wind: 0.55, rec: 0.9, cd: 4.5, mult: 2.0, dist: 480, dur: 0.32, danger: true },
+        { id: 'ossuary', shape: 'zone', range: 1000, radius: 125, count: 10, scatter: 380, wind: 1.0, rec: 0.6, cd: 6, mult: 1.9 },
+        { id: 'skulls', shape: 'proj', range: 820, minRange: 200, wind: 0.65, rec: 0.5, cd: 4.5, mult: 1.3, speed: 620, pr: 'shadow', count: 10, spread: 130 },
+      ] },
+    ],
+  },
+  s_reine: {
+    name: 'Yomi, Reine des Ombres', tier: 'boss', story: true, hpM: 17, atkM: 2.0, defM: 1.8, speed: 210, r: 46, aggro: 3200, dodger: 0.12,
+    xpM: 22, goldM: 0, drop: 0, maxRar: 0,
+    abilities: [
+      { id: 'veil',  shape: 'cone', range: 140, arc: 120, wind: 0.5, rec: 0.3, cd: 2.2, mult: 1.4, then: 'veil2' },
+      { id: 'veil2', shape: 'circle', radius: 170, range: 140, wind: 0.45, rec: 0.7, cd: 2.2, mult: 1.4, chainOnly: true },
+      { id: 'orbs',  shape: 'proj', range: 820, minRange: 200, wind: 0.7, rec: 0.5, cd: 4.2, mult: 1.1, speed: 600, pr: 'shadow', count: 7, spread: 90 },
+      { id: 'sigils', shape: 'zone', range: 900, radius: 110, count: 4, scatter: 260, wind: 1.0, rec: 0.6, cd: 6, mult: 1.6 },
+      { id: 'step',  shape: 'lunge', range: 560, minRange: 180, wind: 0.42, rec: 0.8, cd: 4.5, mult: 1.8, dist: 480, dur: 0.18, danger: true, then: 'veil2' },
+    ],
+    phases: [
+      { at: 0.65, name: 'Phase 2 : la cour des spectres', speed: 1.12, abilities: [
+        { id: 'veil',  shape: 'cone', range: 145, arc: 130, wind: 0.42, rec: 0.25, cd: 2.0, mult: 1.5, then: 'veil2' },
+        { id: 'veil2', shape: 'circle', radius: 185, range: 150, wind: 0.4, rec: 0.6, cd: 2.0, mult: 1.5, chainOnly: true },
+        { id: 'orbs',  shape: 'proj', range: 840, minRange: 180, wind: 0.6, rec: 0.45, cd: 3.8, mult: 1.2, speed: 640, pr: 'shadow', count: 11, spread: 140 },
+        { id: 'sigils', shape: 'zone', range: 950, radius: 115, count: 7, scatter: 320, wind: 0.95, rec: 0.6, cd: 5.5, mult: 1.7 },
+        { id: 'step',  shape: 'lunge', range: 600, minRange: 160, wind: 0.36, rec: 0.7, cd: 3.6, mult: 1.9, dist: 520, dur: 0.17, danger: true, then: 'veil2' },
+        { id: 'court', shape: 'summon', range: 900, wind: 1.0, rec: 0.6, cd: 13, minion: 's_onryo', count: 3 },
+      ] },
+      { at: 0.3, name: "Phase 3 : l'\u00e9clipse", speed: 1.28, enrage: true, abilities: [
+        { id: 'veil',  shape: 'cone', range: 150, arc: 160, wind: 0.36, rec: 0.2, cd: 1.7, mult: 1.6, then: 'veil2' },
+        { id: 'veil2', shape: 'circle', radius: 200, range: 160, wind: 0.34, rec: 0.5, cd: 1.7, mult: 1.6, chainOnly: true },
+        { id: 'step',  shape: 'lunge', range: 640, minRange: 150, wind: 0.3, rec: 0.6, cd: 2.8, mult: 2.0, dist: 540, dur: 0.16, danger: true, then: 'veil2' },
+        { id: 'eclipse', shape: 'circle', radius: 320, range: 260, wind: 0.85, rec: 1.0, cd: 8, mult: 2.4, danger: true },
+        { id: 'orbs',  shape: 'proj', range: 860, minRange: 160, wind: 0.5, rec: 0.4, cd: 3.5, mult: 1.3, speed: 700, pr: 'shadow', count: 13, spread: 170 },
+        { id: 'sigils', shape: 'zone', range: 1000, radius: 120, count: 10, scatter: 400, wind: 0.9, rec: 0.6, cd: 6, mult: 1.9, danger: true },
+      ] },
+    ],
+  },
 };
 // ---------- Zones de la plaine PvE ----------
 // Plus on s'\u00e9loigne du sanctuaire central, plus les monstres sont forts : le niveau d\u00e9pend de la POSITION
@@ -4062,6 +4165,204 @@ const CHAPTER2 = {
   },
 };
 
+// Chapitre 3 \u2014 La route des temp\u00eates (\u00e9tape 3) : Ry\u016bjin, Gardien du troisi\u00e8me sceau.
+const RYUJIN = 'Ry\u016bjin';
+const CHAPTER3 = {
+  m1: {
+    title: 'Les hommes au masque blanc', giver: 'akira',
+    intro: [
+      ['akira', "Chasseur ! J'ai deux nouvelles, une mauvaise et une pire. Laquelle d'abord ? ... La mauvaise : la temp\u00eate au-del\u00e0 de Shirogane ne bouge plus. Depuis trois jours, elle tourne sur place."],
+      ['akira', "Les caravaniers jurent avoir vu un dragon dans les nuages. Un dragon ! Moi, je vends des nouvelles, pas des l\u00e9gendes... mais celle-l\u00e0 se vend toute seule."],
+      ['hero', "Et la pire ?"],
+      ['akira', "Des hommes au masque blanc posent des questions sur toi. Ils disent venir du Conseil du sanctuaire. Et pendant ce temps, des ombres envahissent le march\u00e9 aux lanternes, comme si quelqu'un leur avait ouvert la porte."],
+    ],
+    obj: 'Chasser les ombres du march\u00e9 aux lanternes',
+    outro: [
+      ['narr', "Sur un toit, un homme au masque blanc te regarde combattre. Quand le dernier soldat tombe, il note quelque chose dans un carnet, puis dispara\u00eet."],
+      ['akira', "Tu l'as vu aussi ? Un \u00c9veill\u00e9 du Conseil, qui laisse les ombres te tomber dessus sans lever le petit doigt. Il ne te prot\u00e9geait pas. Il te mesurait."],
+      ['akira', "\u00c9coute, je ne fais pas confiance aux gens qui portent des masques. Alors je vais faire ce que je sais faire : trouver des nouvelles. Je suis de ton c\u00f4t\u00e9, chasseur. Gratuitement, pour une fois."],
+      ['lina', "Akira a raison de se m\u00e9fier. Le Conseil ne sort jamais du sanctuaire... sauf quand il a peur de perdre quelque chose. Va voir Mio : elle veut t'examiner depuis le duel de Raiden."],
+    ],
+    dlgx: {},
+  },
+  m2: {
+    title: "Le souvenir dans l'orage", giver: 'mira',
+    intro: [
+      ['mira', "Assieds-toi. ... Ta lumi\u00e8re a chang\u00e9 depuis le deuxi\u00e8me sceau. Elle pulse, comme un c\u0153ur. Et quand l'orage gronde au loin, elle pulse plus vite."],
+      ['mira', "Je ne sais pas ce que \u00e7a veut dire, et \u00e7a m'agace. Des ombres se sont r\u00e9fugi\u00e9es dans les ruelles de la pluie : elles fuient l'orage, elles aussi. Chasse-les. Je veux voir ce que fait ta lumi\u00e8re sous la pluie."],
+      ['hero', "Tu me prends pour une exp\u00e9rience, Mio ?"],
+      ['mira', "Je te prends pour un patient qui ne gu\u00e9rit pas comme les autres. Ce n'est pas pareil. Va."],
+    ],
+    obj: "Chasser les ombres r\u00e9fugi\u00e9es dans les ruelles de la pluie",
+    outro: [
+      ['narr', "Un \u00e9clair frappe la ruelle. Pendant une seconde, tout devient blanc, et tu n'es plus l\u00e0."],
+      ['narr', "Tu es petit. Une femme te serre contre elle sous la pluie. Tu ne vois pas son visage, seulement ses mains, couvertes de la m\u00eame lumi\u00e8re que les tiennes."],
+      ['Une femme', "Cours, mon petit. Ne regarde pas l'orage. Le dragon nous prot\u00e8ge, mais il ne pourra pas tenir longtemps."],
+      ['narr', "Puis la ruelle revient. Il pleut. Mio te tient par l'\u00e9paule."],
+      ['mira', "Tu es rest\u00e9 immobile dix secondes, les yeux ouverts. ... Ta m\u00e8re ? Alors tu avais une famille. Et le dragon de la temp\u00eate l'a connue."],
+      ['mira', "Kaito dit que la temp\u00eate descend vers la Porte. Si ce dragon vient, ne le combats pas seulement. \u00c9coute-le aussi."],
+    ],
+    dlgx: {},
+  },
+  m3: {
+    title: "Le dieu-dragon de l'orage", giver: 'kaito',
+    intro: [
+      ['kaito', "Tu as vu le ciel ? La temp\u00eate a quitt\u00e9 Shirogane. Elle est au-dessus de la Porte, et elle tourne comme un tourbillon autour du torii."],
+      ['kaito', "Il y a des fant\u00f4mes partout l\u00e0-bas : des Onry\u014d, des femmes en kimono blanc qui flottent. Ils traversent les coups, parfois. Si un coup passe \u00e0 travers, ne t'acharne pas : recule et attends qu'il revienne."],
+      ['kaito', "Et le dragon... il vole bas, il crache de l'orage, et sa queue balaie tout autour de lui. Les cercles d'\u00e9clairs au sol, tu sors avant qu'ils tombent."],
+      ['hero', "Un dieu-dragon. Haruka va encore dire que je cherche les ennuis."],
+      ['kaito', "Haruka va dire que tu dois revenir. Moi aussi. C'est la troisi\u00e8me fois que je te le dis, alors fais-le."],
+    ],
+    obj: "Affronter Ry\u016bjin, le dieu-dragon de l'orage, devant la Porte",
+    bossCine: [
+      ['narr', "Les nuages s'ouvrent au-dessus de la Porte. Un corps immense descend en spirale, couvert d'\u00e9cailles couleur d'oc\u00e9an.", [0, -1250, 8, 0, -2350, 10]],
+      [RYUJIN, "H\u00e9ritier. Il y a dix ans, j'ai cach\u00e9 une femme et son enfant dans mes nuages. Je n'ai pas pu les garder tous les deux.", [300, -1700, 4.5, 0, -2350, 6]],
+      ['hero', "Ma m\u00e8re. Tu l'as connue."],
+      [RYUJIN, "Je garde le troisi\u00e8me sceau, et je garde ce qui reste de ta lign\u00e9e. Si tu ne peux pas vaincre l'orage, tu ne pourras pas entendre ce qu'elle t'a laiss\u00e9. Viens.", [-340, -1800, 5, 0, -2350, 6]],
+    ],
+    outro: [
+      ['narr', "Le dragon se pose au pied de la Porte. La pluie s'arr\u00eate d'un seul coup.", [0, -1500, 8, 0, -2350, 9]],
+      [RYUJIN, "Ta force grandit plus vite que je ne le craignais. Ta m\u00e8re avait la m\u00eame. Elle s'appelait Towa. C'\u00e9tait son nom, et c'est le tien.", [260, -1900, 3.5, 0, -2350, 5]],
+      ['hero', "Towa... O\u00f9 est-elle ?"],
+      [RYUJIN, "L\u00e0 o\u00f9 vont les h\u00e9ritiers qui refusent d'ouvrir les sceaux. Sous le monde. Si tu continues, tu la trouveras... et l'Ab\u00eeme te trouvera aussi."],
+      ['narr', "Ry\u016bjin se d\u00e9fait en pluie. Pour la premi\u00e8re fois depuis des semaines, la route au-del\u00e0 de Shirogane est d\u00e9gag\u00e9e.", [0, -1500, 8, 0, -2350, 9]],
+      [VOICE, "Troisi\u00e8me sceau bris\u00e9."],
+      [VOICE, "Tu as entendu ta m\u00e8re ? Moi, je l'entends tous les jours. Elle est juste \u00e0 c\u00f4t\u00e9 de moi."],
+    ],
+    dlgx: { cine: 1 },
+  },
+};
+
+// Chapitre 4 \u2014 Les Masques de Cendre (\u00e9tape 4) : Gashadokuro, Gardien du quatri\u00e8me sceau.
+const GASHA = 'Gashadokuro';
+const CHAPTER4 = {
+  m1: {
+    title: 'Les Masques de Cendre', giver: 'lina',
+    intro: [
+      ['lina', "Tu es revenu. Bien. ... Je dois te dire quelque chose, et je n'aime pas \u00e7a. Une guilde est arriv\u00e9e par la route de Shirogane, maintenant que l'orage est parti."],
+      ['lina', "On les appelle les Masques de Cendre. Leurs \u00c9veill\u00e9s sont plus forts que les n\u00f4tres, et personne ne sait d'o\u00f9 ils viennent. Le Conseil dit qu'ils sont dangereux. Pour une fois, je crois le Conseil."],
+      ['lina', "Ils ont l\u00e2ch\u00e9 des ombres et des armures poss\u00e9d\u00e9es dans le march\u00e9 aux lanternes. Des armures vides qui marchent, chasseur. Elles encaissent comme des murs : frappe-les apr\u00e8s leurs grands coups, pas avant."],
+      ['hero', "Et toi, Haruka ? Tu as peur de quoi, exactement ?"],
+      ['lina', "Qu'ils soient venus pour la m\u00eame chose que le Conseil. Pour toi."],
+    ],
+    obj: 'Repousser les ombres et les armures poss\u00e9d\u00e9es du march\u00e9 aux lanternes',
+    outro: [
+      ['narr', "Dans les d\u00e9bris d'une armure, tu trouves un masque gris. \u00c0 l'int\u00e9rieur, il n'y a pas de visage : seulement de la cendre, encore ti\u00e8de."],
+      ['lina', "De la cendre d'Ombre. On ne trouve \u00e7a qu'\u00e0 un endroit : l\u00e0 o\u00f9 on a greff\u00e9 l'Ombre \u00e0 quelqu'un et que \u00e7a a mal tourn\u00e9."],
+      ['lina', "...Je n'ai rien dit. Va voir Mio. Elle m'a demand\u00e9 de t'envoyer \u00e0 elle d\u00e8s ton retour, et elle avait une dr\u00f4le de voix."],
+    ],
+    dlgx: {},
+  },
+  m2: {
+    title: 'La lumi\u00e8re qui br\u00fble', giver: 'mira',
+    intro: [
+      ['mira', "Montre-moi tes mains. ... L\u00e0, tu vois ces marques ? Ce sont des br\u00fblures. Ta lumi\u00e8re ne te ronge pas comme les autres \u00c9veill\u00e9s. Elle te br\u00fble. Depuis le troisi\u00e8me sceau."],
+      ['hero', "Je n'ai rien senti."],
+      ['mira', "\u00c9videmment. Elle te soigne en m\u00eame temps qu'elle te br\u00fble. Tu es un feu qui se nourrit de lui-m\u00eame. Je n'ai jamais rien vu de pareil, et je n'en dirai rien au sanctuaire."],
+      ['mira', "Les Masques de Cendre fouillent les ruelles de la pluie. Ils cherchent quelque chose, ou quelqu'un. Vas-y, mais ne te bats pas plus que n\u00e9cessaire. S'il te pla\u00eet."],
+    ],
+    obj: 'Chasser les Masques de Cendre des ruelles de la pluie',
+    outro: [
+      ['narr', "Un Masque de Cendre agonise contre un mur. Il rit doucement."],
+      ['Masque de Cendre', "Le Conseil vous fabrique un par un, avec des enfants et de l'Ombre. Nous, on a juste fait pareil, en plus grand. Le Gardien des Ossements est fait de nos rat\u00e9s."],
+      ['narr', "Il se d\u00e9fait en cendre avant que tu puisses r\u00e9pondre."],
+      ['mira', "Fabriqu\u00e9s... Avec des enfants. Non. Non, c'est un mensonge pour te faire douter. Il le faut."],
+      ['kaito', "Chasseur ! La Porte. Le sol s'ouvre devant le torii, et il en sort des os. Beaucoup d'os."],
+    ],
+    dlgx: {},
+  },
+  m3: {
+    title: 'Le Gardien des Ossements', giver: 'kaito',
+    intro: [
+      ['kaito', "Je ne vais pas faire de blague cette fois. Il y a un squelette devant la Porte, haut comme le sanctuaire. Il sort du sol jusqu'\u00e0 la taille, et il a des bras qui pourraient \u00e9craser une maison."],
+      ['kaito', "Il est lent. Mais quand il l\u00e8ve les deux mains, tout ce qui est autour de lui est \u00e9cras\u00e9. Et il fait pleuvoir des os. Reste mobile, et ne reste jamais devant ses griffes."],
+      ['hero', "Kaito. Tu as peur ?"],
+      ['kaito', "Tout le temps. C'est pour \u00e7a que je suis encore vivant. Reviens, d'accord ?"],
+    ],
+    obj: 'Vaincre Gashadokuro, le Gardien des Ossements, devant la Porte',
+    bossCine: [
+      ['narr', "La terre se fend au pied de la Porte. Un cr\u00e2ne gigantesque s'\u00e9l\u00e8ve, des flammes violettes au fond des orbites.", [0, -1200, 10, 0, -2350, 12]],
+      [GASHA, "Encore un. Encore un enfant de lumi\u00e8re. Ils m'en ont donn\u00e9 des centaines, tu sais. Ceux qui ne brillaient pas assez.", [320, -1650, 5.5, 0, -2350, 8]],
+      ['hero', "Qui t'a donn\u00e9 des enfants ?"],
+      [GASHA, "Ceux qui portent des masques. Tous ceux qui portent des masques. Je garde le quatri\u00e8me sceau avec leurs os. Viens ajouter les tiens.", [-360, -1750, 6, 0, -2350, 8]],
+    ],
+    outro: [
+      ['narr', "Le squelette s'effondre en une avalanche d'os. Le silence qui suit est plus lourd que le combat.", [0, -1450, 9, 0, -2350, 10]],
+      [GASHA, "Tu ne br\u00fbles pas... comme eux. Tu br\u00fbles comme elle. La femme Towa. Elle aussi, elle m'a vaincu. Elle a pleur\u00e9 sur chacun de mes os.", [280, -1850, 4.5, 0, -2350, 6]],
+      ['hero', "Repose-toi. Tous. Je ne vous oublierai pas."],
+      ['narr', "Les os se couvrent de petites lumi\u00e8res, une par \u00c9veill\u00e9 perdu, puis s'\u00e9teignent doucement.", [0, -1450, 9, 0, -2350, 10]],
+      [VOICE, "Quatri\u00e8me sceau bris\u00e9."],
+      [VOICE, "Tu commences \u00e0 comprendre ce qu'ils font, l\u00e0-haut. Moi, je n'ai jamais fabriqu\u00e9 personne. Penses-y."],
+    ],
+    dlgx: { cine: 1 },
+  },
+};
+
+// Chapitre 5 \u2014 Le monde d'en dessous (\u00e9tape 5) : Yomi, Reine des Ombres, Gardienne du cinqui\u00e8me sceau.
+const YOMI = 'Yomi';
+const CHAPTER5 = {
+  m1: {
+    title: 'Le nom effac\u00e9', giver: 'setsuna',
+    intro: [
+      ['setsuna', "H\u00e9ritier. Depuis la chute du quatri\u00e8me sceau, les pierres du vieux temple chauffent. Les inscriptions effac\u00e9es reviennent, lettre apr\u00e8s lettre."],
+      ['setsuna', "Le huiti\u00e8me nom, celui que les pr\u00eatres ont gratt\u00e9 : \u00ab To... \u00bb. Il en manque toujours la fin. Mais chaque nuit, des ombres viennent griffer le mur, comme pour l'effacer encore."],
+      ['setsuna', "Elles passent par le march\u00e9 aux lanternes. Arr\u00eate-les, et je lirai le nom avant elles."],
+      ['hero', "Ry\u016bjin m'a donn\u00e9 un nom. Towa."],
+      ['setsuna', "Alors nous allons voir si les pierres sont d'accord avec un dragon."],
+    ],
+    obj: 'Arr\u00eater les ombres qui veulent effacer le nom du temple',
+    outro: [
+      ['setsuna', "C'est \u00e9crit. \u00ab Towa Yoru, h\u00e9ritier de la lign\u00e9e, confi\u00e9 \u00e0 la nuit. \u00bb Yoru... la nuit. Ta m\u00e8re t'a donn\u00e9 le nom de ce qui allait te cacher."],
+      ['hero', "Towa Yoru. ... \u00c7a sonne juste. C'est bizarre, \u00e7a sonne juste."],
+      ['setsuna', "Sous le nom, il y a une derni\u00e8re ligne : \u00ab La Reine d'en dessous garde ce que les vivants ont laiss\u00e9. \u00bb Ren conna\u00eet le chemin vers une Grande Porte. Il l'a toujours su."],
+    ],
+    dlgx: {},
+  },
+  m2: {
+    title: 'La Grande Porte des ruelles', giver: 'ren',
+    intro: [
+      ['ren', "Setsuna t'envoie. Alors c'est le moment. ... Il y a une Grande Porte sous les ruelles de la pluie. Kurogane l'a franchie avec toi, il y a dix ans. Moi, je suis rest\u00e9 de ce c\u00f4t\u00e9."],
+      ['ren', "Elle s'entrouvre. Les ombres qui en sortent ne sont plus des soldats : ce sont des fant\u00f4mes, des armures, des choses qui ont v\u00e9cu de l'autre c\u00f4t\u00e9 trop longtemps."],
+      ['ren', "Cette fois, je viens avec toi jusqu'\u00e0 l'entr\u00e9e. J'ai fui une fois. Je ne fuirai pas deux fois."],
+      ['hero', "Merci, Ren."],
+    ],
+    obj: 'Tenir les ruelles de la pluie pendant que la Grande Porte s\'entrouvre',
+    outro: [
+      ['narr', "Quand la derni\u00e8re ombre tombe, la Grande Porte souffle un vent froid. Dans ce vent, une voix grave, fatigu\u00e9e, que tu reconnais."],
+      ['vargas', "Si tu entends ceci, petit, c'est que tu es all\u00e9 plus loin que moi. Je n'ai pas pu te dire ton nom : l'Ombre me l'avait pris. Mais elle, elle le garde."],
+      ['vargas', "La Reine d'en dessous n'est pas ton ennemie. Elle est la derni\u00e8re Gardienne qui a aim\u00e9 ta m\u00e8re. Bats-la quand m\u00eame. C'est la seule fa\u00e7on de l'\u00e9couter."],
+      ['ren', "...Kurogane. Dix ans, et il pensait encore \u00e0 toi. Va. Haruka t'attend devant la Porte. Elle a insist\u00e9 pour te parler elle-m\u00eame."],
+    ],
+    dlgx: {},
+  },
+  m3: {
+    title: "La Reine des Ombres", giver: 'lina',
+    intro: [
+      ['lina', "Towa Yoru. Setsuna me l'a dit. ... Je le savais, depuis toujours. Le Conseil me l'avait dit, la nuit du rite. Je chantais pour que tu n'aies pas peur."],
+      ['hero', "Tu m'as menti pendant tout ce temps."],
+      ['lina', "Je t'ai prot\u00e9g\u00e9 pendant tout ce temps. Les deux sont vrais, et je ne te demande pas de choisir. Je te demande de revenir."],
+      ['lina', "La Reine appara\u00eet devant la Porte, avec sa cour de fant\u00f4mes. Elle frappe de pr\u00e8s, elle lance des sph\u00e8res d'ombre en \u00e9ventail, et elle peut dispara\u00eetre pour r\u00e9appara\u00eetre sur toi. Quand l'\u00e9clipse vient, sors du cercle."],
+    ],
+    obj: 'Vaincre Yomi, la Reine des Ombres, devant la Porte',
+    bossCine: [
+      ['narr', "La Porte s'ouvre en grand, pour la premi\u00e8re fois. Une femme en kimono noir flotte au seuil, le visage cach\u00e9 par un masque blanc \u00e0 cornes.", [0, -1250, 6, 0, -2350, 8]],
+      [YOMI, "Towa Yoru. Tu as les mains de ta m\u00e8re, et la col\u00e8re de Kurogane. C'est une mauvaise combinaison pour quelqu'un qui veut rester en vie.", [260, -1750, 2.6, 0, -2350, 3.8]],
+      ['hero', "O\u00f9 est-elle ?"],
+      [YOMI, "Ici. Derri\u00e8re moi. Elle est devenue la Gardienne de rien du tout, pour qu'on ne t'oblige jamais \u00e0 ouvrir les sceaux. Je garde le cinqui\u00e8me. Prouve que tu m\u00e9rites son sacrifice.", [-300, -1850, 3, 0, -2350, 3.6]],
+    ],
+    outro: [
+      ['narr', "Yomi tombe \u00e0 genoux. Son masque se fend, et dessous, il n'y a qu'un visage triste et tr\u00e8s ancien.", [0, -1500, 6, 0, -2350, 8]],
+      [YOMI, "Ta m\u00e8re m'a demand\u00e9 une seule chose : que je te dise de ne pas aller jusqu'au bout. Sept sceaux, et l'Ab\u00eeme est libre. Six, et tu peux encore choisir.", [200, -1950, 2.2, 0, -2350, 3]],
+      ['hero', "Choisir quoi ?"],
+      [YOMI, "Entre devenir son \u00e9gal... ou prendre sa place, comme elle. Le Conseil veut le premier. Elle voulait le second. Moi, je veux juste que tu choisisses toi-m\u00eame."],
+      ['narr', "La Reine se dissout en fum\u00e9e violette. La Grande Porte reste entrouverte, et derri\u00e8re, tr\u00e8s loin, une lanterne brille.", [0, -1500, 6, 0, -2350, 8]],
+      [VOICE, "Cinqui\u00e8me sceau bris\u00e9."],
+      [VOICE, "Bonjour, Yoru. Il ne reste que deux portes entre nous. J'ai h\u00e2te de te voir en entier."],
+    ],
+    dlgx: { cine: 1 },
+  },
+};
+
 // Apr\u00e8s le chapitre 2 : Portes r\u00e9siduelles (missions rejouables, pour l'exp\u00e9rience et l'or).
 // Elles ne font pas avancer l'histoire et le disent clairement.
 const REPLAY = {
@@ -4095,18 +4396,34 @@ const NEXT_STAGE = {
   ],
   2: [
     ['lina', "Je sais ce que Raiden t'a dit. Je ne te demande pas de me pardonner. Je te demande d'attendre encore un peu."],
-    ['lina', "La route au-del\u00e0 de Shirogane est ferm\u00e9e par les temp\u00eates. En attendant, les deux sceaux bris\u00e9s laissent fuir l'Ombre : des Portes r\u00e9siduelles s'ouvrent dans le village."],
-    ['lina', "Ce ne sont que des \u00e9chos de ce que tu as d\u00e9j\u00e0 vaincu. Ils ne t'apprendront rien sur toi, mais ils te rendront plus fort. Tu vas en avoir besoin."],
+    ['lina', "La route au-del\u00e0 de Shirogane est ferm\u00e9e par une temp\u00eate qui ne bouge plus. Akira, sur la place de la Lune, dit que des hommes au masque blanc posent des questions sur toi."],
+    ['lina', "Va le voir quand tu seras pr\u00eat. Et m\u00e9fie-toi des masques, m\u00eame de ceux qui viennent de chez moi."],
+  ],
+  3: [
+    ['lina', "Towa. Ry\u016bjin t'a donn\u00e9 ce nom, et tu me regardes comme si je le connaissais d\u00e9j\u00e0. ... On en parlera. Pas aujourd'hui."],
+    ['lina', "La route est ouverte, et ce qui arrive par elle ne me pla\u00eet pas : une guilde, les Masques de Cendre. Reparle-moi quand tu seras repos\u00e9."],
+  ],
+  4: [
+    ['lina', "Mio m'a racont\u00e9 pour tes mains. Et pour ce que disait le Masque. ... Je ne peux pas te dire que c'est faux."],
+    ['lina', "Setsuna te cherche. Les pierres du vieux temple parlent \u00e0 nouveau. Va la voir quand tu seras pr\u00eat : c'est ton nom qui revient."],
+  ],
+  5: [
+    ['lina', "Six, et tu peux encore choisir. Yomi a dit \u00e7a, non ? Ren me l'a r\u00e9p\u00e9t\u00e9 trois fois."],
+    ['lina', "Le Conseil s'est r\u00e9uni cette nuit. Je n'ai pas \u00e9t\u00e9 invit\u00e9e. \u00c7a veut dire qu'ils ont d\u00e9cid\u00e9 quelque chose sur toi, et sur moi."],
+    ['lina', "En attendant, la Grande Porte entrouverte laisse fuir l'Ombre : des Portes r\u00e9siduelles s'ouvrent dans le village. Garde la main, Yoru. La suite viendra du sanctuaire lui-m\u00eame."],
   ],
   more: [
-    ['lina', "D'autres Portes r\u00e9siduelles se sont ouvertes, plus fortes que les derni\u00e8res. La suite de ton histoire attend au-del\u00e0 de Shirogane. D'ici l\u00e0, garde la main."],
+    ['lina', "D'autres Portes r\u00e9siduelles se sont ouvertes, plus fortes que les derni\u00e8res. Le Conseil ne dit toujours rien. D'ici l\u00e0, garde la main."],
   ],
 };
 
 // Journal de qu\u00eate quand le chapitre est fini
 const CHAPTER_DONE = {
   1: ['Chapitre 1 termin\u00e9 : Le Gardien oubli\u00e9', "Parle \u00e0 Haruka pour la suite de l'histoire"],
-  2: ['Chapitre 2 termin\u00e9 : Le Seigneur des Lames', 'Parle \u00e0 Haruka : des Portes r\u00e9siduelles se sont ouvertes'],
+  2: ['Chapitre 2 termin\u00e9 : Le Seigneur des Lames', 'Parle \u00e0 Haruka pour la suite de l\'histoire'],
+  3: ['Chapitre 3 termin\u00e9 : La route des temp\u00eates', 'Parle \u00e0 Haruka pour la suite de l\'histoire'],
+  4: ['Chapitre 4 termin\u00e9 : Les Masques de Cendre', 'Parle \u00e0 Haruka pour la suite de l\'histoire'],
+  5: ['Chapitre 5 termin\u00e9 : Le monde d\'en dessous', 'Parle \u00e0 Haruka : des Portes r\u00e9siduelles se sont ouvertes'],
   more: ['Portes r\u00e9siduelles referm\u00e9es', "Parle \u00e0 Haruka : d'autres Portes r\u00e9siduelles"],
 };
 
@@ -4325,6 +4642,9 @@ const SHOP_HELLO = {
 const WHISPERS = {
   1: ["Une voix, tout pr\u00e8s de ton oreille : \u00ab Tu as grandi... \u00bb", "La Porte murmure : \u00ab Ils t'ont menti sur ton nom. \u00bb", "La Porte murmure : \u00ab Viens. Il t'attend depuis si longtemps. \u00bb", 'La Porte se tait. Pour l\'instant.'],
   2: ["Une voix : \u00ab Le premier sceau \u00e9tait le plus facile. \u00bb", "Une voix : \u00ab L'homme de la pluie a peur de toi. Il a raison. \u00bb", "Une voix : \u00ab Brise-le. Tu en as tellement envie. \u00bb", "Le sabre de Raiden vibre doucement quand tu passes."],
+  3: ["Une voix : \u00ab L'orage a gard\u00e9 ta m\u00e8re. Moi, je l'ai gard\u00e9e mieux. \u00bb", "Une voix : \u00ab Ils te regardent, derri\u00e8re leurs masques blancs. \u00bb", "Le tonnerre roule au-dessus de la Porte. Il semble prononcer un nom.", "Une voix : \u00ab Le dragon est vieux. Il est fatigu\u00e9. Aide-le \u00e0 se reposer. \u00bb"],
+  4: ["Une voix : \u00ab Les masques gris, les masques blancs... c'est la m\u00eame main. \u00bb", "Une voix : \u00ab Ta lumi\u00e8re br\u00fble ? C'est qu'elle se souvient. \u00bb", "Des os craquent quelque part sous les pav\u00e9s.", "Une voix : \u00ab Il a faim depuis si longtemps, le pauvre Gardien. \u00bb"],
+  5: ["Une voix : \u00ab Towa. Yoru. Tu vois, je ne te mens jamais. \u00bb", "Une voix : \u00ab Kurogane parlait de toi chaque nuit. Je l'\u00e9coutais. \u00bb", "Une voix : \u00ab La Reine va te dire de t'arr\u00eater. Tout le monde te dit \u00e7a. \u00bb", "Le vent froid de la Grande Porte te fr\u00f4le la nuque."],
   more: ['La Porte r\u00e9siduelle bourdonne. Rien qu\'un \u00e9cho.'],
 };
 
@@ -4332,10 +4652,13 @@ const WHISPERS = {
 const TAUNTS = {
   s_boss: ["Kurogane : \u00ab Ton pas... le m\u00eame qu'avant. Tu te souviens tout seul. \u00bb", "Kurogane : \u00ab Encore ! Montre-moi que la Porte ne t'a pas tout pris ! \u00bb", "Kurogane : \u00ab Ma derni\u00e8re garde... Si tu passes, la Porte est \u00e0 toi. \u00bb"],
   s_boss2: ["Raiden : \u00ab Deux lames. Comme ton... Non. Pas encore. \u00bb", "Raiden : \u00ab Plus vite ! Le troisi\u00e8me Gardien ne te laissera pas respirer ! \u00bb", "Raiden : \u00ab Mes lames ne tremblent jamais. Pourquoi tremblent-elles maintenant ? \u00bb"],
+  s_ryujin: ["Ry\u016bjin : \u00ab Ta m\u00e8re dansait dans l'orage, elle aussi. \u00bb", "Ry\u016bjin : \u00ab Le ciel entier est ma lame, h\u00e9ritier ! \u00bb", "Ry\u016bjin : \u00ab Encore ! Montre-moi que tu peux tenir debout dans la temp\u00eate ! \u00bb"],
+  s_gasha: ["Gashadokuro : \u00ab Tant d'os... tant de noms oubli\u00e9s... \u00bb", "Gashadokuro : \u00ab Ils me nourrissaient d'enfants. J'ai si faim. \u00bb", "Gashadokuro : \u00ab Tu br\u00fbles comme elle. Je d\u00e9teste ce feu. \u00bb"],
+  s_reine: ["Yomi : \u00ab Tu as ses mains, Yoru. Montre-moi aussi son c\u0153ur. \u00bb", "Yomi : \u00ab Ma cour ne t'a pas oubli\u00e9. Eux non plus ne t'ont jamais vu grandir. \u00bb", "Yomi : \u00ab L'\u00e9clipse ! Si tu ne sais pas voir dans le noir, apprends maintenant ! \u00bb"],
   s_kitsune: ["Le Kitsune hurle... et dans ce cri, tu crois entendre ton nom.", "Les neuf queues s'embrasent : le Kitsune joue sa derni\u00e8re flamme !"],
 };
 
-_l.exports = { OPENING, CHAPTER1, CHAPTER2, REPLAY, NEXT_STAGE, CHAPTER_DONE, SIDE, CHAT, GUILD, SHOP_HELLO, WHISPERS, TAUNTS };
+_l.exports = { OPENING, CHAPTER1, CHAPTER2, CHAPTER3, CHAPTER4, CHAPTER5, REPLAY, NEXT_STAGE, CHAPTER_DONE, SIDE, CHAT, GUILD, SHOP_HELLO, WHISPERS, TAUNTS };
 
 ;return _l.exports;})();
 const TEXT_KEYS = ['title', 'intro', 'obj', 'outro', 'bossCine', 'giver', 'dlgx'];
@@ -4344,8 +4667,8 @@ for (const m of MISSIONS) Object.assign(m, pickText(TEXT.CHAPTER1[m.id]));
 for (const q of SIDE_QUESTS) Object.assign(q, pickText(TEXT.SIDE[q.id]));
 for (const k of Object.keys(CHAT)) delete CHAT[k];
 Object.assign(CHAT, TEXT.CHAT);
-const CHAPTER_TEXT = { 2: TEXT.CHAPTER2 };   // chapitres suivants : ajouter ici (3: TEXT.CHAPTER3, ...)
-const CHAPTER_NAMES = { 1: 'Le Gardien oubli\u00e9', 2: 'Le Seigneur des Lames' };
+const CHAPTER_TEXT = { 2: TEXT.CHAPTER2, 3: TEXT.CHAPTER3, 4: TEXT.CHAPTER4, 5: TEXT.CHAPTER5 };   // chapitres suivants : ajouter ici (3: TEXT.CHAPTER3, ...)
+const CHAPTER_NAMES = { 1: 'Le Gardien oubli\u00e9', 2: 'Le Seigneur des Lames', 3: 'La route des temp\u00eates', 4: 'Les Masques de Cendre', 5: "Le monde d'en dessous" };
 /** Titre affich\u00e9 en haut \u00e0 gauche : \u00ab Chapitre 1 - Le Gardien oubli\u00e9 \u00bb, puis \u00ab Portes r\u00e9siduelles \u00bb pour la suite rejouable. */
 function chapterName(stage) {
   stage = Math.max(1, stage | 0);
@@ -4477,6 +4800,7 @@ for (const bk of ['s_boss', 's_boss2', 's_kitsune']) {
   });
 }
 
+const STAGE_BOSS = { 1: 's_boss', 2: 's_boss2', 3: 's_ryujin', 4: 's_gasha', 5: 's_reine' };   // Gardien de chaque chapitre
 const PK = { GRAV: 900, JUMP: 380, STEP: 30, REACH: 340, GRAB: 130, HIGH: 100 };   // gravit\u00e9, vitesse de saut (unit\u00e9s/s), marche franchissable, hauteur d'escalade max, port\u00e9e de prise
 
 class StoryWorld extends World {
@@ -5568,7 +5892,7 @@ class StoryWorld extends World {
       m.seqN = 0; m.light = 0;
       // pouvoir d'\u00e9lite
       const prog = p && p.story ? ((p.story.stage | 0) - 1) * 3 + (p.story.mi | 0) : 0;
-      if (!boss && !o.minion && (m.d.tier === 'elite' || (prog >= 2 && Math.random() < 0.15))) this.giveAffix(m, o.affix || AFFIXES[Math.floor(Math.random() * AFFIXES.length)]);
+      if (!boss && !o.minion && (m.d.tier === 'elite' || (prog >= 2 && Math.random() < 0.15))) this.giveAffix(m, o.affix || m.d.affix || AFFIXES[Math.floor(Math.random() * AFFIXES.length)]);
     }
     return m;
   }
@@ -5585,7 +5909,12 @@ class StoryWorld extends World {
   /** Vari\u00e9t\u00e9 d'ennemis : certains soldats sont remplac\u00e9s par des esquiveurs, des mages (zones au sol) ou des invocateurs ; le chapitre 2 a son propre boss. */
   variant(type, stage) {
     const r = Math.random(), hi = stage >= 2;
-    if (type === 's_boss' && stage >= 2) return 's_boss2';
+    if (type === 's_boss') return STAGE_BOSS[stage] || (stage >= 2 ? 's_boss2' : 's_boss');   // chaque chapitre a son Gardien ; les Portes r\u00e9siduelles rejouent l'\u00e9cho de Raiden
+    if (stage >= 3) {   // chapitres 3 et plus : fant\u00f4mes Onry\u014d et armures poss\u00e9d\u00e9es
+      if (type === 's_knight' && r < (stage >= 4 ? 0.6 : 0.4)) return 's_armure';
+      if ((type === 's_assassin' || type === 's_dodger') && r < 0.4) return 's_onryo';
+      if (type === 's_grunt' && r < 0.2) return 's_onryo';
+    }
     if (type === 's_archer' && r < (hi ? 0.5 : 0.3)) return 's_mage';
     if (type === 's_grunt' && r < (hi ? 0.3 : 0.15)) return 's_dodger';
     if (type === 's_assassin' && r < (hi ? 0.25 : 0)) return 's_dodger';
@@ -5660,7 +5989,7 @@ class StoryWorld extends World {
     }
     if (!m.d.story || m.d.keep) return false;
     const id = m.type;
-    if (id === 's_assassin' || id === 's_dodger') {
+    if (id === 's_assassin' || id === 's_dodger' || id === 's_onryo') {
       if (d > m.r + t.r + 70) {
         const back = (t.aim === undefined ? m.ang : t.aim) + Math.PI;
         const bx = t.x + Math.cos(back) * 90, by = t.y + Math.sin(back) * 90;
